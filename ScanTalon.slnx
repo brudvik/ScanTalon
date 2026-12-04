@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ScanTalon.App/ScanTalon.App.csproj" />
+    <Project Path="src/ScanTalon.Application/ScanTalon.Application.csproj" />
+    <Project Path="src/ScanTalon.Domain/ScanTalon.Domain.csproj" />
+    <Project Path="src/ScanTalon.Infrastructure/ScanTalon.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScanTalon.Tests/ScanTalon.Tests.csproj" />
+  </Folder>
+</Solution>

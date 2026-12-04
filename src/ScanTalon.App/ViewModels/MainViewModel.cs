@@ -1,0 +1,705 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Net.Http;
+using System.Windows;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using ScanTalon.App.Services;
+using ScanTalon.Application.Documents.Commands;
+using ScanTalon.Application.Documents.Queries;
+using ScanTalon.Application.Scanning.Commands;
+using ScanTalon.Application.Scanning.Queries;
+using ScanTalon.Domain;
+using ScanTalon.Domain.Scanning;
+using ScanTalon.Infrastructure.Escl;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Wpf.Ui.Controls;
+
+namespace ScanTalon.App.ViewModels;
+
+public sealed partial class MainViewModel : ObservableObject, IRecipient<DocumentChangedMessage>
+{
+    private readonly ISender _mediator;
+    private readonly SettingsStore _settingsStore;
+    private readonly IDialogService _dialogs;
+    private readonly ILogger<MainViewModel> _logger;
+    private readonly AppSettings _settings;
+    private readonly DispatcherTimer _statusTimer;
+    private CancellationTokenSource? _cts;
+    private bool _isUpdatingOptions;
+    private bool _hasUnsavedPages;
+
+    public MainViewModel(ISender mediator, SettingsStore settingsStore, IDialogService dialogs, ILogger<MainViewModel> logger)
+    {
+        _mediator = mediator;
+        _settingsStore = settingsStore;
+        _dialogs = dialogs;
+        _logger = logger;
+        _settings = settingsStore.Load();
+        IsDuplex = _settings.Duplex;
+        RotateBacks180 = _settings.RotateBacks180;
+
+        WeakReferenceMessenger.Default.Register(this);
+        _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        _statusTimer.Tick += async (_, _) => await RefreshStatusAsync();
+    }
+
+    // ── Scanner ────────────────────────────────────────────────────────────
+
+    public ObservableCollection<ScannerInfo> Scanners { get; } = [];
+
+    [ObservableProperty]
+    public partial ScannerInfo? SelectedScanner { get; set; }
+
+    [ObservableProperty]
+    public partial string ManualAddress { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    public partial ScannerCapabilities? Capabilities { get; set; }
+
+    [ObservableProperty]
+    public partial string ScannerStatusText { get; set; } = "Ikke tilkoblet";
+
+    [ObservableProperty]
+    public partial bool IsScannerReady { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsSearching { get; set; }
+
+    // ── Settings ───────────────────────────────────────────────────────────
+
+    public ObservableCollection<Option<ScanSource>> Sources { get; } = [];
+    public ObservableCollection<Option<ColorMode>> ColorModes { get; } = [];
+    public ObservableCollection<Option<int>> Resolutions { get; } = [];
+    public ObservableCollection<SizeOption> Sizes { get; } = [];
+
+    public IReadOnlyList<Option<ScanIntent>> Intents { get; } =
+    [
+        new("Dokument", ScanIntent.Document),
+        new("Tekst og bilder", ScanIntent.TextAndGraphic),
+        new("Foto", ScanIntent.Photo)
+    ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten))]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    public partial Option<ScanSource>? SelectedSource { get; set; }
+
+    [ObservableProperty]
+    public partial Option<ColorMode>? SelectedColorMode { get; set; }
+
+    [ObservableProperty]
+    public partial Option<int>? SelectedResolution { get; set; }
+
+    [ObservableProperty]
+    public partial Option<ScanIntent>? SelectedIntent { get; set; }
+
+    [ObservableProperty]
+    public partial SizeOption? SelectedSize { get; set; }
+
+    public bool IsFeeder => SelectedSource?.Value == ScanSource.Feeder;
+
+    public bool IsPlaten => SelectedSource?.Value == ScanSource.Platen;
+
+    // ── Duplex ─────────────────────────────────────────────────────────────
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    public partial bool IsDuplex { get; set; }
+
+    [ObservableProperty]
+    public partial bool RotateBacks180 { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ScanBacksCommand), nameof(CancelDuplexCommand))]
+    public partial bool IsAwaitingBacks { get; set; }
+
+    [ObservableProperty]
+    public partial int PendingFronts { get; set; }
+
+    // ── Preview and crop ───────────────────────────────────────────────────
+
+    [ObservableProperty]
+    public partial BitmapSource? PreviewImage { get; set; }
+
+    [ObservableProperty]
+    public partial ScanRegion PreviewArea { get; set; }
+
+    /// <summary>Marked area on the preview, as fractions (0–1) of the image. Empty when nothing is marked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    public partial Rect Selection { get; set; } = Rect.Empty;
+
+    public bool HasSelection => !Selection.IsEmpty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPage))]
+    public partial bool ShowPreview { get; set; } = true;
+
+    public bool ShowPage => !ShowPreview && SelectedPage is not null;
+
+    // ── Document ───────────────────────────────────────────────────────────
+
+    public ObservableCollection<PageViewModel> Pages { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPage))]
+    [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand), nameof(MoveUpCommand), nameof(MoveDownCommand))]
+    public partial PageViewModel? SelectedPage { get; set; }
+
+    public string PagesHeader => Pages.Count switch
+    {
+        0 => "Ingen sider",
+        1 => "1 side",
+        var n => $"{n} sider"
+    };
+
+    public bool HasPages => Pages.Count > 0;
+
+    // ── Busy state and messages ────────────────────────────────────────────
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand),
+        nameof(SavePdfCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand), nameof(ConnectManualCommand))]
+    public partial bool IsBusy { get; set; }
+
+    [ObservableProperty]
+    public partial string BusyText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool IsInfoOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string InfoTitle { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string InfoMessage { get; set; } = "";
+
+    [ObservableProperty]
+    public partial InfoBarSeverity InfoSeverity { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastSavedPdf))]
+    public partial string? LastSavedPdf { get; set; }
+
+    public bool HasLastSavedPdf => LastSavedPdf is not null && IsInfoOpen;
+
+    partial void OnIsInfoOpenChanged(bool value) => OnPropertyChanged(nameof(HasLastSavedPdf));
+
+    // ── Start-up and connection ────────────────────────────────────────────
+
+    public async Task InitializeAsync()
+    {
+        await RefreshDocumentAsync();
+
+        if (_settings.ScannerAddress is not null && ScannerAddress.TryParse(_settings.ScannerAddress, out var saved))
+        {
+            var known = new ScannerInfo(_settings.ScannerName ?? saved.Host, saved);
+            Scanners.Add(known);
+            SelectedScanner = known; // connects
+        }
+
+        await RefreshScannersAsync();
+        _statusTimer.Start();
+    }
+
+    partial void OnSelectedScannerChanged(ScannerInfo? value)
+    {
+        if (value is not null) _ = ConnectAsync(value);
+    }
+
+    private async Task ConnectAsync(ScannerInfo scanner)
+    {
+        Capabilities = null;
+        IsScannerReady = false;
+        ScannerStatusText = "Kobler til …";
+        try
+        {
+            var capabilities = await _mediator.Send(new GetScannerCapabilitiesQuery(scanner.BaseUri));
+            if (SelectedScanner != scanner) return; // the user picked another one meanwhile
+
+            Capabilities = capabilities;
+            _settings.ScannerAddress = scanner.BaseUri.ToString();
+            _settings.ScannerName = capabilities.MakeAndModel;
+            UpdateSources();
+            await RefreshStatusAsync();
+        }
+        catch (Exception ex) when (ex is DomainException or HttpRequestException or TaskCanceledException)
+        {
+            ScannerStatusText = "Får ikke kontakt";
+            ShowWarning("Fant ikke skanneren", ex.Message);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSearch))]
+    private async Task RefreshScannersAsync()
+    {
+        IsSearching = true;
+        try
+        {
+            var found = await _mediator.Send(new DiscoverScannersQuery(TimeSpan.FromSeconds(5)));
+            foreach (var scanner in found.Where(f => Scanners.All(s => s.BaseUri != f.BaseUri)))
+                Scanners.Add(scanner);
+
+            if (SelectedScanner is null && Scanners.Count > 0) SelectedScanner = Scanners[0];
+            if (Scanners.Count == 0)
+                ShowWarning("Fant ingen skannere", "Sjekk at skriveren er på samme nettverk, eller skriv inn IP-adressen under «Legg til med adresse».");
+        }
+        finally
+        {
+            IsSearching = false;
+        }
+    }
+
+    private bool CanSearch() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanSearch))]
+    private void ConnectManual()
+    {
+        if (!ScannerAddress.TryParse(ManualAddress, out var uri))
+        {
+            ShowWarning("Ugyldig adresse", "Skriv inn IP-adressen eller navnet til skriveren, for eksempel 192.168.1.119.");
+            return;
+        }
+
+        var scanner = Scanners.FirstOrDefault(s => s.BaseUri == uri) ?? new ScannerInfo(uri.Host, uri);
+        if (!Scanners.Contains(scanner)) Scanners.Add(scanner);
+        SelectedScanner = scanner;
+        ManualAddress = "";
+    }
+
+    private async Task RefreshStatusAsync()
+    {
+        if (SelectedScanner is not { } scanner || IsBusy) return;
+        try
+        {
+            var status = await _mediator.Send(new GetScannerStatusQuery(scanner.BaseUri));
+            IsScannerReady = status.State == ScannerState.Idle;
+            var state = status.State switch
+            {
+                ScannerState.Idle => "Klar",
+                ScannerState.Processing => "Opptatt",
+                ScannerState.Stopped or ScannerState.Down => "Ikke klar",
+                _ => "Ukjent status"
+            };
+            var feeder = Capabilities?.Feeder is null || status.FeederState is null
+                ? ""
+                : status.FeederLoaded ? " · papir i materen" : " · materen er tom";
+            ScannerStatusText = state + feeder;
+        }
+        catch (Exception ex) when (ex is DomainException or HttpRequestException or TaskCanceledException)
+        {
+            IsScannerReady = false;
+            ScannerStatusText = "Får ikke kontakt";
+        }
+    }
+
+    // ── Options ────────────────────────────────────────────────────────────
+
+    private void UpdateSources()
+    {
+        _isUpdatingOptions = true;
+        try
+        {
+            Sources.Clear();
+            if (Capabilities?.Platen is not null) Sources.Add(new("Glassplate", ScanSource.Platen));
+            if (Capabilities?.Feeder is not null) Sources.Add(new("Dokumentmater", ScanSource.Feeder));
+            SelectedSource = Sources.FirstOrDefault(s => s.Value == _settings.Source) ?? Sources.FirstOrDefault();
+        }
+        finally
+        {
+            _isUpdatingOptions = false;
+        }
+        UpdateOptionsForSource();
+        SelectedIntent = Intents.FirstOrDefault(i => i.Value == _settings.Intent) ?? Intents[0];
+    }
+
+    partial void OnSelectedSourceChanged(Option<ScanSource>? value)
+    {
+        if (value is not null) _settings.Source = value.Value;
+        if (!_isUpdatingOptions) UpdateOptionsForSource();
+    }
+
+    private void UpdateOptionsForSource()
+    {
+        if (Capabilities is null || SelectedSource is null) return;
+        var input = Capabilities.For(SelectedSource.Value);
+        if (input is null) return;
+
+        _isUpdatingOptions = true;
+        try
+        {
+            Resolutions.Clear();
+            foreach (var dpi in input.Resolutions) Resolutions.Add(new($"{dpi} dpi", dpi));
+            SelectedResolution = Resolutions.FirstOrDefault(r => r.Value == _settings.Resolution)
+                                 ?? Resolutions.OrderBy(r => Math.Abs(r.Value - 300)).FirstOrDefault();
+
+            ColorModes.Clear();
+            foreach (var mode in input.ColorModes)
+                ColorModes.Add(new(mode == ColorMode.Color ? "Farge" : "Gråtoner", mode));
+            SelectedColorMode = ColorModes.FirstOrDefault(c => c.Value == _settings.ColorMode) ?? ColorModes.FirstOrDefault();
+
+            Sizes.Clear();
+            if (SelectedSource.Value == ScanSource.Platen)
+            {
+                if (HasSelection) Sizes.Add(new("Markert område", SizeOption.SelectionKey, null));
+                Sizes.Add(new("Hele glassplaten", SizeOption.FullKey, input.FullArea));
+            }
+            foreach (var paper in PaperSize.All.Where(p => p.FitsIn(input)))
+                Sizes.Add(new(paper.Name, paper.Name, paper.ToRegion()));
+
+            SelectedSize = (HasSelection && IsPlaten ? Sizes.FirstOrDefault(s => s.IsSelection) : null)
+                           ?? Sizes.FirstOrDefault(s => s.Key == _settings.PaperSize)
+                           ?? Sizes.FirstOrDefault(s => s.Key == "A4")
+                           ?? Sizes.FirstOrDefault();
+        }
+        finally
+        {
+            _isUpdatingOptions = false;
+        }
+    }
+
+    partial void OnSelectedResolutionChanged(Option<int>? value)
+    {
+        if (value is not null && !_isUpdatingOptions) _settings.Resolution = value.Value;
+    }
+
+    partial void OnSelectedColorModeChanged(Option<ColorMode>? value)
+    {
+        if (value is not null && !_isUpdatingOptions) _settings.ColorMode = value.Value;
+    }
+
+    partial void OnSelectedIntentChanged(Option<ScanIntent>? value)
+    {
+        if (value is not null) _settings.Intent = value.Value;
+    }
+
+    partial void OnSelectedSizeChanged(SizeOption? value)
+    {
+        if (value is not null && !value.IsSelection && !_isUpdatingOptions) _settings.PaperSize = value.Key;
+    }
+
+    partial void OnIsDuplexChanged(bool value) => _settings.Duplex = value;
+
+    partial void OnRotateBacks180Changed(bool value) => _settings.RotateBacks180 = value;
+
+    partial void OnSelectionChanged(Rect value)
+    {
+        if (!IsPlaten) return;
+        var current = Sizes.FirstOrDefault(s => s.IsSelection);
+        if (value.IsEmpty)
+        {
+            if (current is null) return;
+            var wasSelected = SelectedSize == current;
+            Sizes.Remove(current);
+            if (wasSelected)
+                SelectedSize = Sizes.FirstOrDefault(s => s.Key == _settings.PaperSize) ?? Sizes.FirstOrDefault();
+        }
+        else
+        {
+            if (current is null)
+            {
+                current = new SizeOption("Markert område", SizeOption.SelectionKey, null);
+                Sizes.Insert(0, current);
+            }
+            SelectedSize = current;
+        }
+    }
+
+    private ScanSettings BuildSettings()
+    {
+        var input = Capabilities?.For(SelectedSource!.Value) ?? throw new DomainException("Velg en skanner først.");
+        var region = SelectedSize switch
+        {
+            { IsSelection: true } when !Selection.IsEmpty => new ScanRegion(
+                PreviewArea.X + (int)Math.Round(Selection.X * PreviewArea.Width),
+                PreviewArea.Y + (int)Math.Round(Selection.Y * PreviewArea.Height),
+                (int)Math.Round(Selection.Width * PreviewArea.Width),
+                (int)Math.Round(Selection.Height * PreviewArea.Height)),
+            { Region: { } r } => r,
+            _ => PaperSize.A4.ToRegion()
+        };
+
+        return new ScanSettings(
+            SelectedSource!.Value,
+            SelectedColorMode?.Value ?? ColorMode.Color,
+            SelectedResolution?.Value ?? 300,
+            SelectedIntent?.Value ?? ScanIntent.Document,
+            region.ClampTo(input.MaxWidth, input.MaxHeight));
+    }
+
+    // ── Scanning ───────────────────────────────────────────────────────────
+
+    private bool CanScanAtAll() => !IsBusy && Capabilities is not null && SelectedSource is not null;
+
+    private bool CanPreview() => CanScanAtAll() && Capabilities?.Platen is not null;
+
+    private bool CanScanSingle() => CanScanAtAll() && !(IsFeeder && IsDuplex);
+
+    private bool CanScanFronts() => CanScanAtAll() && IsFeeder && IsDuplex;
+
+    private bool CanScanBacks() => CanScanFronts() && IsAwaitingBacks;
+
+    [RelayCommand(CanExecute = nameof(CanPreview))]
+    private Task PreviewAsync() => RunAsync("Lager forhåndsvisning …", async ct =>
+    {
+        var result = await _mediator.Send(new ScanPreviewCommand(SelectedScanner!.BaseUri), ct);
+        PreviewImage = ToBitmap(result.Image);
+        PreviewArea = result.Area;
+        Selection = Rect.Empty;
+        if (!IsPlaten) SelectedSource = Sources.FirstOrDefault(s => s.Value == ScanSource.Platen);
+        ShowPreview = true;
+    });
+
+    [RelayCommand(CanExecute = nameof(CanScanSingle))]
+    private Task ScanAsync() => RunAsync(IsFeeder ? "Skanner fra dokumentmateren …" : "Skanner …", async ct =>
+    {
+        var result = await _mediator.Send(new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings()), ct);
+        _hasUnsavedPages = true;
+        CloseInfo();
+        if (result.PagesScanned > 1) ShowSuccess("Ferdig", $"{result.PagesScanned} sider skannet.");
+    });
+
+    [RelayCommand(CanExecute = nameof(CanScanFronts))]
+    private Task ScanFrontsAsync() => RunAsync("Skanner forsidene …", async ct =>
+    {
+        var result = await _mediator.Send(new ScanDuplexFrontsCommand(SelectedScanner!.BaseUri, BuildSettings()), ct);
+        _hasUnsavedPages = true;
+        ShowInfo("Snu bunken",
+            $"{result.PagesScanned} forsider er skannet. Ta bunken ut, snu den over langsiden uten å endre rekkefølgen, " +
+            "legg den i materen igjen og trykk «2. Skann baksider».");
+    });
+
+    [RelayCommand(CanExecute = nameof(CanScanBacks))]
+    private Task ScanBacksAsync() => RunAsync("Skanner baksidene …", async ct =>
+    {
+        var result = await _mediator.Send(new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180), ct);
+        if (result.Warning is not null) ShowWarning("Sjekk rekkefølgen", result.Warning);
+        else ShowSuccess("Tosidig skanning ferdig", $"{result.PagesScanned} baksider er flettet inn.");
+    });
+
+    [RelayCommand(CanExecute = nameof(IsAwaitingBacks))]
+    private async Task CancelDuplexAsync()
+    {
+        await _mediator.Send(new CancelDuplexCommand());
+        CloseInfo();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsBusy))]
+    private void Cancel() => _cts?.Cancel();
+
+    // ── Pages ──────────────────────────────────────────────────────────────
+
+    private bool HasSelectedPage() => SelectedPage is not null;
+
+    [RelayCommand(CanExecute = nameof(HasSelectedPage))]
+    private Task RotateLeftAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, -90));
+
+    [RelayCommand(CanExecute = nameof(HasSelectedPage))]
+    private Task RotateRightAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, 90));
+
+    [RelayCommand]
+    private Task RotateAllAsync() => _mediator.Send(new RotateAllPagesCommand(90));
+
+    [RelayCommand(CanExecute = nameof(HasSelectedPage))]
+    private async Task DeletePageAsync()
+    {
+        var page = SelectedPage!;
+        var index = Pages.IndexOf(page);
+        await _mediator.Send(new DeletePageCommand(page.Id));
+        SelectedPage = Pages.Count == 0 ? null : Pages[Math.Min(index, Pages.Count - 1)];
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelectedPage))]
+    private Task MoveUpAsync() => MoveSelected(-1);
+
+    [RelayCommand(CanExecute = nameof(HasSelectedPage))]
+    private Task MoveDownAsync() => MoveSelected(+1);
+
+    private Task MoveSelected(int delta)
+    {
+        var page = SelectedPage!;
+        var target = Pages.IndexOf(page) + delta;
+        return target < 0 || target >= Pages.Count
+            ? Task.CompletedTask
+            : _mediator.Send(new MovePageCommand(page.Id, target));
+    }
+
+    /// <summary>Called by drag and drop in the page list.</summary>
+    public Task MovePageAsync(PageViewModel page, int targetIndex) =>
+        _mediator.Send(new MovePageCommand(page.Id, targetIndex));
+
+    private bool CanUseDocument() => !IsBusy && Pages.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanUseDocument))]
+    private async Task ClearAsync()
+    {
+        if (_hasUnsavedPages &&
+            !await _dialogs.ConfirmAsync("Nytt dokument", $"Dokumentet har {PagesHeader} som ikke er lagret. Vil du forkaste dem?", "Forkast"))
+            return;
+
+        await _mediator.Send(new ClearDocumentCommand());
+        _hasUnsavedPages = false;
+        ShowPreview = true;
+        CloseInfo();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUseDocument))]
+    private async Task SavePdfAsync()
+    {
+        var path = _dialogs.AskSavePdfPath(_settings.SaveFolder, $"Skann {DateTime.Now:yyyy-MM-dd HHmm}.pdf");
+        if (path is null) return;
+
+        await RunAsync("Lagrer PDF …", async ct =>
+        {
+            var result = await _mediator.Send(new ExportPdfCommand(path), ct);
+            _settings.SaveFolder = Path.GetDirectoryName(path);
+            _hasUnsavedPages = false;
+            ShowSuccess("PDF lagret", $"{Path.GetFileName(result.Path)} ({result.PageCount} {(result.PageCount == 1 ? "side" : "sider")})");
+            LastSavedPdf = result.Path;
+        });
+    }
+
+    [RelayCommand]
+    private void OpenLastPdf()
+    {
+        if (LastSavedPdf is not null && File.Exists(LastSavedPdf)) _dialogs.Open(LastSavedPdf);
+    }
+
+    [RelayCommand]
+    private void ShowLastPdfInFolder()
+    {
+        if (LastSavedPdf is not null && File.Exists(LastSavedPdf)) _dialogs.ShowInFolder(LastSavedPdf);
+    }
+
+    [RelayCommand]
+    private void BackToPreview()
+    {
+        ShowPreview = true;
+    }
+
+    [RelayCommand]
+    private void ClearSelection() => Selection = Rect.Empty;
+
+    partial void OnSelectedPageChanged(PageViewModel? value)
+    {
+        if (value is not null) ShowPreview = false;
+    }
+
+    public void Receive(DocumentChangedMessage message) => _ = RefreshDocumentAsync();
+
+    private async Task RefreshDocumentAsync()
+    {
+        var document = await _mediator.Send(new GetDocumentQuery());
+        var existing = Pages.ToDictionary(p => p.Id);
+        PageViewModel? added = null;
+
+        for (var i = 0; i < document.Pages.Count; i++)
+        {
+            var dto = document.Pages[i];
+            if (!existing.TryGetValue(dto.Id, out var vm))
+            {
+                vm = new PageViewModel(dto.Id, dto.ImagePath);
+                added = vm;
+            }
+            vm.Number = dto.Number;
+            vm.Rotation = dto.Rotation;
+
+            var current = Pages.IndexOf(vm);
+            if (current == i) continue;
+            if (current >= 0) Pages.Move(current, i);
+            else Pages.Insert(i, vm);
+        }
+        while (Pages.Count > document.Pages.Count) Pages.RemoveAt(Pages.Count - 1);
+
+        // Follow the scan: show each new page as it arrives.
+        if (added is not null) SelectedPage = added;
+        if (SelectedPage is not null && !Pages.Contains(SelectedPage)) SelectedPage = null;
+
+        IsAwaitingBacks = document.IsAwaitingDuplexBacks;
+        PendingFronts = document.PendingDuplexFronts;
+        if (Pages.Count == 0) _hasUnsavedPages = false;
+        OnPropertyChanged(nameof(PagesHeader));
+        OnPropertyChanged(nameof(HasPages));
+        OnPropertyChanged(nameof(ShowPage));
+        SavePdfCommand.NotifyCanExecuteChanged();
+        ClearCommand.NotifyCanExecuteChanged();
+    }
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+
+    public bool HasUnsavedPages => _hasUnsavedPages && Pages.Count > 0;
+
+    public void SaveSettings() => _settingsStore.Save(_settings);
+
+    private async Task RunAsync(string busyText, Func<CancellationToken, Task> action)
+    {
+        if (IsBusy) return;
+        _cts = new CancellationTokenSource();
+        BusyText = busyText;
+        IsBusy = true;
+        try
+        {
+            await action(_cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            ShowInfo("Avbrutt", "Skanningen ble avbrutt.");
+        }
+        catch (DomainException ex)
+        {
+            ShowWarning("Det gikk ikke", ex.Message);
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+        }
+        finally
+        {
+            IsBusy = false;
+            _cts.Dispose();
+            _cts = null;
+            await RefreshStatusAsync();
+        }
+    }
+
+    public void ShowError(Exception ex)
+    {
+        _logger.LogError(ex, "Feil i brukergrensesnittet");
+        ShowMessage("Noe gikk galt", ex.Message, InfoBarSeverity.Error);
+    }
+
+    private void ShowWarning(string title, string message) => ShowMessage(title, message, InfoBarSeverity.Warning);
+
+    private void ShowInfo(string title, string message) => ShowMessage(title, message, InfoBarSeverity.Informational);
+
+    private void ShowSuccess(string title, string message) => ShowMessage(title, message, InfoBarSeverity.Success);
+
+    private void ShowMessage(string title, string message, InfoBarSeverity severity)
+    {
+        LastSavedPdf = null;
+        InfoTitle = title;
+        InfoMessage = message;
+        InfoSeverity = severity;
+        IsInfoOpen = true;
+    }
+
+    private void CloseInfo() => IsInfoOpen = false;
+
+    private static BitmapImage ToBitmap(byte[] jpeg)
+    {
+        using var stream = new MemoryStream(jpeg);
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.StreamSource = stream;
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
+}
