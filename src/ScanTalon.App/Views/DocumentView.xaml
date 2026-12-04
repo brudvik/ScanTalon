@@ -1,0 +1,141 @@
+<!--
+  Center of the main window. Shows one of: the empty state, the preview of the glass (where an area
+  is marked), or the selected page. On top of that: a small progress pill while scanning (pages stay
+  visible as they arrive) or a dimming overlay for operations that replace the view.
+  Data context: MainViewModel (inherited from the window).
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.DocumentView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
+    xmlns:controls="clr-namespace:ScanTalon.App.Controls"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance vm:MainViewModel}">
+
+    <Border CornerRadius="8"
+            Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+        <Grid>
+            <!-- Empty state: preview mode without a preview yet -->
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding ShowPreview}" Value="True" />
+                                    <Condition Binding="{Binding PreviewImage}" Value="{x:Null}" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <ui:SymbolIcon Symbol="ScanDash24" FontSize="64" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{loc:Tr Empty_Title}" />
+                <TextBlock Margin="0,8,0,0" Style="{StaticResource Hint}" TextAlignment="Center" Text="{loc:Tr Empty_Hint}" />
+            </StackPanel>
+
+            <!-- Preview with area selection -->
+            <Grid Margin="16">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowPreview}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding PreviewImage}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <controls:CropSelector Source="{Binding PreviewImage}" Selection="{Binding Selection}" />
+                <DockPanel Grid.Row="1" Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss24}"
+                               Content="{loc:Tr Preview_ClearSelection}" Command="{Binding ClearSelectionCommand}"
+                               Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0" FontSize="12" FontWeight="SemiBold"
+                               Text="{Binding SelectionSizeText}" />
+                    <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{loc:Tr Preview_Hint}" />
+                </DockPanel>
+            </Grid>
+
+            <!-- Selected page, on a white sheet with a shadow -->
+            <Grid Margin="16" Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="White">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
+                    </Border.Effect>
+                    <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.LayoutTransform>
+                            <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
+                        </Image.LayoutTransform>
+                    </Image>
+                </Border>
+                <DockPanel Grid.Row="1" Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Eye24}"
+                               Content="{loc:Tr Page_BackToPreview}" Command="{Binding BackToPreviewCommand}"
+                               Visibility="{Binding PreviewImage, Converter={StaticResource NullToCollapsed}}" />
+                    <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding SelectedPageText}" />
+                </DockPanel>
+            </Grid>
+
+            <!-- Progress pill while scanning: pages stay visible as they arrive -->
+            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,56"
+                    Padding="16,8,8,8" CornerRadius="20"
+                    Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.4" />
+                </Border.Effect>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsBusy}" Value="True" />
+                                    <Condition Binding="{Binding IsBusyBlocking}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" VerticalAlignment="Center" />
+                    <TextBlock Margin="12,0,16,0" VerticalAlignment="Center" Text="{Binding BusyText}" />
+                    <ui:Button Content="{loc:Tr Common_Cancel}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Busy overlay for things that replace the view (preview, saving) -->
+            <Border CornerRadius="8" Background="#99000000"
+                    Visibility="{Binding IsBusyBlocking, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ui:ProgressRing IsIndeterminate="True" />
+                    <TextBlock Margin="0,16,0,12" Foreground="White" FontSize="16" HorizontalAlignment="Center" Text="{Binding BusyText}" />
+                    <ui:Button HorizontalAlignment="Center" Content="{loc:Tr Common_CancelEsc}" Icon="{ui:SymbolIcon Dismiss24}"
+                               Command="{Binding CancelCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

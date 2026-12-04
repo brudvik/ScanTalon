@@ -3,17 +3,27 @@ using Xunit.Abstractions;
 
 namespace ScanTalon.Tests.Infrastructure;
 
-/// <summary>Blank-page and skew detection on synthetic scans (tools/make-test-pages.ps1) and a real blank scan from a scanner.</summary>
+/// <summary>
+/// Blank-page and skew detection on synthetic scans (tools/make-test-pages.ps1) and a real blank scan from a scanner,
+/// plus straightening and rotation.
+/// </summary>
+/// <remarks>
+/// The images go through the same Windows decoder and the same ~100 dpi downscale as in the app, so the
+/// thresholds are tested on what the detectors really see. Measured values are written to the test output
+/// to make it easy to see how close a fixture is to a threshold.
+/// </remarks>
 public class ImagingTests(ITestOutputHelper output)
 {
+    /// <summary>Full path of a page image in Fixtures/pages. Also used by the OCR and PDF tests.</summary>
     internal static string Page(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "pages", name);
 
+    /// <summary>Loads a fixture page as the analysis sees it: grayscale, scaled to the analysis width.</summary>
     private static Task<GrayImage> Load(string name) =>
         WindowsImageCodec.LoadGrayAsync(Page(name), WindowsPageImageProcessor.AnalysisWidth, CancellationToken.None);
 
     [Theory]
-    [InlineData("blank-glass.jpg", true)]
-    [InlineData("blank-show-through.jpg", true)]
+    [InlineData("blank-glass.jpg", true)]           // real empty scan from a scanner's glass
+    [InlineData("blank-show-through.jpg", true)]    // faint text from the back must not count as ink
     [InlineData("one-line.jpg", false)]
     [InlineData("text.jpg", false)]
     [InlineData("text-skewed-3.jpg", false)]
@@ -51,6 +61,7 @@ public class ImagingTests(ITestOutputHelper output)
     [Theory]
     [InlineData("blank-glass.jpg")]
     [InlineData("blank-show-through.jpg")]
+    // Too little ink for a clear peak: the detector must answer 0 instead of guessing.
     public async Task Gives_no_skew_for_empty_pages(string page) =>
         Assert.Equal(0, SkewDetector.Detect(await Load(page)));
 
@@ -61,6 +72,7 @@ public class ImagingTests(ITestOutputHelper output)
         var target = Path.Combine(Path.GetTempPath(), $"scantalon-test-{Guid.NewGuid():N}.jpg");
         try
         {
+            // Measure, turn back by the measured angle, and measure again: the result should be about 0.
             var before = await processor.AnalyzeAsync(Page("text-skewed-3.jpg"), CancellationToken.None);
             await processor.RotateAsync(Page("text-skewed-3.jpg"), target, -before.SkewDegrees, 150, CancellationToken.None);
             var after = await processor.AnalyzeAsync(target, CancellationToken.None);
@@ -78,6 +90,7 @@ public class ImagingTests(ITestOutputHelper output)
     [Fact]
     public void Rotating_keeps_the_size_and_fills_corners_with_white()
     {
+        // A 40 x 20 all-black BGRA image (alpha 0 too, which does not matter here).
         var black = Enumerable.Repeat((byte)0, 40 * 20 * 4).ToArray();
 
         var rotated = ImageRotator.Rotate(black, 40, 20, 10);

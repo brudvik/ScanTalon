@@ -1,3 +1,8 @@
+<!--
+  Application-wide resources: WPF-UI's theme and controls, the app's own shared styles, and the
+  value converters the views use. The theme set here is only the starting point; ThemeService
+  switches to the user's choice (or the Windows setting) as soon as the window exists.
+-->
 <Application
     x:Class="ScanTalon.App.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -10,6 +15,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />

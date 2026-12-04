@@ -1,52 +1,69 @@
 # Changelog
 
-Alle merkbare endringer i prosjektet dokumenteres i denne filen.
+All notable changes to this project are documented in this file.
 
-Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/),
-og prosjektet bruker [semantisk versjonering](https://semver.org/lang/no/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
 
-- **Søkbar PDF**: teksten leses når PDF-en lagres (Windows' innebygde tekstgjenkjenning, uten nett), og legges som usynlig tekst nøyaktig over bildet. Du kan søke i PDF-en og markere og kopiere tekst. Norsk velges automatisk når språkpakken finnes, og språket kan endres.
-- **Rett opp skjeve sider**: vinkelen på tekstlinjene måles, og siden dreies rett (0,3–10°). Det skjer automatisk ved skanning (kan slås av, og gjelder ikke foto), og med knappen «Rett opp skjev side» per side.
-- **Fjern blanke sider** ved skanning fra materen. Ved tosidig skanning skjer det etter flettingen, så tomme baksider forsvinner uten at parene forskyves. Svak gjennomskinning fra baksiden, støv og støy regnes ikke som innhold, og sider fra glassplaten fjernes aldri.
-- Melding etter skanning om hvor mange sider som ble rettet opp eller fjernet, og fremdrift per side mens teksten leses.
-- `tools/make-test-pages.ps1` lager testsidene (tekst, skjeve sider, én linje, blank med gjennomskinning).
-- Fremdrift under skanning: en liten statuspille («Skanner – 3 sider så langt …») med Avbryt-knapp, i stedet for et mørkt overlegg. Du ser sidene etter hvert som de kommer inn, og fremdriften vises også for baksidene ved tosidig skanning.
-- Markeringen på forhåndsvisningen kan flyttes ved å dra inne i den, og størrelsen vises i millimeter.
-- Hurtigtaster i sidelisten: `R` / `Shift+R` roterer, `Ctrl+↑` / `Ctrl+↓` flytter siden.
-- App-ikon, og vinduet husker størrelse og plassering (også maksimert).
-- Skannerlisten viser navn og IP-adresse på hver sin linje.
-- `tools/make-icon.ps1` for å lage app-ikonet på nytt.
+- **English and Norwegian.** The app follows the Windows language (Norwegian for nb, nn and no, English otherwise) and can be switched to either language. Every text changes at once, without a restart.
+- **Theme choice:** same as Windows, light or dark, also without a restart. Both choices sit behind the gear button in the title bar and are remembered.
+- **Searchable PDF:** the text is recognised when the PDF is saved, using Windows' built-in OCR (offline), and laid as invisible text exactly over the image. You can search the PDF and select and copy text. Norwegian is picked automatically when the language pack is installed, and the language can be changed.
+- **Straighten crooked pages:** the angle of the text lines is measured and the page is turned straight (0.3–10°). This happens automatically when scanning (it can be turned off, and does not apply to photos), and per page with the "Straighten page" button.
+- **Remove blank pages** when scanning from the feeder. For two-sided scans this happens after the merge, so empty backs disappear without shifting the pairs. Faint show-through from the other side, dust and noise do not count as content, and pages from the glass are never removed.
+- A message after scanning says how many pages were straightened or removed, and progress is shown per page while the text is recognised.
+- `tools/make-test-pages.ps1` creates the test pages (text, crooked pages, a single line, blank with show-through).
+- Progress while scanning: a small status pill ("Scanning – 3 pages so far …") with a Cancel button, instead of a dark overlay. You see the pages as they arrive, also for the backs of a two-sided scan.
+- The selection on the preview can be moved by dragging inside it, and its size is shown in millimetres.
+- Keyboard shortcuts in the page list: `R` / `Shift+R` rotate, `Ctrl+↑` / `Ctrl+↓` move the page.
+- App icon, and the window remembers its size and position (also maximised).
+- The scanner list shows name and IP address on separate lines.
+- `tools/make-icon.ps1` to recreate the app icon.
+- Repository rules enforced by tests: no file over 300 lines, XML documentation on every type and non-private member, no Norwegian text outside the resource files, and both languages complete (same keys and placeholders, a text for every error code, no missing or unused keys). See `CONTRIBUTING.md`.
 
 ### Changed
 
-- Skanning fra glassplaten er omtrent 5 sekunder raskere: jobben avsluttes nå i bakgrunnen i stedet for å vente på at skanneren svarer.
-- Avbryt virker med en gang. Tidligere ventet appen opptil 5 sekunder på svar fra skanneren.
-- Bildene av sidene lastes i bakgrunnen, så vinduet ikke hakker med sider på 600 dpi.
-- Valgt side vises med en diskret ramme i aksentfargen i stedet for en blå flate.
-- Programfilen heter nå `ScanTalon.exe`.
-- Appen krever nå Windows 10 versjon 2004 eller nyere (bruker Windows' bilde- og tekstgjenkjennings-API-er).
+- The lower layers no longer contain user text: they report an `ErrorCode`, which the app translates. Log messages are in English.
+- The code is documented throughout in English, and the main window and view model are split into smaller parts.
+- Scanning from the glass is about 5 seconds faster: the job is now ended in the background instead of waiting for the scanner to answer.
+- Cancel works at once. Before, the app waited up to 5 seconds for the scanner to answer.
+- Page images are loaded in the background, so the window does not stutter with 600 dpi pages.
+- The selected page is shown with a subtle frame in the accent colour instead of a blue fill.
+- The executable is now called `ScanTalon.exe`.
+- The app now requires Windows 10 version 2004 or later (it uses Windows' imaging and OCR APIs).
+- Each running window keeps its scanned images in a folder of its own, so starting the app twice no longer deletes the first window's pages.
 
 ### Fixed
 
-- Området på forhåndsvisningen regnes ut fra bildets faktiske størrelse. Det gir riktig markering også når skanneren leverer mindre enn den oppgir.
-- Uventede feil ved tilkobling til skanneren vises nå til brukeren og forsvinner ikke stille.
+- Pages from a cancelled or failed scan, and edits made after (or during) saving, now count as unsaved, so closing or "New document" asks first.
+- Pressing Delete selects the next page again, so it can be pressed repeatedly.
+- "Cancel two-sided" is disabled while the backs are being scanned; using it there discarded every back.
+- Page edits are disabled while a PDF is being saved.
+- Error messages from page commands are shown translated instead of as technical text.
+- The app keeps following the Windows theme after closing was cancelled, and a grey Windows accent is replaced by blue also after a light/dark switch.
+- Status requests no longer pile up while the scanner is unreachable.
+- Images are no longer left on disk when straightening or blank-page analysis fails or is cancelled, or when two-sided backs cannot be merged; failed saves leave no `.tmp` files.
+- A dropped connection while a scan job is created or a page is fetched is reported as "scanner unreachable" instead of a technical error.
+- The preview no longer fails for a scanner that lists no resolutions, and a scan area smaller than the minimum no longer throws.
+- A scanner that advertises an empty resource path or name over mDNS is still found.
+- The selection on the preview is calculated from the image's actual size. This gives the right selection also when the scanner delivers less than it says.
+- Unexpected errors when connecting to the scanner are now shown to the user instead of disappearing silently.
 
 ## [0.1.0] - 2026-12-04
 
 ### Added
 
-- Skanning direkte over eSCL (AirScan/Mopria), uten produsentdriver, WIA eller TWAIN.
-- Automatisk oppdagelse av skannere på nettverket (mDNS `_uscan._tcp`), og tilkobling med IP-adresse.
-- Skanning fra glassplaten og fra dokumentmateren, med valg av størrelse, farge, oppløsning og innholdstype.
-- Forhåndsvisning av glassplaten på 75 dpi, der du drar med musa for å velge området som skal skannes.
-- Tosidig skanning via dokumentmateren: forsidene først, så baksidene etter at bunken er snudd. Sidene flettes i riktig rekkefølge.
-- Dokument med flere sider: rotere, flytte (også med dra og slipp) og slette sider.
-- Lagring som PDF. JPEG-bildene legges inn uten ny komprimering.
-- Innstillinger og valgt skanner huskes mellom øktene (`%LOCALAPPDATA%\ScanTalon\settings.json`).
-- Loggfil (`%LOCALAPPDATA%\ScanTalon\scantalon.log`).
-- Fluent-utseende (WPF-UI) som følger lys og mørk modus i Windows.
-- CQRS-arkitektur med MediatR, og tester for domene, eSCL-XML og skanneflyten.
+- Scanning directly over eSCL (AirScan/Mopria), without vendor drivers, WIA or TWAIN.
+- Automatic discovery of scanners on the network (mDNS `_uscan._tcp`), and connecting by IP address.
+- Scanning from the glass and from the document feeder, with a choice of size, colour, resolution and content type.
+- A 75 dpi preview of the glass, where you drag with the mouse to choose the area to scan.
+- Two-sided scanning with the document feeder: the fronts first, then the backs after turning the stack. The pages are merged in the right order.
+- Documents with several pages: rotate, move (also by drag and drop) and delete pages.
+- Saving as PDF. The JPEG images are embedded without recompression.
+- Settings and the chosen scanner are remembered between sessions (`%LOCALAPPDATA%\ScanTalon\settings.json`).
+- Log file (`%LOCALAPPDATA%\ScanTalon\scantalon.log`).
+- Fluent look (WPF-UI) that follows light and dark mode in Windows.
+- CQRS architecture with MediatR, and tests for the domain, the eSCL XML and the scan flow.

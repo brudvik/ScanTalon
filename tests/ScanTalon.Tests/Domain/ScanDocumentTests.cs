@@ -3,12 +3,24 @@ using ScanTalon.Domain.Documents;
 
 namespace ScanTalon.Tests.Domain;
 
+/// <summary>
+/// Covers the page rules of the <see cref="ScanDocument"/> aggregate, above all manual duplex on a simplex
+/// feeder: the fronts are scanned first, the stack is turned over and the backs are scanned in reverse
+/// order, and the document interleaves them again.
+/// </summary>
+/// <remarks>
+/// Many feeders are simplex, so this merge is how two-sided documents are made;
+/// getting the order wrong would silently scramble documents, hence the many edge cases.
+/// </remarks>
 public class ScanDocumentTests
 {
+    /// <summary>A 300 dpi page whose image path is <paramref name="name"/>, so the order is easy to assert.</summary>
     private static ScannedPage Page(string name) => new(Guid.NewGuid(), name, 300);
 
+    /// <summary>The document's pages, as their names, in order.</summary>
     private static string[] Order(ScanDocument document) => document.Pages.Select(p => p.ImagePath).ToArray();
 
+    /// <summary>A new document that has started duplex and received the given fronts, waiting for the backs.</summary>
     private static ScanDocument WithFronts(params string[] fronts)
     {
         var document = new ScanDocument();
@@ -60,9 +72,10 @@ public class ScanDocumentTests
     {
         var document = WithFronts("1F", "2F", "3F");
 
+        // One back missing (e.g. a sheet did not feed): nothing may be lost, and the user is told.
         var warning = document.MergeDuplexBacks([Page("3B"), Page("2B")]);
 
-        Assert.NotNull(warning);
+        Assert.Equal(new DuplexMismatch(Fronts: 3, Backs: 2), warning);
         Assert.Equal(5, document.Pages.Count);
     }
 
@@ -71,13 +84,14 @@ public class ScanDocumentTests
     {
         var document = new ScanDocument();
 
-        Assert.Throws<DomainException>(() => document.MergeDuplexBacks([Page("1B")]));
+        Assert.Equal(ErrorCode.ScanFrontsFirst, Assert.Throws<DomainException>(() => document.MergeDuplexBacks([Page("1B")])).Code);
     }
 
     [Fact]
     public void Deleted_front_is_skipped_when_merging()
     {
         var document = WithFronts("1F", "2F");
+        // The user deleted the first front before scanning the backs; the remaining back pairs with the remaining front.
         document.Remove(document.Pages[0].Id);
 
         document.MergeDuplexBacks([Page("2B")]);
@@ -97,11 +111,12 @@ public class ScanDocumentTests
         document.Add(c);
 
         document.Move(c.Id, 0);
+        // Two quarter turns counter-clockwise: the rotation wraps around to 180.
         document.Rotate(a.Id, -90);
         document.Rotate(a.Id, -90);
 
         Assert.Equal(["c", "a", "b"], Order(document));
         Assert.Equal(180, a.Rotation);
-        Assert.Throws<DomainException>(() => document.Rotate(a.Id, 45));
+        Assert.Equal(ErrorCode.RotationNotRightAngle, Assert.Throws<DomainException>(() => document.Rotate(a.Id, 45)).Code);
     }
 }

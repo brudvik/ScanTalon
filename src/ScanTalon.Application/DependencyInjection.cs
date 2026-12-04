@@ -5,10 +5,22 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ScanTalon.Application;
 
+/// <summary>Registers the application layer in the dependency injection container.</summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Adds the document session, the page post-processor, MediatR with every handler in this assembly,
+    /// and the logging pipeline behaviour.
+    /// </summary>
+    /// <param name="services">The service collection to add to.</param>
+    /// <returns><paramref name="services"/>, for chaining.</returns>
+    /// <remarks>
+    /// The ports in <see cref="Abstractions"/> (scanner client, page store, PDF exporter, …) are not
+    /// registered here; the infrastructure layer provides them.
+    /// </remarks>
     public static IServiceCollection AddScannerApplication(this IServiceCollection services)
     {
+        // One document for the whole application, shared by the UI and background scans.
         services.AddSingleton<IDocumentSession, DocumentSession>();
         services.AddSingleton<Scanning.PagePostProcessor>();
         services.AddMediatR(cfg =>

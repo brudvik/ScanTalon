@@ -7,16 +7,29 @@ using System.Windows.Shapes;
 namespace ScanTalon.App.Controls;
 
 /// <summary>
-/// Shows an image and lets the user drag out a rectangle on it.
-/// <see cref="Selection"/> is in fractions (0–1) of the image, so it does not depend on the image's pixel size.
-/// Double-click clears the selection.
+/// Shows an image and lets the user mark a rectangle on it: drag to mark, drag inside the marking
+/// to move it, double-click to clear it.
 /// </summary>
+/// <remarks>
+/// <para>
+/// <see cref="Selection"/> is in fractions (0–1) of the image, so it does not depend on the image's
+/// pixel size or on how large the control is on screen; the view model turns it into scanner units.
+/// </para>
+/// <para>
+/// Layout: the image and a transparent canvas lie on a surface exactly the size of the image in
+/// pixels, inside a <see cref="Viewbox"/> that scales it to fit. Mouse positions on the canvas are
+/// therefore already in image pixels. Outside the marking the image is darkened with an even-odd
+/// path (the whole image minus the marking), and a dashed frame outlines the marking.
+/// </para>
+/// </remarks>
 public sealed class CropSelector : Grid
 {
+    /// <summary>Identifies the <see cref="Source"/> dependency property.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
         nameof(Source), typeof(ImageSource), typeof(CropSelector),
         new PropertyMetadata(null, (d, _) => ((CropSelector)d).OnSourceChanged()));
 
+    /// <summary>Identifies the <see cref="Selection"/> dependency property (two-way by default).</summary>
     public static readonly DependencyProperty SelectionProperty = DependencyProperty.Register(
         nameof(Selection), typeof(Rect), typeof(CropSelector),
         new FrameworkPropertyMetadata(Rect.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
@@ -33,11 +46,19 @@ public sealed class CropSelector : Grid
         IsHitTestVisible = false,
         Visibility = Visibility.Collapsed
     };
+    /// <summary>Holds image and canvas at the image's pixel size; the Viewbox scales it.</summary>
     private readonly Grid _surface = new();
+
+    /// <summary>Where a new marking started, while dragging one out.</summary>
     private Point? _dragStart;
+
+    /// <summary>Where the mouse grabbed the marking, while moving it.</summary>
     private Point? _moveFrom;
+
+    /// <summary>The marking (in pixels) when the move started.</summary>
     private Rect? _moveOriginal;
 
+    /// <summary>Builds the visual tree and hooks up the mouse.</summary>
     public CropSelector()
     {
         _canvas.Children.Add(_shade);
@@ -51,12 +72,14 @@ public sealed class CropSelector : Grid
         _canvas.MouseLeftButtonUp += OnMouseUp;
     }
 
+    /// <summary>The image to mark on (the preview of the glass).</summary>
     public ImageSource? Source
     {
         get => (ImageSource?)GetValue(SourceProperty);
         set => SetValue(SourceProperty, value);
     }
 
+    /// <summary>The marking in fractions (0–1) of the image; <see cref="Rect.Empty"/> when nothing is marked.</summary>
     public Rect Selection
     {
         get => (Rect)GetValue(SelectionProperty);
@@ -71,6 +94,7 @@ public sealed class CropSelector : Grid
         _ => Size.Empty
     };
 
+    /// <summary>Sizes the surface to the new image, so canvas coordinates are image pixels.</summary>
     private void OnSourceChanged()
     {
         _image.Source = Source;
@@ -82,6 +106,7 @@ public sealed class CropSelector : Grid
         UpdateOverlay();
     }
 
+    /// <summary>Double-click clears; a press inside the marking starts moving it, elsewhere starts a new one.</summary>
     private void OnMouseDown(object sender, MouseButtonEventArgs e)
     {
         if (ImageSize.IsEmpty) return;
@@ -106,6 +131,7 @@ public sealed class CropSelector : Grid
         e.Handled = true;
     }
 
+    /// <summary>Moves or resizes the marking while dragging; otherwise shows a move cursor over the marking.</summary>
     private void OnMouseMove(object sender, MouseEventArgs e)
     {
         var point = Clamp(e.GetPosition(_canvas));
@@ -125,6 +151,7 @@ public sealed class CropSelector : Grid
         _canvas.Cursor = SelectionInPixels() is { } rect && rect.Contains(point) ? Cursors.SizeAll : Cursors.Cross;
     }
 
+    /// <summary>Ends a move or a drag. A drag shorter than 2 % of the image counts as a click and clears the marking.</summary>
     private void OnMouseUp(object sender, MouseButtonEventArgs e)
     {
         if (_moveFrom is not null)
@@ -144,6 +171,7 @@ public sealed class CropSelector : Grid
         else SetSelectionFromPixels(rect);
     }
 
+    /// <summary>The marking in image pixels, or null when there is none.</summary>
     private Rect? SelectionInPixels()
     {
         var size = ImageSize;
@@ -151,18 +179,21 @@ public sealed class CropSelector : Grid
         return new Rect(Selection.X * size.Width, Selection.Y * size.Height, Selection.Width * size.Width, Selection.Height * size.Height);
     }
 
+    /// <summary>Sets <see cref="Selection"/> from a rectangle in image pixels.</summary>
     private void SetSelectionFromPixels(Rect pixels)
     {
         var size = ImageSize;
         Selection = new Rect(pixels.X / size.Width, pixels.Y / size.Height, pixels.Width / size.Width, pixels.Height / size.Height);
     }
 
+    /// <summary>Keeps a point inside the image, so the marking cannot extend past it.</summary>
     private Point Clamp(Point p)
     {
         var size = ImageSize;
         return new Point(Math.Clamp(p.X, 0, size.Width), Math.Clamp(p.Y, 0, size.Height));
     }
 
+    /// <summary>Redraws the frame and the darkening for the current <see cref="Selection"/>.</summary>
     private void UpdateOverlay()
     {
         var size = ImageSize;

@@ -1,35 +1,88 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ScanTalon.App.Localization;
 using ScanTalon.Domain.Scanning;
 
 namespace ScanTalon.App.Services;
 
+/// <summary>
+/// Everything the app remembers between sessions. Saved as JSON; enums are stored by name so the
+/// file stays readable and survives reordering of enum members.
+/// </summary>
 public sealed class AppSettings
 {
+    /// <summary>The eSCL base address of the last used scanner, e.g. <c>http://192.168.1.119/eSCL/</c>.</summary>
     public string? ScannerAddress { get; set; }
+
+    /// <summary>The name to show for that scanner before it has been reached again.</summary>
     public string? ScannerName { get; set; }
+
+    /// <summary>Last chosen source: glass or feeder.</summary>
     public ScanSource Source { get; set; } = ScanSource.Platen;
+
+    /// <summary>Last chosen color mode.</summary>
     public ColorMode ColorMode { get; set; } = ColorMode.Color;
+
+    /// <summary>Last chosen resolution in dpi. 300 dpi is the sweet spot for documents and OCR.</summary>
     public int Resolution { get; set; } = 300;
+
+    /// <summary>Last chosen content type, which lets the scanner tune its image processing.</summary>
     public ScanIntent Intent { get; set; } = ScanIntent.Document;
+
+    /// <summary>Key of the last chosen size option (a paper name or "full"); see <c>SizeOption</c>.</summary>
     public string PaperSize { get; set; } = "A4";
+
+    /// <summary>Whether two-sided scanning was switched on.</summary>
     public bool Duplex { get; set; }
+
+    /// <summary>Whether the back sides come out upside down (stack turned over its short edge).</summary>
     public bool RotateBacks180 { get; set; }
+
+    /// <summary>Straighten crooked pages after scanning. On by default: it only acts on clear, small angles.</summary>
     public bool Straighten { get; set; } = true;
+
+    /// <summary>Remove blank pages when scanning from the feeder. Off by default, so nothing disappears unasked.</summary>
     public bool RemoveBlankPages { get; set; }
+
+    /// <summary>Recognise text when saving, so the PDF is searchable.</summary>
     public bool SearchablePdf { get; set; } = true;
+
+    /// <summary>Language tag for text recognition (e.g. "nb"); null picks Norwegian or the Windows language.</summary>
     public string? OcrLanguage { get; set; }
+
+    /// <summary>The folder the last PDF was saved in.</summary>
     public string? SaveFolder { get; set; }
+
+    /// <summary>The user-interface language.</summary>
+    public AppLanguage Language { get; set; } = AppLanguage.System;
+
+    /// <summary>Light, dark or following Windows.</summary>
+    public AppTheme Theme { get; set; } = AppTheme.System;
+
+    /// <summary>Where the main window was last time.</summary>
     public WindowPlacement? Window { get; set; }
 }
 
 /// <summary>Where the window was last time, in device-independent pixels.</summary>
+/// <param name="Left">Left edge of the restored (not maximized) window.</param>
+/// <param name="Top">Top edge of the restored window.</param>
+/// <param name="Width">Width of the restored window.</param>
+/// <param name="Height">Height of the restored window.</param>
+/// <param name="Maximized">Whether the window was maximized.</param>
 public sealed record WindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
 
-/// <summary>Remembers the user's choices in %LOCALAPPDATA%\ScanTalon\settings.json.</summary>
+/// <summary>
+/// Remembers the user's choices in <c>%LOCALAPPDATA%\ScanTalon\settings.json</c>.
+/// </summary>
+/// <remarks>
+/// The settings are loaded once and shared: every view model changes the same <see cref="Settings"/>
+/// object, and <see cref="Save"/> writes it when the window closes. Problems reading or writing the
+/// file are not worth interrupting the user for, so they fall back to defaults or are skipped.
+/// </remarks>
 public sealed class SettingsStore
 {
+    /// <summary>The app's own folder for settings, log and scanned pages.</summary>
     public static string AppDataFolder { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScanTalon");
 
@@ -38,9 +91,28 @@ public sealed class SettingsStore
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
     };
-    private readonly string _path = Path.Combine(AppDataFolder, "settings.json");
 
-    public AppSettings Load()
+    private readonly string _path = Path.Combine(AppDataFolder, "settings.json");
+    private AppSettings? _settings;
+
+    /// <summary>The settings, read from disk the first time they are asked for.</summary>
+    public AppSettings Settings => _settings ??= Load();
+
+    /// <summary>Writes the settings to disk.</summary>
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppDataFolder);
+            File.WriteAllText(_path, JsonSerializer.Serialize(Settings, Json));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Losing remembered settings is not worth interrupting the user for.
+        }
+    }
+
+    private AppSettings Load()
     {
         try
         {
@@ -48,22 +120,10 @@ public sealed class SettingsStore
                 ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), Json) ?? new AppSettings()
                 : new AppSettings();
         }
-        catch (Exception ex) when (ex is JsonException or IOException)
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
+            // A damaged or unreadable file: start from defaults rather than refuse to start.
             return new AppSettings();
-        }
-    }
-
-    public void Save(AppSettings settings)
-    {
-        try
-        {
-            Directory.CreateDirectory(AppDataFolder);
-            File.WriteAllText(_path, JsonSerializer.Serialize(settings, Json));
-        }
-        catch (IOException)
-        {
-            // Losing remembered settings is not worth interrupting the user for.
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ScanTalon.Application\ScanTalon.Application.csproj" />
@@ -13,17 +13,50 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- The Windows 10 2004 SDK gives access to the WinRT imaging and OCR APIs used by Infrastructure. -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>ScanTalon</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- English is the built-in fallback; Norwegian comes as a satellite assembly (nb\ScanTalon.resources.dll). -->
+    <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Made by tools/make-icon.ps1 -->
     <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      User-facing text. The SDK generates the strongly typed ScanTalon.App.Resources.Strings class at
+      build time (no Visual Studio designer needed), so C# refers to texts as Strings.Key and a missing
+      key is a compile error. XAML uses {loc:Tr Key} instead, which follows language changes live.
+    -->
+    <EmbeddedResource Update="Resources\Strings.resx"
+                      StronglyTypedLanguage="C#"
+                      StronglyTypedNamespace="ScanTalon.App.Resources"
+                      StronglyTypedClassName="Strings"
+                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs"
+                      Generator="" />
+  </ItemGroup>
+
+  <!--
+    WPF compiles the C# code once early, in a temporary project, to resolve types used in XAML.
+    That happens before the normal resource step, so the generated Strings class would be missing
+    there. Generating the resources first puts Strings.Designer.cs into the compile items in time.
+  -->
+  <Target Name="GenerateStringsBeforeXaml" BeforeTargets="MarkupCompilePass1" DependsOnTargets="PrepareResourceNames;ResGen" />
+
+  <!--
+    The temporary project is evaluated anew and only picks up files from the source globs, which skip
+    obj/. Include the generated class there explicitly (WPF sets _TargetAssemblyProjectName only in
+    that project); the real build gets it from the resource step, so it must not be added twice.
+  -->
+  <ItemGroup Condition="'$(_TargetAssemblyProjectName)' != ''">
+    <Compile Include="$(IntermediateOutputPath)Strings.Designer.cs" />
   </ItemGroup>
 
 </Project>

@@ -7,18 +7,28 @@ using Xunit.Abstractions;
 
 namespace ScanTalon.Tests.Infrastructure;
 
-/// <summary>Windows OCR and the searchable PDF. Needs the Norwegian (or English) OCR language pack in Windows.</summary>
+/// <summary>
+/// Windows OCR and the searchable PDF. Needs the Norwegian (or English) OCR language pack in Windows.
+/// </summary>
+/// <remarks>
+/// These are integration tests on purpose: they run the real Windows OCR engine on a synthetic page
+/// (tools/make-test-pages.ps1) and read the exported PDF back with PdfPig, to check that the invisible
+/// text layer is searchable and lies where the words are in the image.
+/// </remarks>
 public class OcrAndPdfTests(ITestOutputHelper output)
 {
+    /// <summary>The recognizer under test; a fresh one per test, as xUnit creates the class per test.</summary>
     private readonly WindowsTextRecognizer _recognizer = new();
 
+    /// <summary>Norwegian Bokmal when installed (the test page is Norwegian), otherwise the recognizer's default.</summary>
     private string Language => (_recognizer.Languages.FirstOrDefault(l => l.Tag.StartsWith("nb")) ?? _recognizer.DefaultLanguage)?.Tag
-                               ?? throw new InvalidOperationException("Ingen OCR-språk installert i Windows.");
+                               ?? throw new InvalidOperationException("No OCR language is installed in Windows.");
 
     [Fact]
     public void Norwegian_is_preferred_when_installed()
     {
         output.WriteLine(string.Join(", ", _recognizer.Languages.Select(l => $"{l.Tag} ({l.Name})")));
+        // Only meaningful on machines with the Norwegian pack; elsewhere the test passes without asserting.
         if (_recognizer.Languages.Any(l => l.Tag.StartsWith("nb")))
             Assert.StartsWith("nb", _recognizer.DefaultLanguage!.Tag);
     }
@@ -30,9 +40,11 @@ public class OcrAndPdfTests(ITestOutputHelper output)
         var all = string.Join(" ", text.Words.Select(w => w.Text));
         output.WriteLine(all);
 
+        // The test page is A4 at 150 dpi; it is below the OCR size cap, so it is read at full size.
         Assert.Equal(1240, text.ImageWidth);
         Assert.Equal(1754, text.ImageHeight);
         Assert.Contains("Fakturanummer", all);
+        // A word with the Norwegian letters, to check the language pack and Unicode survive.
         Assert.Contains("Blåbærsyltetøy", all);
 
         // The heading is drawn at (150, 160) in the test page.
@@ -46,6 +58,7 @@ public class OcrAndPdfTests(ITestOutputHelper output)
     {
         var text = await _recognizer.RecognizeAsync(ImagingTests.Page("text.jpg"), 90, Language, CancellationToken.None);
 
+        // Turned a quarter: the page as shown is landscape, so width and height swap.
         Assert.Equal(1754, text.ImageWidth);
         Assert.Equal(1240, text.ImageHeight);
     }
@@ -90,6 +103,7 @@ public class OcrAndPdfTests(ITestOutputHelper output)
         {
             await new PdfSharpExporter().ExportAsync([new ExportPage(page, null)], path, CancellationToken.None);
 
+            // Only the image: PdfPig must find no words at all.
             using var pdf = PdfDocument.Open(path);
             Assert.Empty(pdf.GetPage(1).GetWords());
         }

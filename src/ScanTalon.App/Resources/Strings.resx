@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  User-facing text in English (the neutral fallback language).
+  Every key must exist in both Strings.resx (English, the fallback) and Strings.nb.resx (Norwegian),
+  with the same {0}-style placeholders; LocalizationTests checks this.
+  Keys are grouped by prefix: the area of the UI (Scanner_, Settings_, Post_, Pages_, …), Msg_ for
+  messages, Busy_ for progress texts, Confirm_/Dialog_ for dialogs and Error_ for ScanTalon.Domain.ErrorCode.
+-->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Appearance_Tooltip" xml:space="preserve"><value>Language and theme</value></data>
+  <data name="Appearance_Title" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Appearance_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Appearance_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Language_Norwegian" xml:space="preserve"><value>Norsk (bokmål)</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>Same as Windows</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Scanner_Title" xml:space="preserve"><value>Scanner</value></data>
+  <data name="Scanner_Search_Tooltip" xml:space="preserve"><value>Search for scanners on the network</value></data>
+  <data name="Scanner_AddByAddress" xml:space="preserve"><value>Add by address</value></data>
+  <data name="Scanner_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Scanner_AddressPlaceholder" xml:space="preserve"><value>e.g. 192.168.1.119</value></data>
+  <data name="Status_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Status_Connecting" xml:space="preserve"><value>Connecting …</value></data>
+  <data name="Status_Unreachable" xml:space="preserve"><value>Can't connect</value></data>
+  <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Status_Busy" xml:space="preserve"><value>Busy</value></data>
+  <data name="Status_NotReady" xml:space="preserve"><value>Not ready</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Unknown status</value></data>
+  <data name="Status_WithFeeder" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="Status_FeederLoaded" xml:space="preserve"><value>paper in the feeder</value></data>
+  <data name="Status_FeederEmpty" xml:space="preserve"><value>feeder is empty</value></data>
+  <data name="Msg_ScannerNotFound_Title" xml:space="preserve"><value>Scanner not found</value></data>
+  <data name="Msg_NoScanners_Title" xml:space="preserve"><value>No scanners found</value></data>
+  <data name="Msg_NoScanners" xml:space="preserve"><value>Check that the printer is on the same network, or enter its IP address under “Add by address”.</value></data>
+  <data name="Msg_InvalidAddress_Title" xml:space="preserve"><value>Invalid address</value></data>
+  <data name="Msg_InvalidAddress" xml:space="preserve"><value>Enter the printer's IP address or name, for example 192.168.1.119.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Settings_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Settings_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Settings_Resolution" xml:space="preserve"><value>Resolution</value></data>
+  <data name="Settings_Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Source_Platen" xml:space="preserve"><value>Flatbed glass</value></data>
+  <data name="Source_Feeder" xml:space="preserve"><value>Document feeder</value></data>
+  <data name="Color_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Color_Grayscale" xml:space="preserve"><value>Grayscale</value></data>
+  <data name="Intent_Document" xml:space="preserve"><value>Document</value></data>
+  <data name="Intent_TextAndGraphic" xml:space="preserve"><value>Text and images</value></data>
+  <data name="Intent_Photo" xml:space="preserve"><value>Photo</value></data>
+  <data name="Size_Selection" xml:space="preserve"><value>Marked area</value></data>
+  <data name="Size_FullPlaten" xml:space="preserve"><value>Whole glass</value></data>
+  <data name="Resolution_Dpi" xml:space="preserve"><value>{0} dpi</value></data>
+  <data name="Duplex_Toggle" xml:space="preserve"><value>Two-sided (turn the stack)</value></data>
+  <data name="Duplex_BacksUpsideDown" xml:space="preserve"><value>Back sides come out upside down</value></data>
+  <data name="Duplex_BacksUpsideDown_Tooltip" xml:space="preserve"><value>Tick this if you turn the stack over its short edge instead of its long edge.</value></data>
+  <data name="Duplex_Pending" xml:space="preserve"><value>{0} front sides waiting for their backs</value></data>
+  <data name="Duplex_PendingOne" xml:space="preserve"><value>{0} front side waiting for its back</value></data>
+  <data name="Post_Title" xml:space="preserve"><value>Post-processing</value></data>
+  <data name="Post_Straighten" xml:space="preserve"><value>Straighten crooked pages</value></data>
+  <data name="Post_Straighten_Tooltip" xml:space="preserve"><value>Measures the angle of the text lines and turns the page straight after scanning.</value></data>
+  <data name="Post_RemoveBlank" xml:space="preserve"><value>Remove blank pages</value></data>
+  <data name="Post_RemoveBlank_Tooltip" xml:space="preserve"><value>Removes empty pages when scanning from the feeder, such as blank back sides in two-sided scanning.</value></data>
+  <data name="Post_Searchable" xml:space="preserve"><value>Searchable PDF (text recognition)</value></data>
+  <data name="Post_Searchable_Tooltip" xml:space="preserve"><value>Reads the text when the PDF is saved, so you can search it and copy text.</value></data>
+  <data name="Post_OcrLanguage" xml:space="preserve"><value>Text recognition language</value></data>
+  <data name="Action_Preview" xml:space="preserve"><value>Preview the glass (F6)</value></data>
+  <data name="Action_Scan" xml:space="preserve"><value>Scan (F5)</value></data>
+  <data name="Action_ScanFronts" xml:space="preserve"><value>1. Scan front sides</value></data>
+  <data name="Action_ScanBacks" xml:space="preserve"><value>2. Scan back sides</value></data>
+  <data name="Action_CancelDuplex" xml:space="preserve"><value>Cancel two-sided</value></data>
+  <data name="Action_SavePdf" xml:space="preserve"><value>Save as PDF (Ctrl+S)</value></data>
+  <data name="Action_NewDocument" xml:space="preserve"><value>New document</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_CancelEsc" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>Ready to scan</value></data>
+  <data name="Empty_Hint" xml:space="preserve"><value>Put a sheet on the glass and press “Preview” to mark an area, or press “Scan” straight away. Several sheets can go in the document feeder.</value></data>
+  <data name="Preview_Hint" xml:space="preserve"><value>Drag in the image to mark the area to scan. Drag inside the marking to move it, double-click to remove it.</value></data>
+  <data name="Preview_ClearSelection" xml:space="preserve"><value>Remove marking</value></data>
+  <data name="Selection_Size" xml:space="preserve"><value>Marked: {0:0} × {1:0} mm</value></data>
+  <data name="Page_BackToPreview" xml:space="preserve"><value>Back to preview</value></data>
+  <data name="Page_Number" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Pages_None" xml:space="preserve"><value>No pages</value></data>
+  <data name="Pages_One" xml:space="preserve"><value>1 page</value></data>
+  <data name="Pages_Many" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="Pages_EmptyHint" xml:space="preserve"><value>Scanned pages end up here. Drag to change the order.</value></data>
+  <data name="Page_RotateLeft_Tooltip" xml:space="preserve"><value>Rotate counter-clockwise (Shift+R)</value></data>
+  <data name="Page_RotateRight_Tooltip" xml:space="preserve"><value>Rotate clockwise (R)</value></data>
+  <data name="Page_Straighten_Tooltip" xml:space="preserve"><value>Straighten crooked page</value></data>
+  <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Move up (Ctrl+↑)</value></data>
+  <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Move down (Ctrl+↓)</value></data>
+  <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Delete page (Delete)</value></data>
+  <data name="Info_OpenPdf" xml:space="preserve"><value>Open PDF</value></data>
+  <data name="Info_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Busy_Preview" xml:space="preserve"><value>Making a preview …</value></data>
+  <data name="Busy_Scan" xml:space="preserve"><value>Scanning …</value></data>
+  <data name="Busy_ScanFeeder" xml:space="preserve"><value>Scanning from the document feeder …</value></data>
+  <data name="Busy_ScanFronts" xml:space="preserve"><value>Scanning the front sides …</value></data>
+  <data name="Busy_ScanBacks" xml:space="preserve"><value>Scanning the back sides …</value></data>
+  <data name="Busy_Straighten" xml:space="preserve"><value>Straightening the page …</value></data>
+  <data name="Busy_SavePdf" xml:space="preserve"><value>Saving PDF …</value></data>
+  <data name="Busy_ReadingText" xml:space="preserve"><value>Reading the text …</value></data>
+  <data name="Busy_ReadingTextPage" xml:space="preserve"><value>Reading the text – page {0} of {1} …</value></data>
+  <data name="Busy_Progress" xml:space="preserve"><value>{0} – {1} so far …</value></data>
+  <data name="Busy_Cancelling" xml:space="preserve"><value>Cancelling …</value></data>
+  <data name="Msg_Done_Title" xml:space="preserve"><value>Done</value></data>
+  <data name="Msg_PagesScanned" xml:space="preserve"><value>{0} scanned.</value></data>
+  <data name="Msg_BlankRemoved_One" xml:space="preserve"><value>1 blank page removed</value></data>
+  <data name="Msg_BlankRemoved_Many" xml:space="preserve"><value>{0} blank pages removed</value></data>
+  <data name="Msg_Straightened_One" xml:space="preserve"><value>1 page straightened</value></data>
+  <data name="Msg_Straightened_Many" xml:space="preserve"><value>{0} pages straightened</value></data>
+  <data name="Msg_TurnStack_Title" xml:space="preserve"><value>Turn the stack</value></data>
+  <data name="Msg_TurnStack" xml:space="preserve"><value>{0} front sides are scanned. Take the stack out, turn it over its long edge without changing the order, put it back in the feeder and press “2. Scan back sides”.</value></data>
+  <data name="Msg_CheckOrder_Title" xml:space="preserve"><value>Check the order</value></data>
+  <data name="Msg_DuplexMismatch" xml:space="preserve"><value>The number of front sides ({0}) and back sides ({1}) differed. Check the order of the pages.</value></data>
+  <data name="Msg_DuplexDone_Title" xml:space="preserve"><value>Two-sided scan finished</value></data>
+  <data name="Msg_DuplexDone" xml:space="preserve"><value>{0} back sides merged in.</value></data>
+  <data name="Msg_PageStraight_Title" xml:space="preserve"><value>The page is straight</value></data>
+  <data name="Msg_PageStraight" xml:space="preserve"><value>No skew found to correct.</value></data>
+  <data name="Msg_PageStraightened_Title" xml:space="preserve"><value>Straightened</value></data>
+  <data name="Msg_PageStraightened" xml:space="preserve"><value>The page was turned {0:0.0}°.</value></data>
+  <data name="Msg_PdfSaved_Title" xml:space="preserve"><value>PDF saved</value></data>
+  <data name="Msg_PdfSaved" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Pdf_Searchable" xml:space="preserve"><value>{0}, searchable</value></data>
+  <data name="Pdf_NoTextFound" xml:space="preserve"><value>{0}, no text found</value></data>
+  <data name="Msg_Cancelled_Title" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Msg_Cancelled" xml:space="preserve"><value>The operation was cancelled.</value></data>
+  <data name="Msg_Failed_Title" xml:space="preserve"><value>That didn't work</value></data>
+  <data name="Msg_Error_Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Confirm_NewDocument_Title" xml:space="preserve"><value>New document</value></data>
+  <data name="Confirm_NewDocument" xml:space="preserve"><value>The document has {0} that are not saved. Discard them?</value></data>
+  <data name="Confirm_Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Confirm_Exit_Title" xml:space="preserve"><value>Quit?</value></data>
+  <data name="Confirm_Exit" xml:space="preserve"><value>The document has {0} that are not saved as PDF.</value></data>
+  <data name="Confirm_ExitButton" xml:space="preserve"><value>Quit without saving</value></data>
+  <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Save as PDF</value></data>
+  <data name="Dialog_PdfFilter" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
+  <data name="Save_SuggestedName" xml:space="preserve"><value>Scan {0:yyyy-MM-dd HHmm}.pdf</value></data>
+  <data name="Error_PageNotFound" xml:space="preserve"><value>The page no longer exists.</value></data>
+  <data name="Error_RotationNotRightAngle" xml:space="preserve"><value>Pages can only be rotated in steps of 90°.</value></data>
+  <data name="Error_ScanFrontsFirst" xml:space="preserve"><value>Scan the front sides first.</value></data>
+  <data name="Error_DuplexNotStarted" xml:space="preserve"><value>No two-sided scan has been started.</value></data>
+  <data name="Error_NoBacksScanned" xml:space="preserve"><value>No back sides were scanned.</value></data>
+  <data name="Error_DuplexNeedsFeeder" xml:space="preserve"><value>Two-sided scanning uses the document feeder.</value></data>
+  <data name="Error_SaveLocationMissing" xml:space="preserve"><value>Choose where to save the PDF.</value></data>
+  <data name="Error_DocumentEmpty" xml:space="preserve"><value>The document has no pages yet.</value></data>
+  <data name="Error_NoPlaten" xml:space="preserve"><value>The scanner has no flatbed glass.</value></data>
+  <data name="Error_NoFeeder" xml:space="preserve"><value>The scanner has no document feeder.</value></data>
+  <data name="Error_NoImageReceived" xml:space="preserve"><value>The scanner delivered no image.</value></data>
+  <data name="Error_NoPagesFromFeeder" xml:space="preserve"><value>No pages were scanned. Are the sheets inserted properly in the feeder?</value></data>
+  <data name="Error_FeederEmpty" xml:space="preserve"><value>The document feeder is empty. Put the sheets in the feeder face up.</value></data>
+  <data name="Error_ScannerNotReady" xml:space="preserve"><value>The scanner is not ready. Check the printer's display.</value></data>
+  <data name="Error_ScannerBusy" xml:space="preserve"><value>The scanner is busy with another job. Try again in a moment.</value></data>
+  <data name="Error_SettingsRejected" xml:space="preserve"><value>The scanner refused the settings (HTTP {0}). Try another resolution or size.</value></data>
+  <data name="Error_ScannerTimedOut" xml:space="preserve"><value>The scanner did not answer in time.</value></data>
+  <data name="Error_ScannerStopped" xml:space="preserve"><value>The scanner stopped. Check whether the paper has jammed.</value></data>
+  <data name="Error_UnexpectedResponse" xml:space="preserve"><value>Unexpected answer from the scanner (HTTP {0}).</value></data>
+  <data name="Error_ScannerUnreachable" xml:space="preserve"><value>Can't reach the scanner at {0}: {1}</value></data>
+  <data name="Error_ScannerNoAnswer" xml:space="preserve"><value>The scanner at {0} did not answer.</value></data>
+  <data name="Error_OcrLanguageMissing" xml:space="preserve"><value>Text recognition for “{0}” is not installed in Windows.</value></data>
+</root>

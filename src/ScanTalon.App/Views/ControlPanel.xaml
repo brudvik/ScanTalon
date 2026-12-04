@@ -1,0 +1,189 @@
+<!--
+  Left column of the main window: the scanner, the scan settings, post-processing and the scan
+  buttons. Data context: MainViewModel (inherited from the window).
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.ControlPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance vm:MainViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+        <StackPanel>
+            <!-- Scanner: choice, status and manual address -->
+            <ui:Card Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Style="{StaticResource IconButton}"
+                                   Icon="{ui:SymbolIcon ArrowSync24}" ToolTip="{loc:Tr Scanner_Search_Tooltip}"
+                                   Command="{Binding RefreshScannersCommand}" />
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Scanner_Title}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <ComboBox Margin="0,8,0,0" ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner}"
+                              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding BaseUri.Host}" FontSize="11"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <StackPanel Orientation="Horizontal" Margin="2,8,0,0">
+                        <ui:ProgressRing IsIndeterminate="True" Width="14" Height="14" Margin="0,0,8,0"
+                                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+                        <!-- Status dot: amber until the scanner reports idle, then green -->
+                        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsScannerReady}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding ScannerStatusText}" Style="{StaticResource Hint}" />
+                    </StackPanel>
+
+                    <Expander Header="{loc:Tr Scanner_AddByAddress}" Margin="0,12,0,0" Padding="0,8,0,0">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{loc:Tr Scanner_Connect}" Margin="8,0,0,0"
+                                       Command="{Binding ConnectManualCommand}" />
+                            <ui:TextBox PlaceholderText="{loc:Tr Scanner_AddressPlaceholder}"
+                                        Text="{Binding ManualAddress, UpdateSourceTrigger=PropertyChanged}">
+                                <ui:TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding ConnectManualCommand}" />
+                                </ui:TextBox.InputBindings>
+                            </ui:TextBox>
+                        </DockPanel>
+                    </Expander>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Scan settings -->
+            <ui:Card Style="{StaticResource PanelCard}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Title}" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Source}" />
+                    <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" ItemTemplate="{StaticResource OptionTemplate}" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Size}" />
+                    <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding SelectedSize}" ItemTemplate="{StaticResource OptionTemplate}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Color}" />
+                            <ComboBox ItemsSource="{Binding ColorModes}" SelectedItem="{Binding SelectedColorMode}" ItemTemplate="{StaticResource OptionTemplate}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Resolution}" />
+                            <ComboBox ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution}" ItemTemplate="{StaticResource OptionTemplate}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Content}" />
+                    <ComboBox ItemsSource="{Binding Intents}" SelectedItem="{Binding SelectedIntent}" ItemTemplate="{StaticResource OptionTemplate}" />
+
+                    <!-- Duplex, only for the feeder -->
+                    <StackPanel Visibility="{Binding IsFeeder, Converter={StaticResource BoolToVisibility}}">
+                        <Separator Margin="0,16,0,8" />
+                        <ui:ToggleSwitch Content="{loc:Tr Duplex_Toggle}" IsChecked="{Binding IsDuplex}" />
+                        <CheckBox Margin="0,8,0,0" Content="{loc:Tr Duplex_BacksUpsideDown}"
+                                  ToolTip="{loc:Tr Duplex_BacksUpsideDown_Tooltip}"
+                                  IsChecked="{Binding RotateBacks180}"
+                                  Visibility="{Binding IsDuplex, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Post-processing -->
+            <ui:Card Style="{StaticResource PanelCard}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Post_Title}" />
+                    <ui:ToggleSwitch Margin="0,6,0,0" Content="{loc:Tr Post_Straighten}" IsChecked="{Binding Straighten}"
+                                     ToolTip="{loc:Tr Post_Straighten_Tooltip}" />
+                    <ui:ToggleSwitch Margin="0,10,0,0" Content="{loc:Tr Post_RemoveBlank}" IsChecked="{Binding RemoveBlankPages}"
+                                     ToolTip="{loc:Tr Post_RemoveBlank_Tooltip}"
+                                     Visibility="{Binding IsFeeder, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:ToggleSwitch Margin="0,10,0,0" Content="{loc:Tr Post_Searchable}" IsChecked="{Binding SearchablePdf}"
+                                     IsEnabled="{Binding HasOcr}" ToolTip="{loc:Tr Post_Searchable_Tooltip}" />
+                    <StackPanel Visibility="{Binding ShowOcrLanguage, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Post_OcrLanguage}" />
+                        <ComboBox ItemsSource="{Binding OcrLanguages}" SelectedItem="{Binding SelectedOcrLanguage}" DisplayMemberPath="Name" />
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Actions. Single-sided: Scan. Duplex: the two passes, plus a way out while waiting for backs. -->
+            <StackPanel Margin="0,4,0,0">
+                <ui:Button Style="{StaticResource ActionButton}" Margin="0,0,0,8"
+                           Icon="{ui:SymbolIcon Eye24}" Content="{loc:Tr Action_Preview}"
+                           Command="{Binding PreviewCommand}" />
+
+                <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Scan24}" Content="{loc:Tr Action_Scan}"
+                           Command="{Binding ScanCommand}">
+                    <ui:Button.Style>
+                        <Style TargetType="ui:Button" BasedOn="{StaticResource ActionButton}">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsFeeder}" Value="True" />
+                                        <Condition Binding="{Binding IsDuplex}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:Button.Style>
+                </ui:Button>
+
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsFeeder}" Value="True" />
+                                        <Condition Binding="{Binding IsDuplex}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <ui:Button Style="{StaticResource ActionButton}" Margin="0,0,0,8" Appearance="Primary"
+                               Icon="{ui:SymbolIcon DocumentOnePage24}" Content="{loc:Tr Action_ScanFronts}"
+                               Command="{Binding ScanFrontsCommand}" />
+                    <ui:Button Style="{StaticResource ActionButton}" Appearance="Primary"
+                               Icon="{ui:SymbolIcon ArrowSwap24}" Content="{loc:Tr Action_ScanBacks}"
+                               Command="{Binding ScanBacksCommand}" />
+                    <DockPanel Margin="2,8,0,0" Visibility="{Binding IsAwaitingBacks, Converter={StaticResource BoolToVisibility}}">
+                        <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Content="{loc:Tr Action_CancelDuplex}"
+                                   Command="{Binding CancelDuplexCommand}" />
+                        <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding PendingFrontsText}" />
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

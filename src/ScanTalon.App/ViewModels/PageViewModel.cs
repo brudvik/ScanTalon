@@ -5,16 +5,29 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace ScanTalon.App.ViewModels;
 
 /// <summary>
-/// One page in the list. Images are decoded on a background thread (a 600 dpi page takes long enough
-/// to make the window stutter) and appear when ready.
+/// One page in the page list, with its thumbnail and the large image shown in the middle.
 /// </summary>
+/// <remarks>
+/// Images are decoded on a background thread, because decoding a 600 dpi page takes long enough to
+/// make the window stutter, and appear when ready. They are decoded at the size they are shown
+/// (<see cref="ThumbnailWidth"/>, <see cref="LargeWidth"/>) rather than at full resolution, which
+/// keeps memory low even for long documents. The image path never changes: when a page's image is
+/// replaced (straightened), the main view model creates a new <see cref="PageViewModel"/>.
+/// </remarks>
 public sealed partial class PageViewModel : ObservableObject
 {
+    /// <summary>Decode width of the thumbnail: sharp at 170 px wide on high-DPI screens.</summary>
     private const int ThumbnailWidth = 220;
+
+    /// <summary>Decode width of the large view: enough for a full-HD-high window.</summary>
     private const int LargeWidth = 1800;
 
+    /// <summary>Set once the large image has been asked for, so it is only loaded once and only when needed.</summary>
     private bool _largeRequested;
 
+    /// <summary>Creates the view model and starts loading the thumbnail.</summary>
+    /// <param name="id">The page's id in the document.</param>
+    /// <param name="imagePath">The page's image file.</param>
     public PageViewModel(Guid id, string imagePath)
     {
         Id = id;
@@ -22,10 +35,13 @@ public sealed partial class PageViewModel : ObservableObject
         _ = LoadThumbnailAsync();
     }
 
+    /// <summary>The page's id in the document.</summary>
     public Guid Id { get; }
 
+    /// <summary>The image file this view model shows.</summary>
     public string ImagePath { get; }
 
+    /// <summary>Small image for the list; null until decoded (or when the file cannot be read).</summary>
     [ObservableProperty]
     public partial BitmapImage? Thumbnail { get; private set; }
 
@@ -44,9 +60,11 @@ public sealed partial class PageViewModel : ObservableObject
         private set => SetProperty(ref field, value);
     }
 
+    /// <summary>Position in the document, from 1.</summary>
     [ObservableProperty]
     public partial int Number { get; set; }
 
+    /// <summary>Clockwise rotation in degrees (0, 90, 180, 270), applied when drawing.</summary>
     [ObservableProperty]
     public partial int Rotation { get; set; }
 
@@ -56,6 +74,7 @@ public sealed partial class PageViewModel : ObservableObject
 
     private async Task LoadLargeAsync() => Large = await Task.Run(() => Load(ImagePath, LargeWidth));
 
+    /// <summary>Decodes <paramref name="path"/> at <paramref name="decodeWidth"/> pixels wide; null if it cannot be read.</summary>
     private static BitmapImage? Load(string path, int decodeWidth)
     {
         try

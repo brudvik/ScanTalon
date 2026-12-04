@@ -1,89 +1,106 @@
 # ScanTalon
 
-Et enkelt skanneprogram for Windows som snakker direkte med nettverksskannere over **eSCL**
-(protokollen bak AirScan/Mopria). Det trengs ingen produsentdriver, WIA eller TWAIN.
-Laget og testet mot en moderne multifunksjonsskriver, men bør virke med de fleste nyere nettverksskannere.
+A simple scanning app for Windows that talks directly to network scanners over **eSCL**
+(the protocol behind AirScan/Mopria). It needs no vendor driver, WIA or TWAIN.
+Built and tested against a current multifunction printer, and it should work with most recent network scanners.
 
-## Funksjoner
+## Features
 
-- Finner skannere automatisk på nettverket (mDNS `_uscan._tcp`), eller legg til med IP-adresse
-- Glassplate (opptil 1200 dpi) og dokumentmater (opptil 35 ark, maks 300 dpi)
-- **Forhåndsvisning med beskjæring**: rask skanning av glassplaten på 75 dpi, dra for å markere området
-- **Tosidig via dokumentmateren**: skann forsidene, snu bunken, skann baksidene, og sidene flettes i riktig rekkefølge
-- **Flersidig PDF**: roter, flytt (også med dra og slipp) og slett sider, lagre som én PDF.
-  JPEG-ene legges inn uten ny komprimering.
-- **Søkbar PDF**: Windows' innebygde tekstgjenkjenning (uten nett) legger usynlig tekst over bildet
-- **Retter opp skjeve sider** automatisk eller per side, og **fjerner blanke sider** fra materen
-- Husker skanner og innstillinger mellom øktene
+- Finds scanners on the network automatically (mDNS `_uscan._tcp`), or add one by IP address
+- Glass (up to 1200 dpi) and document feeder (up to 35 sheets, max 300 dpi)
+- **Preview with cropping**: a quick 75 dpi scan of the glass; drag to mark the area
+- **Two-sided with the feeder**: scan the fronts, turn the stack, scan the backs, and the pages are merged in the right order
+- **Multi-page PDF**: rotate, move (also by drag and drop) and delete pages, and save as one PDF.
+  The JPEGs are embedded without recompression.
+- **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image
+- **Straightens crooked pages** automatically or per page, and **removes blank pages** from the feeder
+- **English and Norwegian**, following the Windows language or chosen in the app; **light, dark or system theme**
+- Remembers the scanner and settings between sessions
 
-Hurtigtaster: `F5` skann · `F6` forhåndsvis · `Ctrl+S` lagre PDF · `Esc` avbryt.
-I sidelisten: `R` / `Shift+R` roter · `Ctrl+↑` / `Ctrl+↓` flytt · `Delete` slett.
+Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save PDF · `Esc` cancel.
+In the page list: `R` / `Shift+R` rotate · `Ctrl+↑` / `Ctrl+↓` move · `Delete` delete.
 
-Endringer per versjon står i [CHANGELOG.md](CHANGELOG.md).
+Changes per version are listed in [CHANGELOG.md](CHANGELOG.md). Rules for contributing, enforced
+by tests, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Bygg og kjør
+## Build and run
 
 ```powershell
 dotnet run --project src/ScanTalon.App
 dotnet test
 ```
 
-Krever .NET 10 SDK og Windows 10 2004 eller nyere. Søkbar PDF bruker språkpakkene for
-tekstgjenkjenning i Windows (Innstillinger → Tid og språk → Språk); norsk velges når den finnes.
+Requires the .NET 10 SDK and Windows 10 2004 or later. Searchable PDF uses the Windows OCR
+language packs (Settings → Time & language → Language); Norwegian is picked when installed.
 
-## Arkitektur
+## Architecture
 
 ```
 src/
-  ScanTalon.Domain          Dokument og sider (ScanDocument), skanneinnstillinger, tosidig fletting
-  ScanTalon.Application     CQRS med MediatR: kommandoer, spørringer, varsler, logging-pipeline
-  ScanTalon.Infrastructure  eSCL-klient, mDNS-oppdagelse, sidelager på disk, PDF (PDFsharp),
-                            bildeanalyse (blank side, skjevhet, rotasjon), OCR (Windows.Media.Ocr)
-  ScanTalon.App             WPF + WPF-UI (Fluent/Mica), MVVM med CommunityToolkit.Mvvm
+  ScanTalon.Domain          Document and pages (ScanDocument), scan settings, duplex merge, error codes
+  ScanTalon.Application     CQRS with MediatR: commands, queries, notifications, logging pipeline
+  ScanTalon.Infrastructure  eSCL client, mDNS discovery, page store on disk, PDF (PDFsharp),
+                            image analysis (blank page, skew, rotation), OCR (Windows.Media.Ocr)
+  ScanTalon.App             WPF + WPF-UI (Fluent/Mica), MVVM with CommunityToolkit.Mvvm, localization
 tests/
-  ScanTalon.Tests           Domenelogikk, eSCL-XML (mot svar tatt opp fra en ekte skanner), klientflyt med falsk skanner,
-                            bildeanalyse og OCR på testsider, tekstlaget i PDF-en (lest med PdfPig)
+  ScanTalon.Tests           Domain logic, eSCL XML (against answers recorded from a real scanner), client flow with a fake scanner,
+                            image analysis and OCR on test pages, the PDF text layer (read with PdfPig),
+                            and the repository rules
 ```
 
-| Kommandoer | Spørringer |
+| Commands | Queries |
 | --- | --- |
 | `ScanPreviewCommand`, `ScanPagesCommand` | `DiscoverScannersQuery` |
 | `ScanDuplexFrontsCommand`, `ScanDuplexBacksCommand`, `CancelDuplexCommand` | `GetScannerCapabilitiesQuery` |
 | `RotatePageCommand`, `RotateAllPagesCommand`, `MovePageCommand`, `DeletePageCommand` | `GetScannerStatusQuery` |
 | `ClearDocumentCommand`, `ExportPdfCommand`, `StraightenPageCommand` | `GetDocumentQuery`, `GetOcrLanguagesQuery` |
 
-Kommandoer som endrer dokumentet publiserer `DocumentChangedNotification`. GUI-et henter da ny
-tilstand med `GetDocumentQuery`.
+Commands that change the document publish `DocumentChangedNotification`; the UI then fetches the
+new state with `GetDocumentQuery`.
 
-### Etterbehandling
+### Localization
 
-- **Blank side**: siden analyseres på ca. 100 dpi uten 4 % kant. Blekk er piksler under 60 % av papirets lyshet
-  (95-persentilen), så gjennomskinning ikke teller. Enkeltpiksler uten blekk-naboer (støv) ignoreres.
-  Siden er blank med ≤ 120 blekkpiksler, mens én kort linje gir over 500. Grensen er satt varsomt.
-- **Skjevhet**: projeksjonsprofil. Blekkpunktene dreies ±10° (grovt 0,5°, så fint 0,05°), og vinkelen
-  der radsummene varierer mest vinner. Uten tydelig topp blir svaret 0, og siden røres ikke.
-- **OCR** kjøres ved lagring, på siden slik den vises (rotert), og nedskalert til maks 4200 px.
+- User text lives only in `src/ScanTalon.App/Resources`: `Strings.resx` (English, the fallback) and
+  `Strings.nb.resx` (Norwegian). The build generates a strongly typed `Strings` class, so C# uses `Strings.Key`.
+- XAML uses `{loc:Tr Key}`, a binding to `Localizer.Instance`, so every text follows a language change live.
+  Combo box items are options with a resource key, shown through `OptionTemplate`.
+- Domain, Application and Infrastructure contain no user text: they throw `DomainException(ErrorCode)`,
+  and the app shows the resource `Error_<Code>`, filled in with the exception's arguments.
+- `LocalizationTests` checks that both files have the same keys and placeholders, that every error code
+  has a text, and that no key is missing or unused.
 
-## eSCL i korte trekk
+### Post-processing
 
-1. `GET /eSCL/ScannerCapabilities` – hva skanneren kan
-2. `POST /eSCL/ScanJobs` med `ScanSettings`-XML → `201 Created` + `Location`
-3. `GET {jobb}/NextDocument` gjentatt: `200` = en side, `503` = ikke klar ennå, `404` = ferdig
-4. `DELETE {jobb}` for å avbryte
+- **Blank page**: the page is analysed at about 100 dpi without a 4 % border. Ink is pixels below 60 % of
+  the paper's brightness (the 95th percentile), so show-through does not count. Single pixels without ink
+  neighbours (dust) are ignored. A page is blank with ≤ 120 ink pixels, while a single short line gives
+  over 500. The limit is set cautiously.
+- **Skew**: projection profile. The ink points are turned ±10° (coarse 0.5°, then fine 0.05°), and the
+  angle where the row sums vary most wins. Without a clear peak the answer is 0, and the page is left alone.
+- **OCR** runs when saving, on the page as shown (rotated), scaled down to at most 4200 px.
 
-Skannersærheter som er håndtert:
-- Etter en side fra glassplaten blir jobben stående i «Processing». Klienten avslutter den selv i bakgrunnen, fordi skanneren ikke svarer på `DELETE` før skannerhodet er tilbake (5+ sekunder).
-- Rett etter en jobb svarer skanneren `503` på nye jobber i noen sekunder, selv om status sier «Idle». Klienten prøver da på nytt.
-- Det første mDNS-spørsmålet blir ofte borte, så oppdagelsen spør flere ganger.
+## eSCL in brief
 
-## Avhengigheter og lisenser
+1. `GET /eSCL/ScannerCapabilities`: what the scanner can do
+2. `POST /eSCL/ScanJobs` with `ScanSettings` XML → `201 Created` + `Location`
+3. `GET {job}/NextDocument` repeatedly: `200` = a page, `503` = not ready yet, `404` = done
+4. `DELETE {job}` to cancel
 
-- **MediatR 12.5.0** (Apache 2.0). Versjon 13+ har kommersiell lisens, derfor er 12.5 låst.
-- **PDFsharp 6.2.4** (MIT). Versjon 6.5+ er AGPL med lisenssjekk, derfor er 6.2.4 låst.
+Scanner quirks that are handled (seen on real hardware):
+- After a page from the glass the job stays "Processing". The client ends it itself in the background, because the scanner does not answer `DELETE` until the scan head is back (5+ seconds).
+- Right after a job the scanner answers `503` to new jobs for a few seconds, even when its status says "Idle". The client then retries.
+- The first mDNS query is often lost, so discovery asks several times.
+
+## Dependencies and licences
+
+- **MediatR 12.5.0** (Apache 2.0). Version 13+ has a commercial licence, so 12.5 is pinned.
+- **PDFsharp 6.2.4** (MIT). Version 6.5+ is AGPL with a licence check, so 6.2.4 is pinned.
 - **WPF-UI** (MIT), **CommunityToolkit.Mvvm** (MIT), **Zeroconf** (MIT)
-- Kun i testene: **PdfPig** (Apache 2.0) for å lese tekstlaget i PDF-ene
+- Tests only: **PdfPig** (Apache 2.0) to read the PDFs' text layer, **Microsoft.CodeAnalysis.CSharp** (MIT)
+  for the documentation rule
 
-## Filer
+## Files
 
-`%LOCALAPPDATA%\ScanTalon\`: `settings.json`, `scantalon.log` og `Pages\`
-(skannede sider i økten; ryddes ved neste oppstart).
+`%LOCALAPPDATA%\ScanTalon\`: `settings.json` (including language and theme), `scantalon.log`, and `Pages\`
+with one folder per running window for the scanned pages of the session (removed on exit, or at the
+next start after a crash).

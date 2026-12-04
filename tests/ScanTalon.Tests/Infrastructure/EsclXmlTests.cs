@@ -4,8 +4,18 @@ using ScanTalon.Infrastructure.Escl;
 
 namespace ScanTalon.Tests.Infrastructure;
 
+/// <summary>
+/// Covers the eSCL XML layer (<see cref="EsclXml"/>) and address parsing (<see cref="ScannerAddress"/>):
+/// parsing real capabilities and status documents, building ScanSettings in the element order strict
+/// scanners require, and turning typed addresses into eSCL base URIs.
+/// </summary>
+/// <remarks>
+/// The capabilities fixture is a recording of a real scanner, so these tests catch parsing
+/// regressions against the scanner the app is built for.
+/// </remarks>
 public class EsclXmlTests
 {
+    /// <summary>Reads a fixture file copied to the test output folder.</summary>
     private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
     [Fact]
@@ -22,6 +32,7 @@ public class EsclXmlTests
         Assert.Equal([75, 150, 200, 300, 400, 600, 1200], caps.Platen.Resolutions);
         Assert.Equal([ColorMode.Color, ColorMode.Grayscale], caps.Platen.ColorModes);
 
+        // The feeder offers fewer resolutions than the glass, and this feeder is simplex only.
         Assert.NotNull(caps.Feeder);
         Assert.Equal([75, 150, 200, 300], caps.Feeder.Resolutions);
         Assert.False(caps.Feeder.SupportsDuplex);
@@ -41,7 +52,7 @@ public class EsclXmlTests
     [Theory]
     [InlineData("ScannerAdfLoaded", true)]
     [InlineData("ScannerAdfEmpty", false)]
-    [InlineData(null, true)]
+    [InlineData(null, true)] // no AdfState reported: assume loaded rather than block the user
     public void Parses_status(string? adfState, bool loaded)
     {
         var adf = adfState is null ? "" : $"<scan:AdfState>{adfState}</scan:AdfState>";
@@ -68,11 +79,13 @@ public class EsclXmlTests
         var xml = EsclXml.BuildScanSettings(settings, "2.9");
         var root = XDocument.Parse(xml).Root!;
 
+        // Some scanners read ScanSettings strictly in schema order, so the order itself is the contract.
         Assert.Equal(
             ["Version", "Intent", "ScanRegions", "DocumentFormat", "DocumentFormatExt", "InputSource", "ColorMode", "XResolution", "YResolution"],
             root.Elements().Select(e => e.Name.LocalName));
         Assert.Equal("Feeder", root.Element(EsclXml.Pwg + "InputSource")!.Value);
         Assert.Equal("Grayscale8", root.Element(EsclXml.Scan + "ColorMode")!.Value);
+        // A4 in 1/300 inch: 210 mm x 297 mm = 2480 x 3508.
         var region = root.Descendants(EsclXml.Pwg + "ScanRegion").Single();
         Assert.Equal("2480", region.Element(EsclXml.Pwg + "Width")!.Value);
         Assert.Equal("3508", region.Element(EsclXml.Pwg + "Height")!.Value);
@@ -99,6 +112,7 @@ public class EsclXmlTests
     [Fact]
     public void Region_is_clamped_to_the_scanner()
     {
+        // Starts near the right edge, above the top, and is far too tall: it must be pulled inside the platen.
         var region = new ScanRegion(2500, -10, 500, 9999).ClampTo(2550, 4200);
 
         Assert.Equal(new ScanRegion(2500, 0, 50, 4200), region);
