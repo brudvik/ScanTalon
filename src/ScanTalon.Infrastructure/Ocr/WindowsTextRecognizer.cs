@@ -37,6 +37,15 @@ internal sealed class WindowsTextRecognizer : ITextRecognizer
             .OrderBy(l => l.Name, StringComparer.CurrentCulture)
             .ToList());
 
+    /// <summary>The preselected language, worked out once per app run (see <see cref="DefaultLanguage"/>).</summary>
+    private readonly Lazy<OcrLanguage?> _defaultLanguage;
+
+    /// <summary>Creates the recognizer; nothing is loaded until the languages are first asked for.</summary>
+    public WindowsTextRecognizer()
+    {
+        _defaultLanguage = new Lazy<OcrLanguage?>(FindDefaultLanguage);
+    }
+
     /// <summary>The OCR languages installed in Windows, by their native names in alphabetical order.</summary>
     public IReadOnlyList<OcrLanguage> Languages => _languages.Value;
 
@@ -44,11 +53,25 @@ internal sealed class WindowsTextRecognizer : ITextRecognizer
     /// Norwegian Bokmal ("nb") when installed, then any other Norwegian ("no"), then the language Windows
     /// picks from the user's profile, then the first installed language; null when none is installed.
     /// </summary>
-    public OcrLanguage? DefaultLanguage =>
-        Languages.FirstOrDefault(l => l.Tag.StartsWith("nb", StringComparison.OrdinalIgnoreCase))
-        ?? Languages.FirstOrDefault(l => l.Tag.StartsWith("no", StringComparison.OrdinalIgnoreCase))
-        ?? Languages.FirstOrDefault(l => l.Tag == OcrEngine.TryCreateFromUserProfileLanguages()?.RecognizerLanguage.LanguageTag)
-        ?? Languages.FirstOrDefault();
+    public OcrLanguage? DefaultLanguage => _defaultLanguage.Value;
+
+    /// <summary>Picks the default language; see <see cref="DefaultLanguage"/> for the order.</summary>
+    private OcrLanguage? FindDefaultLanguage()
+    {
+        var norwegian = Languages.FirstOrDefault(l => l.Tag.StartsWith("nb", StringComparison.OrdinalIgnoreCase))
+                        ?? Languages.FirstOrDefault(l => l.Tag.StartsWith("no", StringComparison.OrdinalIgnoreCase));
+        if (norwegian is not null) return norwegian;
+
+        // Asking Windows for the profile language creates an engine, which loads a language model.
+        // Do it once and reuse the engine for recognition, instead of creating one per listed language.
+        var profile = OcrEngine.TryCreateFromUserProfileLanguages();
+        if (profile is null) return Languages.FirstOrDefault();
+
+        var tag = profile.RecognizerLanguage.LanguageTag;
+        _engines.TryAdd(tag, profile);
+        return Languages.FirstOrDefault(l => string.Equals(l.Tag, tag, StringComparison.OrdinalIgnoreCase))
+               ?? Languages.FirstOrDefault();
+    }
 
     /// <summary>Recognizes the words on a page, read upright as the page is shown.</summary>
     /// <param name="imagePath">The scanned image.</param>

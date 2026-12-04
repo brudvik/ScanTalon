@@ -45,6 +45,7 @@ and the project uses [semantic versioning](https://semver.org/).
 - Error messages from page commands are shown translated instead of as technical text.
 - The app keeps following the Windows theme after closing was cancelled, and a grey Windows accent is replaced by blue also after a light/dark switch.
 - Status requests no longer pile up while the scanner is unreachable.
+- Finding the default OCR language no longer loads a language model once per installed language; it is worked out once, and the engine is reused for recognition.
 - Images are no longer left on disk when straightening or blank-page analysis fails or is cancelled, or when two-sided backs cannot be merged; failed saves leave no `.tmp` files.
 - A dropped connection while a scan job is created or a page is fetched is reported as "scanner unreachable" instead of a technical error.
 - The preview no longer fails for a scanner that lists no resolutions, and a scan area smaller than the minimum no longer throws.
