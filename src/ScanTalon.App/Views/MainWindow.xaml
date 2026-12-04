@@ -10,6 +10,7 @@
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance vm:MainViewModel}"
     Title="ScanTalon"
+    Icon="pack://application:,,,/Assets/app.ico"
     Width="1360" Height="880" MinWidth="1000" MinHeight="640"
     WindowStartupLocation="CenterScreen"
     ExtendsContentIntoTitleBar="True"
@@ -56,7 +57,7 @@
 
         <ui:TitleBar Grid.Row="0" Title="ScanTalon">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon Symbol="ScanDash24" />
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
 
@@ -80,7 +81,17 @@
                             </DockPanel>
 
                             <ComboBox Margin="0,8,0,0" ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner}"
-                                      IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                                      IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding BaseUri.Host}" FontSize="11"
+                                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
 
                             <StackPanel Orientation="Horizontal" Margin="2,8,0,0">
                                 <ui:ProgressRing IsIndeterminate="True" Width="14" Height="14" Margin="0,0,8,0"
@@ -264,8 +275,10 @@
                             <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss24}"
                                        Content="Fjern markering" Command="{Binding ClearSelectionCommand}"
                                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding SelectionSizeText}" />
                             <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center"
-                                       Text="Dra i bildet for å markere området som skal skannes. Dobbeltklikk fjerner markeringen." />
+                                       Text="Dra i bildet for å markere området som skal skannes. Dra inne i markeringen for å flytte den, dobbeltklikk for å fjerne den." />
                         </DockPanel>
                     </Grid>
 
@@ -295,9 +308,38 @@
                         </DockPanel>
                     </Grid>
 
-                    <!-- Busy overlay -->
+                    <!-- Progress pill while scanning: pages stay visible as they arrive -->
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,56"
+                            Padding="16,8,8,8" CornerRadius="20"
+                            Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.4" />
+                        </Border.Effect>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsBusy}" Value="True" />
+                                            <Condition Binding="{Binding IsBusyBlocking}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" VerticalAlignment="Center" />
+                            <TextBlock Margin="12,0,16,0" VerticalAlignment="Center" Text="{Binding BusyText}" />
+                            <ui:Button Content="Avbryt" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelCommand}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Busy overlay for things that replace the view (preview, saving) -->
                     <Border CornerRadius="8" Background="#99000000"
-                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                            Visibility="{Binding IsBusyBlocking, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ui:ProgressRing IsIndeterminate="True" />
                             <TextBlock Margin="0,16,0,12" Foreground="White" FontSize="16" HorizontalAlignment="Center" Text="{Binding BusyText}" />
@@ -320,10 +362,10 @@
                 <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}" Margin="4,0,0,8" Text="{Binding PagesHeader}" />
 
                 <WrapPanel Grid.Row="1" Margin="0,0,0,8">
-                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}" ToolTip="Roter mot klokka" Command="{Binding RotateLeftCommand}" />
-                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}" ToolTip="Roter med klokka" Command="{Binding RotateRightCommand}" />
-                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowUp24}" ToolTip="Flytt opp" Command="{Binding MoveUpCommand}" />
-                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowDown24}" ToolTip="Flytt ned" Command="{Binding MoveDownCommand}" />
+                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}" ToolTip="Roter mot klokka (Shift+R)" Command="{Binding RotateLeftCommand}" />
+                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}" ToolTip="Roter med klokka (R)" Command="{Binding RotateRightCommand}" />
+                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowUp24}" ToolTip="Flytt opp (Ctrl+↑)" Command="{Binding MoveUpCommand}" />
+                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowDown24}" ToolTip="Flytt ned (Ctrl+↓)" Command="{Binding MoveDownCommand}" />
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon Delete24}" ToolTip="Slett siden (Delete)" Command="{Binding DeletePageCommand}" />
                 </WrapPanel>
 
@@ -332,15 +374,37 @@
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          PreviewMouseLeftButtonDown="PageList_PreviewMouseLeftButtonDown"
                          PreviewMouseMove="PageList_PreviewMouseMove"
+                         PreviewKeyDown="PageList_PreviewKeyDown"
                          Drop="PageList_Drop">
                     <ListBox.InputBindings>
                         <KeyBinding Key="Delete" Command="{Binding DeletePageCommand}" />
+                        <KeyBinding Key="R" Command="{Binding RotateRightCommand}" />
+                        <KeyBinding Key="R" Modifiers="Shift" Command="{Binding RotateLeftCommand}" />
                     </ListBox.InputBindings>
                     <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                            <Setter Property="HorizontalContentAlignment" Value="Center" />
-                            <Setter Property="Padding" Value="8" />
-                            <Setter Property="Margin" Value="0,0,0,4" />
+                        <!-- Selected page: an accent frame instead of a filled block, so the thumbnail stays readable -->
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Frame" Margin="4,0,4,6" Padding="8" CornerRadius="8"
+                                                BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
+                                            <ContentPresenter HorizontalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                                <Setter TargetName="Frame" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>

@@ -14,7 +14,10 @@ Laget og testet mot en moderne multifunksjonsskriver, men bør virke med de fles
   JPEG-ene legges inn uten ny komprimering.
 - Husker skanner og innstillinger mellom øktene
 
-Hurtigtaster: `F5` skann · `F6` forhåndsvis · `Ctrl+S` lagre PDF · `Delete` slett side · `Esc` avbryt
+Hurtigtaster: `F5` skann · `F6` forhåndsvis · `Ctrl+S` lagre PDF · `Esc` avbryt.
+I sidelisten: `R` / `Shift+R` roter · `Ctrl+↑` / `Ctrl+↓` flytt · `Delete` slett.
+
+Endringer per versjon står i [CHANGELOG.md](CHANGELOG.md).
 
 ## Bygg og kjør
 
@@ -55,7 +58,7 @@ tilstand med `GetDocumentQuery`.
 4. `DELETE {jobb}` for å avbryte
 
 Skannersærheter som er håndtert:
-- Etter en side fra glassplaten blir jobben stående i «Processing». Klienten avslutter den selv.
+- Etter en side fra glassplaten blir jobben stående i «Processing». Klienten avslutter den selv i bakgrunnen, fordi skanneren ikke svarer på `DELETE` før skannerhodet er tilbake (5+ sekunder).
 - Rett etter en jobb svarer skanneren `503` på nye jobber i noen sekunder, selv om status sier «Idle». Klienten prøver da på nytt.
 - Det første mDNS-spørsmålet blir ofte borte, så oppdagelsen spør flere ganger.
 

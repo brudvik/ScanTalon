@@ -21,7 +21,7 @@ using Wpf.Ui.Controls;
 
 namespace ScanTalon.App.ViewModels;
 
-public sealed partial class MainViewModel : ObservableObject, IRecipient<DocumentChangedMessage>
+public sealed partial class MainViewModel : ObservableObject, IRecipient<DocumentChangedMessage>, IRecipient<ScanProgressMessage>
 {
     private readonly ISender _mediator;
     private readonly SettingsStore _settingsStore;
@@ -43,7 +43,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         IsDuplex = _settings.Duplex;
         RotateBacks180 = _settings.RotateBacks180;
 
-        WeakReferenceMessenger.Default.Register(this);
+        WeakReferenceMessenger.Default.RegisterAll(this);
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         _statusTimer.Tick += async (_, _) => await RefreshStatusAsync();
     }
@@ -132,10 +132,17 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     /// <summary>Marked area on the preview, as fractions (0–1) of the image. Empty when nothing is marked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSelection))]
+    [NotifyPropertyChangedFor(nameof(HasSelection), nameof(SelectionSizeText))]
     public partial Rect Selection { get; set; } = Rect.Empty;
 
     public bool HasSelection => !Selection.IsEmpty;
+
+    /// <summary>Size of the marked area on paper, e.g. "Markert: 120 × 80 mm".</summary>
+    public string SelectionSizeText => Selection.IsEmpty
+        ? ""
+        : $"Markert: {ToMillimeters(Selection.Width * PreviewArea.Width):0} × {ToMillimeters(Selection.Height * PreviewArea.Height):0} mm";
+
+    private static double ToMillimeters(double units) => units / ScanRegion.UnitsPerInch * 25.4;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPage))]
@@ -170,6 +177,19 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     [ObservableProperty]
     public partial string BusyText { get; set; } = "";
+
+    /// <summary>True when the busy state should cover the center view; false shows the small progress pill.</summary>
+    [ObservableProperty]
+    public partial bool IsBusyBlocking { get; set; }
+
+    private string _busyLabel = "";
+
+    public void Receive(ScanProgressMessage message)
+    {
+        if (!IsBusy || _cts?.IsCancellationRequested == true) return;
+        var pages = message.PagesScanned == 1 ? "1 side" : $"{message.PagesScanned} sider";
+        BusyText = $"{_busyLabel.TrimEnd(' ', '…')} – {pages} så langt …";
+    }
 
     [ObservableProperty]
     public partial bool IsInfoOpen { get; set; }
@@ -233,6 +253,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         {
             ScannerStatusText = "Får ikke kontakt";
             ShowWarning("Fant ikke skanneren", ex.Message);
+        }
+        catch (Exception ex)
+        {
+            // Started fire-and-forget from a property change, so nothing else would see this.
+            ScannerStatusText = "Får ikke kontakt";
+            ShowError(ex);
         }
     }
 
@@ -463,7 +489,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         _hasUnsavedPages = true;
         CloseInfo();
         if (result.PagesScanned > 1) ShowSuccess("Ferdig", $"{result.PagesScanned} sider skannet.");
-    });
+    }, blocking: false);
 
     [RelayCommand(CanExecute = nameof(CanScanFronts))]
     private Task ScanFrontsAsync() => RunAsync("Skanner forsidene …", async ct =>
@@ -473,7 +499,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         ShowInfo("Snu bunken",
             $"{result.PagesScanned} forsider er skannet. Ta bunken ut, snu den over langsiden uten å endre rekkefølgen, " +
             "legg den i materen igjen og trykk «2. Skann baksider».");
-    });
+    }, blocking: false);
 
     [RelayCommand(CanExecute = nameof(CanScanBacks))]
     private Task ScanBacksAsync() => RunAsync("Skanner baksidene …", async ct =>
@@ -481,7 +507,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         var result = await _mediator.Send(new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180), ct);
         if (result.Warning is not null) ShowWarning("Sjekk rekkefølgen", result.Warning);
         else ShowSuccess("Tosidig skanning ferdig", $"{result.PagesScanned} baksider er flettet inn.");
-    });
+    }, blocking: false);
 
     [RelayCommand(CanExecute = nameof(IsAwaitingBacks))]
     private async Task CancelDuplexAsync()
@@ -491,7 +517,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
     }
 
     [RelayCommand(CanExecute = nameof(IsBusy))]
-    private void Cancel() => _cts?.Cancel();
+    private void Cancel()
+    {
+        if (_cts is null || _cts.IsCancellationRequested) return;
+        BusyText = "Avbryter …";
+        _cts.Cancel();
+    }
 
     // ── Pages ──────────────────────────────────────────────────────────────
 
@@ -635,13 +666,25 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     public bool HasUnsavedPages => _hasUnsavedPages && Pages.Count > 0;
 
+    public WindowPlacement? WindowPlacement
+    {
+        get => _settings.Window;
+        set => _settings.Window = value;
+    }
+
     public void SaveSettings() => _settingsStore.Save(_settings);
 
-    private async Task RunAsync(string busyText, Func<CancellationToken, Task> action)
+    /// <param name="blocking">
+    /// True covers the center view (preview, saving). False shows a small progress pill instead,
+    /// so the pages can be watched as they arrive.
+    /// </param>
+    private async Task RunAsync(string busyText, Func<CancellationToken, Task> action, bool blocking = true)
     {
         if (IsBusy) return;
         _cts = new CancellationTokenSource();
+        _busyLabel = busyText;
         BusyText = busyText;
+        IsBusyBlocking = blocking;
         IsBusy = true;
         try
         {
@@ -662,6 +705,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         finally
         {
             IsBusy = false;
+            IsBusyBlocking = false;
             _cts.Dispose();
             _cts = null;
             await RefreshStatusAsync();

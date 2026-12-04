@@ -34,12 +34,15 @@ public partial class MainWindow : FluentWindow
             ApplicationAccentColorManager.Apply(Color.FromRgb(0x00, 0x67, 0xC0), ApplicationThemeManager.GetAppTheme());
         }
 
+        RestorePlacement(viewModel.WindowPlacement);
         Loaded += async (_, _) => await _viewModel.InitializeAsync();
     }
 
     protected override async void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
+        var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        _viewModel.WindowPlacement = new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == WindowState.Maximized);
         _viewModel.SaveSettings();
         if (_closeConfirmed || !_viewModel.HasUnsavedPages) return;
 
@@ -52,7 +55,22 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    // ── Drag and drop to reorder pages ─────────────────────────────────────
+    // ── Keyboard and drag and drop to reorder pages ────────────────────────
+
+    private void PageList_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Preview, because the list itself uses the arrow keys (also with Ctrl) to move focus.
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        var command = e.Key switch
+        {
+            Key.Up => _viewModel.MoveUpCommand,
+            Key.Down => _viewModel.MoveDownCommand,
+            _ => null
+        };
+        if (command is null) return;
+        if (command.CanExecute(null)) command.Execute(null);
+        e.Handled = true;
+    }
 
     private void PageList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
         _dragStart = e.GetPosition(PageList);
@@ -80,6 +98,23 @@ public partial class MainWindow : FluentWindow
 
         await _viewModel.MovePageAsync(page, index);
         _viewModel.SelectedPage = page;
+    }
+
+    private void RestorePlacement(WindowPlacement? placement)
+    {
+        if (placement is null || placement.Width < MinWidth || placement.Height < MinHeight) return;
+
+        // Only if the title bar would be on a screen that still exists (a monitor may have been unplugged).
+        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        if (!screen.IntersectsWith(new Rect(placement.Left, placement.Top, placement.Width, 40))) return;
+
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = placement.Left;
+        Top = placement.Top;
+        Width = placement.Width;
+        Height = placement.Height;
+        if (placement.Maximized) WindowState = WindowState.Maximized;
     }
 
     private static bool IsGreyish(Color color)

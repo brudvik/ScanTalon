@@ -28,7 +28,9 @@ public partial class App : System.Windows.Application
             .AddScannerApplication()
             .AddScannerInfrastructure();
 
-        builder.Services.AddSingleton<INotificationHandler<DocumentChangedNotification>, DocumentChangedForwarder>();
+        builder.Services.AddSingleton<NotificationForwarder>();
+        builder.Services.AddSingleton<INotificationHandler<DocumentChangedNotification>>(sp => sp.GetRequiredService<NotificationForwarder>());
+        builder.Services.AddSingleton<INotificationHandler<ScanProgressNotification>>(sp => sp.GetRequiredService<NotificationForwarder>());
         builder.Services.AddSingleton<SettingsStore>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<MainViewModel>();

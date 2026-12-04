@@ -101,10 +101,13 @@ internal sealed class ScanCommandHandlers(
         ScanSettings settings,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        var count = 0;
         await foreach (var image in scanner.ScanAsync(scannerUri, settings, cancellationToken))
         {
             var path = await store.SaveAsync(image, cancellationToken);
             yield return new ScannedPage(Guid.NewGuid(), path, settings.Resolution);
+            // After the caller has taken the page into the document.
+            await publisher.Publish(new ScanProgressNotification(++count), cancellationToken);
         }
     }
 

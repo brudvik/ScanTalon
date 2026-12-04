@@ -35,6 +35,8 @@ public sealed class CropSelector : Grid
     };
     private readonly Grid _surface = new();
     private Point? _dragStart;
+    private Point? _moveFrom;
+    private Rect? _moveOriginal;
 
     public CropSelector()
     {
@@ -88,19 +90,50 @@ public sealed class CropSelector : Grid
             Selection = Rect.Empty;
             return;
         }
-        _dragStart = Clamp(e.GetPosition(_canvas));
+        var point = Clamp(e.GetPosition(_canvas));
+        var current = SelectionInPixels();
+        if (current is { } rect && rect.Contains(point))
+        {
+            // Grab the existing selection and move it.
+            _moveFrom = point;
+            _moveOriginal = rect;
+        }
+        else
+        {
+            _dragStart = point;
+        }
         _canvas.CaptureMouse();
         e.Handled = true;
     }
 
     private void OnMouseMove(object sender, MouseEventArgs e)
     {
-        if (_dragStart is not { } start) return;
-        SetSelectionFromPixels(new Rect(start, Clamp(e.GetPosition(_canvas))));
+        var point = Clamp(e.GetPosition(_canvas));
+        if (_moveFrom is { } from && _moveOriginal is { } original)
+        {
+            var size = ImageSize;
+            var x = Math.Clamp(original.X + point.X - from.X, 0, size.Width - original.Width);
+            var y = Math.Clamp(original.Y + point.Y - from.Y, 0, size.Height - original.Height);
+            SetSelectionFromPixels(new Rect(x, y, original.Width, original.Height));
+            return;
+        }
+        if (_dragStart is { } start)
+        {
+            SetSelectionFromPixels(new Rect(start, point));
+            return;
+        }
+        _canvas.Cursor = SelectionInPixels() is { } rect && rect.Contains(point) ? Cursors.SizeAll : Cursors.Cross;
     }
 
     private void OnMouseUp(object sender, MouseButtonEventArgs e)
     {
+        if (_moveFrom is not null)
+        {
+            _moveFrom = null;
+            _moveOriginal = null;
+            _canvas.ReleaseMouseCapture();
+            return;
+        }
         if (_dragStart is not { } start) return;
         _dragStart = null;
         _canvas.ReleaseMouseCapture();
@@ -109,6 +142,13 @@ public sealed class CropSelector : Grid
         // A click without a real drag is not a selection.
         if (rect.Width < ImageSize.Width / 50 || rect.Height < ImageSize.Height / 50) Selection = Rect.Empty;
         else SetSelectionFromPixels(rect);
+    }
+
+    private Rect? SelectionInPixels()
+    {
+        var size = ImageSize;
+        if (size.IsEmpty || Selection.IsEmpty) return null;
+        return new Rect(Selection.X * size.Width, Selection.Y * size.Height, Selection.Width * size.Width, Selection.Height * size.Height);
     }
 
     private void SetSelectionFromPixels(Rect pixels)

@@ -17,7 +17,11 @@ public sealed class AppSettings
     public bool Duplex { get; set; }
     public bool RotateBacks180 { get; set; }
     public string? SaveFolder { get; set; }
+    public WindowPlacement? Window { get; set; }
 }
+
+/// <summary>Where the window was last time, in device-independent pixels.</summary>
+public sealed record WindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
 
 /// <summary>Remembers the user's choices in %LOCALAPPDATA%\ScanTalon\settings.json.</summary>
 public sealed class SettingsStore

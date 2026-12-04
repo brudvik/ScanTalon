@@ -7,3 +7,6 @@ public sealed record DocumentChangedNotification : INotification
 {
     public static DocumentChangedNotification Instance { get; } = new();
 }
+
+/// <summary>Published for every page the scanner delivers during a scan, also for duplex backs that are merged in only at the end.</summary>
+public sealed record ScanProgressNotification(int PagesScanned) : INotification;

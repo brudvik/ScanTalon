@@ -78,7 +78,12 @@ internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, IL
         }
         finally
         {
-            if (!finished) await DeleteJobAsync(job);
+            if (!finished)
+            {
+                // Close the job in the background: some scanners answer DELETE only once the scan head is back
+                // (5+ seconds), and the page is already here. A next job waits for the scanner anyway.
+                _ = DeleteJobAsync(job, TimeSpan.FromSeconds(30));
+            }
         }
     }
 
@@ -140,18 +145,18 @@ internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, IL
         }
     }
 
-    private async Task DeleteJobAsync(Uri job)
+    private async Task DeleteJobAsync(Uri job, TimeSpan timeout)
     {
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-            using var response = await Http().DeleteAsync(job, timeout.Token);
+            using var cts = new CancellationTokenSource(timeout);
+            using var response = await Http().DeleteAsync(job, cts.Token);
             logger.LogInformation("Skannejobb avsluttet: {Job} ({Status})", job, (int)response.StatusCode);
         }
         catch (Exception ex)
         {
             // The job ends on its own on the scanner; failing to close it is not worth bothering the user with.
-            logger.LogDebug(ex, "Kunne ikke avslutte skannejobb {Job}", job);
+            logger.LogInformation("Kunne ikke avslutte skannejobb {Job}: {Message}", job, ex.Message);
         }
     }
 

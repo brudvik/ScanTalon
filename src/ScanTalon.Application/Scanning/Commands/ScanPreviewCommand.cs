@@ -27,8 +27,23 @@ internal sealed class ScanPreviewHandler(IScannerClient scanner) : IRequestHandl
 
         await foreach (var image in scanner.ScanAsync(request.Scanner, settings, cancellationToken))
         {
-            return new PreviewResult(image, area);
+            return new PreviewResult(image, ActualArea(image, area, resolution));
         }
         throw new DomainException("Skanneren leverte ikke noe bilde.");
+    }
+
+    /// <summary>
+    /// The area the image really covers. Scanners may deliver less than asked for (a glass shorter than
+    /// the reported maximum); a marked area must then be mapped onto what was scanned, not what was asked.
+    /// </summary>
+    internal static ScanRegion ActualArea(byte[] image, ScanRegion requested, int resolution)
+    {
+        if (!JpegSize.TryRead(image, out var width, out var height)) return requested;
+        var scale = (double)ScanRegion.UnitsPerInch / resolution;
+        return requested with
+        {
+            Width = Math.Min(requested.Width, (int)Math.Round(width * scale)),
+            Height = Math.Min(requested.Height, (int)Math.Round(height * scale))
+        };
     }
 }

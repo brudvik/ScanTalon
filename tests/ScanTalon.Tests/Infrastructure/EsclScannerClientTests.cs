@@ -22,7 +22,9 @@ public class EsclScannerClientTests
         /// <summary>How many times POST /ScanJobs answers 503 before accepting the job.</summary>
         public int BusyJobAttempts { get; init; }
 
-        public List<string> Requests { get; } = [];
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> _requests = new();
+
+        public IReadOnlyList<string> Requests => _requests.ToArray();
 
         public string? PostedSettings { get; private set; }
 
@@ -30,7 +32,7 @@ public class EsclScannerClientTests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Requests.Add($"{request.Method} {request.RequestUri!.AbsolutePath}");
+            _requests.Enqueue($"{request.Method} {request.RequestUri!.AbsolutePath}");
             var path = request.RequestUri.AbsolutePath;
 
             if (path.EndsWith("/ScannerCapabilities"))
@@ -53,6 +55,13 @@ public class EsclScannerClientTests
 
             return new HttpResponseMessage(HttpStatusCode.NotFound);
         }
+    }
+
+    /// <summary>The job is closed in the background, so wait a moment for the DELETE.</summary>
+    private static async Task AssertJobDeleted(FakeScanner fake)
+    {
+        for (var i = 0; i < 100 && !fake.Requests.Contains("DELETE /eSCL/ScanJobs/abc"); i++) await Task.Delay(20);
+        Assert.Contains("DELETE /eSCL/ScanJobs/abc", fake.Requests);
     }
 
     private static HttpResponseMessage Image(byte marker) => new(HttpStatusCode.OK) { Content = new ByteArrayContent([0xFF, 0xD8, marker]) };
@@ -80,7 +89,7 @@ public class EsclScannerClientTests
         Assert.Single(pages);
         Assert.Contains("<pwg:InputSource>Platen</pwg:InputSource>", fake.PostedSettings);
         Assert.Contains("<pwg:Version>2.9</pwg:Version>", fake.PostedSettings);
-        Assert.Equal("DELETE /eSCL/ScanJobs/abc", fake.Requests[^1]);
+        await AssertJobDeleted(fake);
     }
 
     [Fact]
@@ -117,6 +126,27 @@ public class EsclScannerClientTests
     }
 
     [Fact]
+    public async Task Cancelling_returns_at_once_and_still_closes_the_job()
+    {
+        var fake = new FakeScanner(_ => Image(1), _ => Busy(), _ => Busy(), _ => Busy(), _ => Busy());
+        var client = new EsclScannerClient(fake, NullLogger<EsclScannerClient>.Instance);
+        using var cts = new CancellationTokenSource();
+
+        var pages = 0;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+        {
+            await foreach (var _ in client.ScanAsync(Scanner, Settings(ScanSource.Feeder), cts.Token))
+            {
+                pages++;
+                cts.Cancel();
+            }
+        });
+
+        Assert.Equal(1, pages);
+        await AssertJobDeleted(fake);
+    }
+
+    [Fact]
     public async Task Abandoning_a_feeder_scan_cancels_the_job()
     {
         var fake = new FakeScanner(_ => Image(1), _ => Image(2));
@@ -125,6 +155,6 @@ public class EsclScannerClientTests
         await foreach (var _ in client.ScanAsync(Scanner, Settings(ScanSource.Feeder), CancellationToken.None))
             break;
 
-        Assert.Equal("DELETE /eSCL/ScanJobs/abc", fake.Requests[^1]);
+        await AssertJobDeleted(fake);
     }
 }
