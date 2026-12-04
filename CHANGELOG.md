@@ -32,6 +32,7 @@ and the project uses [semantic versioning](https://semver.org/).
 - Cancel works at once. Before, the app waited up to 5 seconds for the scanner to answer.
 - Page images are loaded in the background, so the window does not stutter with 600 dpi pages.
 - The selected page is shown with a subtle frame in the accent colour instead of a blue fill.
+- "Add by address" now looks like the combo boxes around it (same box, height, text position and chevron).
 - The executable is now called `ScanTalon.exe`.
 - The app now requires Windows 10 version 2004 or later (it uses Windows' imaging and OCR APIs).
 - Each running window keeps its scanned images in a folder of its own, so starting the app twice no longer deletes the first window's pages.

@@ -58,7 +58,7 @@
                         <TextBlock Text="{Binding ScannerStatusText}" Style="{StaticResource Hint}" />
                     </StackPanel>
 
-                    <Expander Header="{loc:Tr Scanner_AddByAddress}" Margin="0,12,0,0" Padding="0,8,0,0">
+                    <Expander Header="{loc:Tr Scanner_AddByAddress}" Margin="0,12,0,0" Style="{StaticResource ComboLikeExpander}">
                         <DockPanel>
                             <ui:Button DockPanel.Dock="Right" Content="{loc:Tr Scanner_Connect}" Margin="8,0,0,0"
                                        Command="{Binding ConnectManualCommand}" />
