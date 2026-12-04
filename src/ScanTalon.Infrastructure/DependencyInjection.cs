@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.AddSingleton<IScannerDiscovery, EsclDiscovery>();
         services.AddSingleton<IPageStore, DiskPageStore>();
         services.AddSingleton<IPdfExporter, PdfSharpExporter>();
+        services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();
+        services.AddSingleton<ITextRecognizer, Ocr.WindowsTextRecognizer>();
         return services;
     }
 }

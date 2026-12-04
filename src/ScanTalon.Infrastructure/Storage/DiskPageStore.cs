@@ -24,10 +24,12 @@ internal sealed class DiskPageStore : IPageStore
 
     public async Task<string> SaveAsync(byte[] image, CancellationToken cancellationToken)
     {
-        var path = Path.Combine(_folder, $"{Guid.NewGuid():N}.jpg");
+        var path = NewPath();
         await File.WriteAllBytesAsync(path, image, cancellationToken);
         return path;
     }
+
+    public string NewPath() => Path.Combine(_folder, $"{Guid.NewGuid():N}.jpg");
 
     public void Delete(string imagePath)
     {

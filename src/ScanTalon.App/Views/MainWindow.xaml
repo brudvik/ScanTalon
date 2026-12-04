@@ -166,6 +166,24 @@
                         </StackPanel>
                     </ui:Card>
 
+                    <ui:Card Padding="16" Margin="0,0,0,8" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Etterbehandling" />
+                            <ui:ToggleSwitch Margin="0,6,0,0" Content="Rett opp skjeve sider" IsChecked="{Binding Straighten}"
+                                             ToolTip="Finner vinkelen på tekstlinjene og dreier siden rett når den er skannet." />
+                            <ui:ToggleSwitch Margin="0,10,0,0" Content="Fjern blanke sider" IsChecked="{Binding RemoveBlankPages}"
+                                             ToolTip="Tar bort tomme sider ved skanning fra materen, for eksempel blanke baksider ved tosidig skanning."
+                                             Visibility="{Binding IsFeeder, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:ToggleSwitch Margin="0,10,0,0" Content="Søkbar PDF (tekstgjenkjenning)" IsChecked="{Binding SearchablePdf}"
+                                             IsEnabled="{Binding HasOcr}"
+                                             ToolTip="Leser teksten når PDF-en lagres, slik at du kan søke i den og kopiere tekst." />
+                            <StackPanel Visibility="{Binding ShowOcrLanguage, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Språk for tekstgjenkjenning" />
+                                <ComboBox ItemsSource="{Binding OcrLanguages}" SelectedItem="{Binding SelectedOcrLanguage}" DisplayMemberPath="Name" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ui:Card>
+
                     <!-- Actions -->
                     <StackPanel Margin="0,4,0,0">
                         <ui:Button HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="12"
@@ -364,6 +382,7 @@
                 <WrapPanel Grid.Row="1" Margin="0,0,0,8">
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}" ToolTip="Roter mot klokka (Shift+R)" Command="{Binding RotateLeftCommand}" />
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}" ToolTip="Roter med klokka (R)" Command="{Binding RotateRightCommand}" />
+                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon Wand24}" ToolTip="Rett opp skjev side" Command="{Binding StraightenPageCommand}" />
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowUp24}" ToolTip="Flytt opp (Ctrl+↑)" Command="{Binding MoveUpCommand}" />
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon ArrowDown24}" ToolTip="Flytt ned (Ctrl+↓)" Command="{Binding MoveDownCommand}" />
                     <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon Delete24}" ToolTip="Slett siden (Delete)" Command="{Binding DeletePageCommand}" />

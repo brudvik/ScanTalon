@@ -16,6 +16,10 @@ public sealed class AppSettings
     public string PaperSize { get; set; } = "A4";
     public bool Duplex { get; set; }
     public bool RotateBacks180 { get; set; }
+    public bool Straighten { get; set; } = true;
+    public bool RemoveBlankPages { get; set; }
+    public bool SearchablePdf { get; set; } = true;
+    public string? OcrLanguage { get; set; }
     public string? SaveFolder { get; set; }
     public WindowPlacement? Window { get; set; }
 }

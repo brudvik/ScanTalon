@@ -13,8 +13,17 @@ public sealed class ScannedPage
     }
 
     public Guid Id { get; }
-    public string ImagePath { get; }
+    public string ImagePath { get; private set; }
     public int Resolution { get; }
+
+    /// <summary>Points the page at a new image (e.g. straightened). Returns the old image so it can be deleted.</summary>
+    public string ReplaceImage(string imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath)) throw new ArgumentException("Mangler bilde.", nameof(imagePath));
+        var old = ImagePath;
+        ImagePath = imagePath;
+        return old;
+    }
 
     /// <summary>Clockwise rotation in degrees: 0, 90, 180 or 270.</summary>
     public int Rotation { get; private set; }

@@ -1,4 +1,4 @@
-param([string]$OutIco, [string]$OutPng)
+﻿param([string]$OutIco, [string]$OutPng)
 Add-Type -AssemblyName System.Drawing
 
 function New-RoundedPath([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {

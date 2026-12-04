@@ -9,6 +9,11 @@ og prosjektet bruker [semantisk versjonering](https://semver.org/lang/no/).
 
 ### Added
 
+- **Søkbar PDF**: teksten leses når PDF-en lagres (Windows' innebygde tekstgjenkjenning, uten nett), og legges som usynlig tekst nøyaktig over bildet. Du kan søke i PDF-en og markere og kopiere tekst. Norsk velges automatisk når språkpakken finnes, og språket kan endres.
+- **Rett opp skjeve sider**: vinkelen på tekstlinjene måles, og siden dreies rett (0,3–10°). Det skjer automatisk ved skanning (kan slås av, og gjelder ikke foto), og med knappen «Rett opp skjev side» per side.
+- **Fjern blanke sider** ved skanning fra materen. Ved tosidig skanning skjer det etter flettingen, så tomme baksider forsvinner uten at parene forskyves. Svak gjennomskinning fra baksiden, støv og støy regnes ikke som innhold, og sider fra glassplaten fjernes aldri.
+- Melding etter skanning om hvor mange sider som ble rettet opp eller fjernet, og fremdrift per side mens teksten leses.
+- `tools/make-test-pages.ps1` lager testsidene (tekst, skjeve sider, én linje, blank med gjennomskinning).
 - Fremdrift under skanning: en liten statuspille («Skanner – 3 sider så langt …») med Avbryt-knapp, i stedet for et mørkt overlegg. Du ser sidene etter hvert som de kommer inn, og fremdriften vises også for baksidene ved tosidig skanning.
 - Markeringen på forhåndsvisningen kan flyttes ved å dra inne i den, og størrelsen vises i millimeter.
 - Hurtigtaster i sidelisten: `R` / `Shift+R` roterer, `Ctrl+↑` / `Ctrl+↓` flytter siden.
@@ -23,6 +28,7 @@ og prosjektet bruker [semantisk versjonering](https://semver.org/lang/no/).
 - Bildene av sidene lastes i bakgrunnen, så vinduet ikke hakker med sider på 600 dpi.
 - Valgt side vises med en diskret ramme i aksentfargen i stedet for en blå flate.
 - Programfilen heter nå `ScanTalon.exe`.
+- Appen krever nå Windows 10 versjon 2004 eller nyere (bruker Windows' bilde- og tekstgjenkjennings-API-er).
 
 ### Fixed
 

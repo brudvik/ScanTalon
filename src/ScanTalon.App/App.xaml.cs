@@ -31,6 +31,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<NotificationForwarder>();
         builder.Services.AddSingleton<INotificationHandler<DocumentChangedNotification>>(sp => sp.GetRequiredService<NotificationForwarder>());
         builder.Services.AddSingleton<INotificationHandler<ScanProgressNotification>>(sp => sp.GetRequiredService<NotificationForwarder>());
+        builder.Services.AddSingleton<INotificationHandler<ScanTalon.Application.Documents.Commands.ExportProgressNotification>>(sp => sp.GetRequiredService<NotificationForwarder>());
         builder.Services.AddSingleton<SettingsStore>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<MainViewModel>();

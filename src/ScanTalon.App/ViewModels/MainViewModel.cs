@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using ScanTalon.App.Services;
+using ScanTalon.Application.Abstractions;
 using ScanTalon.Application.Documents.Commands;
 using ScanTalon.Application.Documents.Queries;
 using ScanTalon.Application.Scanning.Commands;
@@ -21,7 +22,7 @@ using Wpf.Ui.Controls;
 
 namespace ScanTalon.App.ViewModels;
 
-public sealed partial class MainViewModel : ObservableObject, IRecipient<DocumentChangedMessage>, IRecipient<ScanProgressMessage>
+public sealed partial class MainViewModel : ObservableObject, IRecipient<DocumentChangedMessage>, IRecipient<ScanProgressMessage>, IRecipient<ExportProgressMessage>
 {
     private readonly ISender _mediator;
     private readonly SettingsStore _settingsStore;
@@ -42,6 +43,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         _settings = settingsStore.Load();
         IsDuplex = _settings.Duplex;
         RotateBacks180 = _settings.RotateBacks180;
+        Straighten = _settings.Straighten;
+        RemoveBlankPages = _settings.RemoveBlankPages;
+        SearchablePdf = _settings.SearchablePdf;
 
         WeakReferenceMessenger.Default.RegisterAll(this);
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
@@ -122,6 +126,72 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
     [ObservableProperty]
     public partial int PendingFronts { get; set; }
 
+    // ── Post-processing ────────────────────────────────────────────────────
+
+    [ObservableProperty]
+    public partial bool Straighten { get; set; }
+
+    [ObservableProperty]
+    public partial bool RemoveBlankPages { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowOcrLanguage))]
+    public partial bool SearchablePdf { get; set; }
+
+    public ObservableCollection<OcrLanguage> OcrLanguages { get; } = [];
+
+    [ObservableProperty]
+    public partial OcrLanguage? SelectedOcrLanguage { get; set; }
+
+    public bool HasOcr => OcrLanguages.Count > 0;
+
+    public bool ShowOcrLanguage => SearchablePdf && OcrLanguages.Count > 1;
+
+    partial void OnStraightenChanged(bool value) => _settings.Straighten = value;
+
+    partial void OnRemoveBlankPagesChanged(bool value) => _settings.RemoveBlankPages = value;
+
+    partial void OnSearchablePdfChanged(bool value) => _settings.SearchablePdf = value;
+
+    partial void OnSelectedOcrLanguageChanged(OcrLanguage? value)
+    {
+        if (value is not null) _settings.OcrLanguage = value.Tag;
+    }
+
+    private async Task LoadOcrLanguagesAsync()
+    {
+        try
+        {
+            var result = await _mediator.Send(new GetOcrLanguagesQuery());
+            foreach (var language in result.Languages) OcrLanguages.Add(language);
+            SelectedOcrLanguage = OcrLanguages.FirstOrDefault(l => l.Tag == _settings.OcrLanguage) ?? result.Default;
+        }
+        catch (Exception ex)
+        {
+            // Without OCR the PDF is still saved, just not searchable.
+            _logger.LogWarning(ex, "Fant ikke tekstgjenkjenning i Windows");
+        }
+        if (!HasOcr) SearchablePdf = false;
+        OnPropertyChanged(nameof(HasOcr));
+        OnPropertyChanged(nameof(ShowOcrLanguage));
+    }
+
+    // Photos have no text lines to measure the angle by, so they are left as they are.
+    private ScanOptions CurrentScanOptions() => new(
+        RemoveBlankPages: RemoveBlankPages && IsFeeder,
+        Straighten: Straighten && SelectedIntent?.Value != ScanIntent.Photo);
+
+    /// <summary>"2 blanke sider fjernet, 1 rettet opp", or null when nothing was done.</summary>
+    private static string? PostProcessingSummary(ScanResult result)
+    {
+        var parts = new List<string>();
+        if (result.BlankPagesRemoved > 0)
+            parts.Add(result.BlankPagesRemoved == 1 ? "1 blank side fjernet" : $"{result.BlankPagesRemoved} blanke sider fjernet");
+        if (result.PagesStraightened > 0)
+            parts.Add(result.PagesStraightened == 1 ? "1 side rettet opp" : $"{result.PagesStraightened} sider rettet opp");
+        return parts.Count == 0 ? null : string.Join(", ", parts) + ".";
+    }
+
     // ── Preview and crop ───────────────────────────────────────────────────
 
     [ObservableProperty]
@@ -156,7 +226,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPage))]
-    [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand), nameof(MoveUpCommand), nameof(MoveDownCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand), nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand))]
     public partial PageViewModel? SelectedPage { get; set; }
 
     public string PagesHeader => Pages.Count switch
@@ -172,7 +242,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand),
-        nameof(SavePdfCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand), nameof(ConnectManualCommand))]
+        nameof(SavePdfCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand), nameof(ConnectManualCommand), nameof(StraightenPageCommand))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -189,6 +259,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         if (!IsBusy || _cts?.IsCancellationRequested == true) return;
         var pages = message.PagesScanned == 1 ? "1 side" : $"{message.PagesScanned} sider";
         BusyText = $"{_busyLabel.TrimEnd(' ', '…')} – {pages} så langt …";
+    }
+
+    public void Receive(ExportProgressMessage message)
+    {
+        if (!IsBusy || _cts?.IsCancellationRequested == true) return;
+        BusyText = $"Leser teksten – side {message.Page} av {message.PageCount} …";
     }
 
     [ObservableProperty]
@@ -216,6 +292,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
     public async Task InitializeAsync()
     {
         await RefreshDocumentAsync();
+        await LoadOcrLanguagesAsync();
 
         if (_settings.ScannerAddress is not null && ScannerAddress.TryParse(_settings.ScannerAddress, out var saved))
         {
@@ -485,16 +562,18 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
     [RelayCommand(CanExecute = nameof(CanScanSingle))]
     private Task ScanAsync() => RunAsync(IsFeeder ? "Skanner fra dokumentmateren …" : "Skanner …", async ct =>
     {
-        var result = await _mediator.Send(new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings()), ct);
+        var result = await _mediator.Send(new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions()), ct);
         _hasUnsavedPages = true;
         CloseInfo();
-        if (result.PagesScanned > 1) ShowSuccess("Ferdig", $"{result.PagesScanned} sider skannet.");
+        var summary = PostProcessingSummary(result);
+        if (result.PagesScanned > 1 || summary is not null)
+            ShowSuccess("Ferdig", $"{(result.PagesScanned == 1 ? "1 side" : $"{result.PagesScanned} sider")} skannet. {summary}".Trim());
     }, blocking: false);
 
     [RelayCommand(CanExecute = nameof(CanScanFronts))]
     private Task ScanFrontsAsync() => RunAsync("Skanner forsidene …", async ct =>
     {
-        var result = await _mediator.Send(new ScanDuplexFrontsCommand(SelectedScanner!.BaseUri, BuildSettings()), ct);
+        var result = await _mediator.Send(new ScanDuplexFrontsCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions()), ct);
         _hasUnsavedPages = true;
         ShowInfo("Snu bunken",
             $"{result.PagesScanned} forsider er skannet. Ta bunken ut, snu den over langsiden uten å endre rekkefølgen, " +
@@ -504,9 +583,10 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
     [RelayCommand(CanExecute = nameof(CanScanBacks))]
     private Task ScanBacksAsync() => RunAsync("Skanner baksidene …", async ct =>
     {
-        var result = await _mediator.Send(new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180), ct);
-        if (result.Warning is not null) ShowWarning("Sjekk rekkefølgen", result.Warning);
-        else ShowSuccess("Tosidig skanning ferdig", $"{result.PagesScanned} baksider er flettet inn.");
+        var result = await _mediator.Send(new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180, CurrentScanOptions()), ct);
+        var summary = PostProcessingSummary(result);
+        if (result.Warning is not null) ShowWarning("Sjekk rekkefølgen", $"{result.Warning} {summary}".Trim());
+        else ShowSuccess("Tosidig skanning ferdig", $"{result.PagesScanned} baksider er flettet inn. {summary}".Trim());
     }, blocking: false);
 
     [RelayCommand(CanExecute = nameof(IsAwaitingBacks))]
@@ -533,6 +613,16 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
 
     [RelayCommand(CanExecute = nameof(HasSelectedPage))]
     private Task RotateRightAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, 90));
+
+    [RelayCommand(CanExecute = nameof(CanStraighten))]
+    private Task StraightenPageAsync() => RunAsync("Retter opp siden …", async ct =>
+    {
+        var result = await _mediator.Send(new StraightenPageCommand(SelectedPage!.Id), ct);
+        if (result.Degrees == 0) ShowInfo("Siden er rett", "Fant ingen skjevhet å rette opp.");
+        else ShowSuccess("Rettet opp", $"Siden er dreid {Math.Abs(result.Degrees):0.0}°.");
+    }, blocking: false);
+
+    private bool CanStraighten() => HasSelectedPage() && !IsBusy;
 
     [RelayCommand]
     private Task RotateAllAsync() => _mediator.Send(new RotateAllPagesCommand(90));
@@ -586,12 +676,14 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         var path = _dialogs.AskSavePdfPath(_settings.SaveFolder, $"Skann {DateTime.Now:yyyy-MM-dd HHmm}.pdf");
         if (path is null) return;
 
-        await RunAsync("Lagrer PDF …", async ct =>
+        var language = SearchablePdf ? SelectedOcrLanguage?.Tag : null;
+        await RunAsync(language is null ? "Lagrer PDF …" : "Leser teksten …", async ct =>
         {
-            var result = await _mediator.Send(new ExportPdfCommand(path), ct);
+            var result = await _mediator.Send(new ExportPdfCommand(path, language), ct);
             _settings.SaveFolder = Path.GetDirectoryName(path);
             _hasUnsavedPages = false;
-            ShowSuccess("PDF lagret", $"{Path.GetFileName(result.Path)} ({result.PageCount} {(result.PageCount == 1 ? "side" : "sider")})");
+            var searchable = language is null ? "" : result.WordsRecognized > 0 ? ", søkbar" : ", fant ingen tekst";
+            ShowSuccess("PDF lagret", $"{Path.GetFileName(result.Path)} ({result.PageCount} {(result.PageCount == 1 ? "side" : "sider")}{searchable})");
             LastSavedPdf = result.Path;
         });
     }
@@ -633,7 +725,16 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Documen
         for (var i = 0; i < document.Pages.Count; i++)
         {
             var dto = document.Pages[i];
-            if (!existing.TryGetValue(dto.Id, out var vm))
+            if (existing.TryGetValue(dto.Id, out var vm) && vm.ImagePath != dto.ImagePath)
+            {
+                // The image was replaced (straightened): a fresh view model loads the new one.
+                var wasSelected = SelectedPage == vm;
+                var replacement = new PageViewModel(dto.Id, dto.ImagePath);
+                Pages[Pages.IndexOf(vm)] = replacement;
+                vm = replacement;
+                if (wasSelected) SelectedPage = vm;
+            }
+            if (vm is null)
             {
                 vm = new PageViewModel(dto.Id, dto.ImagePath);
                 added = vm;
