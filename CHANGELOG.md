@@ -17,6 +17,10 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Sharing a setup:** export the actions to a JSON file without passwords, secrets, header values or a sign-in in the address, and import them on another computer. Imported actions come in turned off, so nothing from someone else's file runs before the user has read it.
 - **Queue for actions after saving:** a document whose web address or folder cannot be reached (no network, a server that is down or busy, a network share that is gone) waits and is handed on later by itself. It is tried again after 1, 5 and 15 minutes, then every hour, and at once when the network comes back. The queue is kept on disk without any tokens, so it survives a restart, and it is tried as soon as ScanTalon starts. After a day without an answer, or when the receiver refuses, ScanTalon gives up and says so, with "Try again" (and a Windows notification when the window is out of sight). The Save card shows what is waiting, with "Try now" and "Discard".
 
+### Changed
+
+- **Documentation:** the README now opens with the logo, badges, a short description and a screenshot, and gives each area of the app a short section that links to its own page under `docs/features/` (scanning, pages, document details and archiving, saving, integrations, working in the background, the window). The pages show screenshots taken in English with the dark theme and the scanner simulator, kept in `docs/screendumps/`. The technical part (building, the simulator, architecture, eSCL, dependencies) moved to `docs/development.md`, and the integration guide to `docs/features/integrations.md`.
+
 ### Fixed
 
 - An action can no longer stop the save or the actions after it, whatever the receiver does (a broken character set, a connection dropped halfway): it fails or waits in the queue. A mail server that never answers gives up after 100 seconds instead of keeping ScanTalon busy, and a folder from a step before saving that cannot be made leaves the file in the save folder.

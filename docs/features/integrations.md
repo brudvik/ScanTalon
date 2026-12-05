@@ -9,6 +9,8 @@ the file name and the folder. Other programs can start scans themselves (see
 Set it up under **Save → After saving → Set up …** (also in the File menu). Pick a template, fill in your
 address or program, and press **Test with the last saved file**.
 
+![Actions after saving: a Paperless-ngx upload, an e-mail to an accounting inbox, a webhook and a folder](../screendumps/actions-paperless.png)
+
 The receiver does not need to parse anything. Every action gets the same details in a fixed form:
 
 ```json
@@ -161,6 +163,8 @@ app.MapPost("/scans", async (HttpRequest request) =>
 
 ## Send by e-mail
 
+![An e-mail action for the receipt inbox of an accounting program](../screendumps/actions-email.png)
+
 This sends the file(s) as attachments through your mail provider's SMTP server. It suits the receipt
 inbox of an accounting program (Fiken, Tripletex, PowerOffice Go and Conta each have an address for
 receipts and invoices), a document archive that takes mail, or a person.
@@ -249,6 +253,8 @@ which action, which file, how it went and what the receiver answered. Select one
 action as it is set up now), **Open file**, or **Open** where the receiver put it. Tests and steps before
 saving are listed too, so you can see what your step answered.
 
+![Sent documents: what was handed on, where, and what the receiver answered](../screendumps/sent-documents.png)
+
 ## Sharing a setup
 
 **Export …** in the actions dialog writes the actions to a JSON file. Passwords, signing secrets and the
@@ -269,6 +275,8 @@ ScanTalon.exe --scan --profile "Receipt"
 
 The scan goes into the save folder, named and handed on as with Ctrl+Alt+S. This suits a desktop shortcut,
 a Stream Deck button ("Open" action), AutoHotkey or Task Scheduler.
+
+![Settings for control from other programs](../screendumps/remote-control.png)
 
 **The local API** must be turned on under **File → Control from other programs …**. It listens on
 `localhost` only (port 47110 unless you change it), so nothing on the network can reach it. Every request
