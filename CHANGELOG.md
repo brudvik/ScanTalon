@@ -7,6 +7,8 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
 ### Added
 
 - **Open source under the MIT License:** the terms are in `LICENSE`, and the licences of the components inside the exe in `THIRD-PARTY-NOTICES.txt`. Both go along with the exe in the zip, and a test fails when a package is added without its notice.
