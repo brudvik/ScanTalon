@@ -58,6 +58,15 @@ public sealed class AppSettings
     /// <summary>How much page images are compressed when saving. As scanned by default: nothing is lost unasked.</summary>
     public ImageQuality Quality { get; set; } = ImageQuality.Original;
 
+    /// <summary>The file name pattern, e.g. <c>{docdate} {title}</c>; null uses the default.</summary>
+    public string? FileNamePattern { get; set; }
+
+    /// <summary>Save straight into <see cref="AutoSaveFolder"/> without the save dialog. Off by default.</summary>
+    public bool AutoSave { get; set; }
+
+    /// <summary>The folder for saving without asking; null is the Documents folder.</summary>
+    public string? AutoSaveFolder { get; set; }
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

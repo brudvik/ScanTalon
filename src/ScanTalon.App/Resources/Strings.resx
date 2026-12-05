@@ -127,7 +127,6 @@
   <data name="Confirm_Exit" xml:space="preserve"><value>The document has {0} that are not saved as PDF.</value></data>
   <data name="Confirm_ExitButton" xml:space="preserve"><value>Quit without saving</value></data>
   <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Save the scanned document</value></data>
-  <data name="Save_SuggestedName" xml:space="preserve"><value>Scan {0:yyyy-MM-dd HHmm}</value></data>
   <data name="Error_PageNotFound" xml:space="preserve"><value>The page no longer exists.</value></data>
   <data name="Error_RotationNotRightAngle" xml:space="preserve"><value>Pages can only be rotated in steps of 90°.</value></data>
   <data name="Error_ScanFrontsFirst" xml:space="preserve"><value>Scan the front sides first.</value></data>
@@ -245,4 +244,14 @@
   <data name="Size_KB" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Size_MB" xml:space="preserve"><value>{0:0.0} MB</value></data>
   <data name="Msg_FilesSaved" xml:space="preserve"><value>{0} files ({1}) in {2}</value></data>
+  <data name="Output_FileName" xml:space="preserve"><value>File name</value></data>
+  <data name="Output_FileName_Tooltip" xml:space="preserve"><value>Placeholders: {docdate} the date written in the document (or today), {date} today’s date, {time} the time, {title} the kind of document and the sender, read from the text, {n} the file number when the stack is split, {profile} the scan profile.</value></data>
+  <data name="Output_FileNameExample" xml:space="preserve"><value>For example: {0}</value></data>
+  <data name="Output_ExampleTitle" xml:space="preserve"><value>Invoice Example Ltd</value></data>
+  <data name="Output_AutoSave" xml:space="preserve"><value>Save without asking</value></data>
+  <data name="Output_AutoSave_Tooltip" xml:space="preserve"><value>Save (Ctrl+S) puts the file straight into the folder below with the suggested name. “Save as …” still asks.</value></data>
+  <data name="Output_ChooseFolder" xml:space="preserve"><value>Choose folder …</value></data>
+  <data name="Dialog_ChooseFolder_Title" xml:space="preserve"><value>Choose the folder to save in</value></data>
+  <data name="Save_FallbackTitle" xml:space="preserve"><value>Scan</value></data>
+  <data name="Busy_SuggestingName" xml:space="preserve"><value>Reading the text to suggest a name …</value></data>
 </root>

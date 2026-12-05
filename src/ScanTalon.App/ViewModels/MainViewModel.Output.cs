@@ -70,6 +70,7 @@ public sealed partial class MainViewModel
     partial void OnSelectedFormatChanged(Option<DocumentFormat>? value)
     {
         if (value is not null) _settings.Format = value.Value;
+        OnPropertyChanged(nameof(FileNameExample)); // the extension changes
         _ = UpdateSizeEstimateAsync();
     }
 

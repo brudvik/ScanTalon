@@ -18,6 +18,7 @@ Built and tested against a current multifunction printer, and it should work wit
   The JPEGs are embedded without recompression.
 - **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image
 - **PDF/A, JPEG, PNG and TIFF** as well as PDF, with a choice of image quality and an estimate of the file size
+- **Suggested file names** such as "2026-11-20 Faktura Acme AS.pdf", from the kind of document, the sender and the date read from the page, and saving straight into a folder without asking
 - **Straightens crooked pages** automatically or per page, and **removes blank pages** from the feeder
 - **English and Norwegian**, following the Windows language or chosen in the app; **light, dark or system theme**
 - Remembers the scanner and settings between sessions

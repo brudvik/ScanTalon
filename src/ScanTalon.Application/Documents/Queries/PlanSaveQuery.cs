@@ -1,0 +1,71 @@
+using ScanTalon.Application.Abstractions;
+using ScanTalon.Application.Documents.Commands;
+using ScanTalon.Application.Documents.Naming;
+using ScanTalon.Domain.Documents;
+using MediatR;
+
+namespace ScanTalon.Application.Documents.Queries;
+
+/// <summary>
+/// Works out what saving will produce: which pages go into which file, and a suggested name for each,
+/// filled in from the document's own text when the pattern asks for it.
+/// </summary>
+/// <param name="Pattern">The file name pattern, e.g. <c>{docdate} {title}</c> (see <see cref="FileNameTemplate"/>).</param>
+/// <param name="FallbackTitle">The title to use when none is found, in the user's language ("Scan").</param>
+/// <param name="OcrLanguage">Language to read the text in for <c>{title}</c> and <c>{docdate}</c>; null to not read it.</param>
+/// <param name="Profile">The scan profile's name, for <c>{profile}</c>.</param>
+public sealed record PlanSaveQuery(string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null) : IRequest<SavePlan>;
+
+/// <summary>One file (or, for JPEG and PNG, one set of files) to write.</summary>
+/// <param name="PageIds">The pages, in document order.</param>
+/// <param name="Name">The suggested file name, without folder and extension.</param>
+public sealed record SavePart(IReadOnlyList<Guid> PageIds, string Name);
+
+/// <summary>What saving will produce.</summary>
+/// <param name="Parts">The files to write, in order; one unless the stack is split.</param>
+public sealed record SavePlan(IReadOnlyList<SavePart> Parts);
+
+/// <summary>Handles <see cref="PlanSaveQuery"/>.</summary>
+/// <remarks>
+/// Only the first page of each file is read, as that is where letters and invoices carry their sender,
+/// kind and date. The text is cached (see <see cref="PageTextReader"/>), so making the PDF searchable
+/// afterwards does not read that page again.
+/// </remarks>
+internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader textReader, IPublisher publisher, TimeProvider clock)
+    : IRequestHandler<PlanSaveQuery, SavePlan>
+{
+    /// <summary>Splits the pages into files and names each.</summary>
+    /// <param name="request">The pattern, fallback title, OCR language and profile.</param>
+    /// <param name="cancellationToken">Cancels reading the text.</param>
+    /// <returns>The plan; empty when the document has no pages.</returns>
+    public async Task<SavePlan> Handle(PlanSaveQuery request, CancellationToken cancellationToken)
+    {
+        List<ScannedPage> pages;
+        lock (session.Lock) pages = session.Document.Pages.ToList();
+        if (pages.Count == 0) return new SavePlan([]);
+
+        IReadOnlyList<IReadOnlyList<ScannedPage>> groups = [pages];
+        var now = clock.GetLocalNow().DateTime;
+        var readText = request.OcrLanguage is not null && FileNameTemplate.NeedsText(request.Pattern);
+
+        var parts = new List<SavePart>(groups.Count);
+        for (var i = 0; i < groups.Count; i++)
+        {
+            var first = groups[i][0];
+            string? title = null;
+            DateOnly? date = null;
+            if (readText)
+            {
+                await publisher.Publish(new ExportProgressNotification(i + 1, groups.Count), cancellationToken);
+                if (await textReader.ReadAsync(first, request.OcrLanguage!, cancellationToken) is { } text)
+                {
+                    title = DocumentFacts.GuessTitle(text);
+                    date = DocumentFacts.FindDate(text, DateOnly.FromDateTime(now));
+                }
+            }
+            var values = new FileNameValues(now, date, title, i + 1, request.Profile);
+            parts.Add(new SavePart(groups[i].Select(p => p.Id).ToList(), FileNameTemplate.Build(request.Pattern, values, request.FallbackTitle)));
+        }
+        return new SavePlan(parts);
+    }
+}

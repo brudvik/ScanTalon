@@ -1,5 +1,6 @@
 <!--
-  The "Save" card in the left column: format, image quality and an estimate of the file size.
+  The "Save" card in the left column: format, image quality, an estimate of the file size, the file
+  name pattern and the folder to save in without asking.
   Data context: MainViewModel (inherited from the window).
 -->
 <UserControl
@@ -26,6 +27,22 @@
                       ToolTip="{loc:Tr Output_Quality_Tooltip}" />
             <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{Binding SizeEstimate}"
                        Visibility="{Binding HasSizeEstimate, Converter={StaticResource BoolToVisibility}}" />
+
+            <!-- File name pattern, with an example of the result -->
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_FileName}" />
+            <ui:TextBox Text="{Binding FileNamePattern, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:Tr Output_FileName_Tooltip}"
+                        AutomationProperties.Name="{loc:Tr Output_FileName}" />
+            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{Binding FileNameExample}" TextTrimming="CharacterEllipsis" />
+
+            <!-- Save straight into a folder -->
+            <ui:ToggleSwitch Margin="0,14,0,0" Content="{loc:Tr Output_AutoSave}" IsChecked="{Binding AutoSave}"
+                             ToolTip="{loc:Tr Output_AutoSave_Tooltip}" />
+            <DockPanel Margin="0,8,0,0" Visibility="{Binding AutoSave, Converter={StaticResource BoolToVisibility}}">
+                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Tr Output_ChooseFolder}"
+                           Command="{Binding ChooseSaveFolderCommand}" />
+                <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding SaveFolder}"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding SaveFolder}" />
+            </DockPanel>
         </StackPanel>
     </ui:Card>
 </UserControl>

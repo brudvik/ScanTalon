@@ -22,6 +22,11 @@ public interface IDialogService
     /// <returns>The chosen path, or null when the user cancelled.</returns>
     string? AskSavePath(string? folder, string suggestedName, DocumentFormat format);
 
+    /// <summary>Asks for a folder.</summary>
+    /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
+    /// <returns>The chosen folder, or null when the user cancelled.</returns>
+    string? AskFolder(string? folder);
+
     /// <summary>Asks the user to confirm something that cannot be undone.</summary>
     /// <param name="title">Dialog title.</param>
     /// <param name="message">The question.</param>
@@ -66,6 +71,19 @@ internal sealed class DialogService : IDialogService
                 : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
         return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    /// <inheritdoc />
+    public string? AskFolder(string? folder)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = Strings.Dialog_ChooseFolder_Title,
+            InitialDirectory = folder is not null && Directory.Exists(folder)
+                ? folder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
 
     /// <inheritdoc />

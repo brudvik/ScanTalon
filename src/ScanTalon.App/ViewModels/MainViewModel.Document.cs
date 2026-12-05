@@ -5,6 +5,7 @@ using ScanTalon.App.Localization;
 using ScanTalon.App.Resources;
 using ScanTalon.App.Services;
 using ScanTalon.Application.Documents.Commands;
+using ScanTalon.Application.Documents.Queries;
 using ScanTalon.Domain.Documents;
 
 namespace ScanTalon.App.ViewModels;
@@ -42,33 +43,73 @@ public sealed partial class MainViewModel
         CloseInfo();
     }
 
-    /// <summary>Saves the document in the chosen format; with "Searchable PDF" the text is recognised first.</summary>
+    /// <summary>
+    /// Saves the document in the chosen format: straight into the save folder when "save without asking"
+    /// is on, otherwise through the save dialog. With "Searchable PDF" the text is recognised first.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanUseDocument))]
-    private Task SaveAsync() => SaveDocumentAsync();
+    private Task SaveAsync() => SaveDocumentAsync(alwaysAsk: false);
 
     /// <summary>Saves the document, always asking where.</summary>
     [RelayCommand(CanExecute = nameof(CanUseDocument))]
-    private Task SaveAsAsync() => SaveDocumentAsync();
+    private Task SaveAsAsync() => SaveDocumentAsync(alwaysAsk: true);
 
-    /// <summary>Asks where to save, then writes the file(s).</summary>
-    private async Task SaveDocumentAsync()
+    /// <summary>
+    /// Plans the file(s) and their names (reading the first page's text when the name pattern uses it),
+    /// asks where to save unless saving without asking, and writes them.
+    /// </summary>
+    /// <param name="alwaysAsk">Show the save dialog even when saving without asking is on.</param>
+    private async Task SaveDocumentAsync(bool alwaysAsk)
     {
         var format = Format;
-        var suggestedName = Text.Format(Strings.Save_SuggestedName, DateTime.Now) + format.Extension();
-        var path = _dialogs.AskSavePath(_settings.SaveFolder, suggestedName, format);
-        if (path is null) return;
+        var quality = Quality;
+        var searchable = SearchableLanguage;
+        // The text is read for the name whenever the pattern needs it and Windows can read text,
+        // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
+        var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
+        Func<string> busy = naming is not null ? () => Strings.Busy_SuggestingName
+            : searchable is not null ? () => Strings.Busy_ReadingText
+            : () => Strings.Busy_SavePdf;
 
-        var language = SearchableLanguage;
-        Func<string> busy = language is null ? () => Strings.Busy_SavePdf : () => Strings.Busy_ReadingText;
         await RunAsync(busy, async ct =>
         {
             // Changes that arrive while the file is written are not in it, so remember where it started.
             var snapshot = _changes;
-            var result = await _mediator.Send(new ExportDocumentCommand(path, format, Quality, language), ct);
-            _settings.SaveFolder = Path.GetDirectoryName(path);
+            var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName), ct);
+            if (plan.Parts.Count == 0) return;
+
+            var targets = AskTargets(plan, format, alwaysAsk ? null : AutoSaveFolder);
+            if (targets is null) return; // the user cancelled the dialog
+
+            SetBusyText(searchable is not null ? () => Strings.Busy_ReadingText : () => Strings.Busy_SavePdf);
+            var results = new List<ExportResult>(targets.Count);
+            foreach (var (part, path) in targets)
+                results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds), ct));
+
+            _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
             _savedChanges = snapshot;
-            ShowSaved([result], language is not null);
+            ShowSaved(results, searchable is not null);
         });
+    }
+
+    /// <summary>
+    /// Where each planned file goes: into <paramref name="folder"/> without asking, or else through the
+    /// save dialog (one file) or the folder dialog (several files).
+    /// </summary>
+    /// <returns>The paths, or null when the user cancelled.</returns>
+    private List<(SavePart Part, string Path)>? AskTargets(SavePlan plan, DocumentFormat format, string? folder)
+    {
+        var extension = format.Extension();
+        if (folder is null && plan.Parts.Count == 1)
+        {
+            var path = _dialogs.AskSavePath(_settings.SaveFolder, plan.Parts[0].Name + extension, format);
+            return path is null ? null : [(plan.Parts[0], path)];
+        }
+
+        folder ??= _dialogs.AskFolder(_settings.SaveFolder);
+        if (folder is null) return null;
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return plan.Parts.Select(part => (part, UniquePath(folder, part.Name, extension, taken))).ToList();
     }
 
     /// <summary>Shows what was saved and offers to open it.</summary>

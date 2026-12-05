@@ -127,7 +127,6 @@
   <data name="Confirm_Exit" xml:space="preserve"><value>Dokumentet har {0} som ikke er lagret som PDF.</value></data>
   <data name="Confirm_ExitButton" xml:space="preserve"><value>Avslutt uten å lagre</value></data>
   <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Lagre det skannede dokumentet</value></data>
-  <data name="Save_SuggestedName" xml:space="preserve"><value>Skann {0:yyyy-MM-dd HHmm}</value></data>
   <data name="Error_PageNotFound" xml:space="preserve"><value>Siden finnes ikke lenger.</value></data>
   <data name="Error_RotationNotRightAngle" xml:space="preserve"><value>Sider kan bare roteres i steg på 90°.</value></data>
   <data name="Error_ScanFrontsFirst" xml:space="preserve"><value>Skann forsidene først.</value></data>
@@ -245,4 +244,14 @@
   <data name="Size_KB" xml:space="preserve"><value>{0:0} kB</value></data>
   <data name="Size_MB" xml:space="preserve"><value>{0:0.0} MB</value></data>
   <data name="Msg_FilesSaved" xml:space="preserve"><value>{0} filer ({1}) i {2}</value></data>
+  <data name="Output_FileName" xml:space="preserve"><value>Filnavn</value></data>
+  <data name="Output_FileName_Tooltip" xml:space="preserve"><value>Plassholdere: {docdate} datoen som står i dokumentet (ellers i dag), {date} dagens dato, {time} klokkeslettet, {title} dokumenttypen og avsenderen, lest fra teksten, {n} filnummeret når bunken deles opp, {profile} skanneprofilen.</value></data>
+  <data name="Output_FileNameExample" xml:space="preserve"><value>For eksempel: {0}</value></data>
+  <data name="Output_ExampleTitle" xml:space="preserve"><value>Faktura Eksempel AS</value></data>
+  <data name="Output_AutoSave" xml:space="preserve"><value>Lagre uten å spørre</value></data>
+  <data name="Output_AutoSave_Tooltip" xml:space="preserve"><value>Lagre (Ctrl+S) legger filen rett i mappen under, med navnet som foreslås. «Lagre som …» spør fortsatt.</value></data>
+  <data name="Output_ChooseFolder" xml:space="preserve"><value>Velg mappe …</value></data>
+  <data name="Dialog_ChooseFolder_Title" xml:space="preserve"><value>Velg mappen det skal lagres i</value></data>
+  <data name="Save_FallbackTitle" xml:space="preserve"><value>Skann</value></data>
+  <data name="Busy_SuggestingName" xml:space="preserve"><value>Leser teksten for å foreslå et navn …</value></data>
 </root>

@@ -9,6 +9,11 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Words that recognize document types and dates in scanned text (Norwegian and English); see DocumentWords. -->
+    <EmbeddedResource Include="Documents\Naming\document-words.json" LogicalName="ScanTalon.DocumentWords.json" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

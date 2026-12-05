@@ -2,6 +2,7 @@ using ScanTalon.Application.Abstractions;
 using ScanTalon.Application.Behaviors;
 using ScanTalon.Application.Documents;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ScanTalon.Application;
 
@@ -26,6 +27,8 @@ public static class DependencyInjection
         // Caches that live for the session: recognized text per page, and measured compression ratios.
         services.AddSingleton<PageTextReader>();
         services.AddSingleton<Documents.Queries.SizeMeasurements>();
+        // The clock, so file names with today's date can be tested with a fixed one.
+        services.TryAddSingleton(TimeProvider.System);
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);

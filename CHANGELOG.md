@@ -14,6 +14,8 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Image quality:** "As scanned" keeps the scanner's images untouched, "Smaller file" compresses them harder, and "Smallest" also lowers the resolution to 150 dpi for e-mail. The pages keep their paper size.
 - **File size estimate** under the format ("About 2.4 MB"), worked out by saving one page in the chosen format and quality.
 - "Save as …" (`Ctrl+Shift+S`) in the File menu.
+- **Suggested file names** from a pattern, `{docdate} {title}` to begin with, which gives names like "2026-11-20 Faktura Acme AS.pdf". `{title}` is the kind of document ("Faktura", "Invoice", "Kvittering", …) and the sender, and `{docdate}` the date written in the document, both read from the first page with text recognition (and kept, so a searchable PDF does not read the page again). Also `{date}`, `{time}`, `{n}` and `{profile}`. An example of the result is shown under the pattern.
+- **Save without asking:** Save (`Ctrl+S`) can put the file straight into a chosen folder with the suggested name, numbered "(2)" when the name is taken. "Save as …" still asks.
 - Scanners that report their resolutions as a range instead of a list now offer the usual steps inside the range (75–1200 dpi), instead of only 75, 150 and 300 dpi.
 
 ### Changed
