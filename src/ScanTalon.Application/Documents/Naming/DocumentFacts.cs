@@ -118,24 +118,35 @@ internal static partial class DocumentFacts
         }
     }
 
-    /// <summary>The document type named in the line ("Faktura"), or null.</summary>
+    /// <summary>
+    /// The document type named first in the line ("reminder of invoice" is a reminder), or null. The
+    /// longer word wins at the same place ("credit note" over a shorter word inside it).
+    /// </summary>
     private static string? DocumentType(string line)
     {
         var lower = line.ToLowerInvariant();
-        return DocumentWords.Instance.DocumentTypes.FirstOrDefault(kv => ContainsWord(lower, kv.Key)).Value;
+        return DocumentWords.Instance.DocumentTypes
+            .Select(kv => (At: WordAt(lower, kv.Key), kv.Key, kv.Value))
+            .Where(m => m.At >= 0)
+            .OrderBy(m => m.At).ThenByDescending(m => m.Key.Length)
+            .Select(m => m.Value)
+            .FirstOrDefault();
     }
 
     /// <summary>True when <paramref name="phrase"/> appears in <paramref name="text"/> as whole words.</summary>
-    private static bool ContainsWord(string text, string phrase)
+    private static bool ContainsWord(string text, string phrase) => WordAt(text, phrase) >= 0;
+
+    /// <summary>Where <paramref name="phrase"/> first appears in <paramref name="text"/> as whole words, or -1.</summary>
+    private static int WordAt(string text, string phrase)
     {
         for (var at = text.IndexOf(phrase, StringComparison.Ordinal); at >= 0; at = text.IndexOf(phrase, at + 1, StringComparison.Ordinal))
         {
             var before = at == 0 || !char.IsLetter(text[at - 1]);
             var end = at + phrase.Length;
             var after = end == text.Length || !char.IsLetter(text[end]);
-            if (before && after) return true;
+            if (before && after) return at;
         }
-        return false;
+        return -1;
     }
 
     private static int Letters(string text) => text.Count(char.IsLetter);

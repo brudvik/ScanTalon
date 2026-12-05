@@ -46,7 +46,8 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private Task PrintSeparatorSheetAsync() => RunAsync(() => Strings.Busy_SavePdf, async ct =>
     {
-        var path = Path.Combine(Path.GetTempPath(), Strings.Separator_FileName + ".pdf");
+        // A new name each time: a PDF viewer may still hold the previous sheet open and locked.
+        var path = Path.Combine(Path.GetTempPath(), $"{Strings.Separator_FileName} {DateTime.Now:HHmmss}.pdf");
         await _mediator.Send(new WriteSeparatorSheetCommand(path, Strings.Separator_Title, Strings.Separator_Instructions), ct);
         _dialogs.Open(path);
     });

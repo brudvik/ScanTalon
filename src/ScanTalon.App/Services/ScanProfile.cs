@@ -38,8 +38,8 @@ public sealed record ScanProfile(
     /// <summary>The built-in profiles: letters and forms, receipts, and photos.</summary>
     /// <remarks>
     /// Documents go through the feeder in gray at 300 dpi: sharp text, small files, and searchable.
-    /// Receipts are small and often thermal paper, so they go on the glass, where several can lie side by
-    /// side and be cut apart. Photos are scanned in colour at 600 dpi, never straightened (a horizon may
+    /// Receipts are small, curl and are often thermal paper, so they go on the glass. They are not cut
+    /// out: white paper on the white lid cannot be told apart from it. Photos are scanned in colour at 600 dpi, never straightened (a horizon may
     /// lean on purpose) and saved as JPEG at full quality.
     /// </remarks>
     public static IReadOnlyList<ScanProfile> BuiltIn { get; } =
@@ -48,7 +48,7 @@ public sealed record ScanProfile(
             Duplex: false, Straighten: true, RemoveBlankPages: true, SearchablePdf: true, CutOutPhotos: false,
             DocumentFormat.Pdf, ImageQuality.Balanced, SplitMode.None, FileNameTemplate.Default),
         new("Receipt", "Profile_Receipt", ScanSource.Platen, ColorMode.Grayscale, 300, ScanIntent.Document, "full",
-            Duplex: false, Straighten: false, RemoveBlankPages: false, SearchablePdf: true, CutOutPhotos: true,
+            Duplex: false, Straighten: false, RemoveBlankPages: false, SearchablePdf: true, CutOutPhotos: false,
             DocumentFormat.Pdf, ImageQuality.Balanced, SplitMode.None, FileNameTemplate.Default),
         new("Photo", "Profile_Photo", ScanSource.Platen, ColorMode.Color, 600, ScanIntent.Photo, "full",
             Duplex: false, Straighten: false, RemoveBlankPages: false, SearchablePdf: false, CutOutPhotos: true,

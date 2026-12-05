@@ -26,6 +26,20 @@ internal static class Geometry
         }
     }
 
+    /// <summary>The area of a polygon given by its corners in order (the shoelace formula).</summary>
+    /// <param name="polygon">The corners, clockwise or counter-clockwise.</param>
+    public static double Area(IReadOnlyList<(double X, double Y)> polygon)
+    {
+        var sum = 0.0;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var (x1, y1) = polygon[i];
+            var (x2, y2) = polygon[(i + 1) % polygon.Count];
+            sum += x1 * y2 - x2 * y1;
+        }
+        return Math.Abs(sum) / 2;
+    }
+
     /// <summary>Positive when o → a → b turns left (counter-clockwise in a y-up system).</summary>
     private static double Cross((double X, double Y) o, (double X, double Y) a, (double X, double Y) b) =>
         (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);

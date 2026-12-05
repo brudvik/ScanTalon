@@ -68,6 +68,23 @@ public sealed class PhotoCropTests : IDisposable
     }
 
     [Fact]
+    public void A_letter_with_a_dark_logo_is_not_taken_for_photos()
+    {
+        // White paper on the white lid: a solid logo block and lines of text, no photo.
+        var pixels = Enumerable.Repeat((byte)250, 850 * 1200).ToArray();
+        void Fill(int x0, int y0, int w, int h, byte v)
+        {
+            for (var y = y0; y < y0 + h; y++)
+            for (var x = x0; x < x0 + w; x++) pixels[y * 850 + x] = v;
+        }
+        Fill(80, 80, 200, 120, 30); // the logo
+        for (var line = 0; line < 30; line++)
+            for (var word = 0; word < 8; word++) Fill(80 + word * 85, 300 + line * 25, 60, 8, 40); // text
+
+        Assert.Empty(PhotoFinder.Find(new GrayImage(850, 1200, pixels)));
+    }
+
+    [Fact]
     public void The_convex_hull_leaves_out_inner_points()
     {
         var hull = Geometry.ConvexHull([(0, 0), (4, 0), (4, 4), (0, 4), (2, 2), (1, 3), (4, 2)]);

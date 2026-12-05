@@ -12,9 +12,9 @@ public sealed record ImportFilesCommand(IReadOnlyList<string> Paths) : IRequest<
 
 /// <summary>Handles <see cref="ImportFilesCommand"/>.</summary>
 /// <remarks>
-/// Each page enters the document as soon as it is read, like a scanned page, so a long PDF fills the
-/// page list as it goes. When a file cannot be read, the pages of the files before it stay and the
-/// error says which file it was.
+/// The pages of each file enter the document together once the file is read. When a file cannot be
+/// read, or the import is cancelled, the pages of the files before it stay, the images already made
+/// from that file are deleted, and the error says which file it was.
 /// </remarks>
 internal sealed class ImportFilesHandler(IDocumentSession session, IFileImporter importer, IPageStore store, IPublisher publisher)
     : IRequestHandler<ImportFilesCommand, int>
@@ -28,7 +28,22 @@ internal sealed class ImportFilesHandler(IDocumentSession session, IFileImporter
         var added = 0;
         foreach (var path in request.Paths)
         {
-            var images = await importer.ImportAsync(path, store.NewPath, cancellationToken);
+            var written = new List<string>();
+            IReadOnlyList<ImportedImage> images;
+            try
+            {
+                images = await importer.ImportAsync(path, () =>
+                {
+                    var target = store.NewPath();
+                    written.Add(target);
+                    return target;
+                }, cancellationToken);
+            }
+            catch
+            {
+                foreach (var target in written) store.Delete(target);
+                throw;
+            }
             foreach (var image in images)
             {
                 var page = new ScannedPage(Guid.NewGuid(), image.Path, Math.Max(1, image.Resolution));

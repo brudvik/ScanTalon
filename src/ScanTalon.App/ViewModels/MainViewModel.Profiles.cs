@@ -141,6 +141,12 @@ public sealed partial class MainViewModel
         var suggested = SelectedProfile?.Value is { IsBuiltIn: false } own ? own.Name : "";
         var name = (await _dialogs.AskTextAsync(Strings.Profile_Save_Title, Strings.Profile_Save_Prompt, suggested, Strings.Profile_Save_Button))?.Trim();
         if (string.IsNullOrEmpty(name)) return;
+        if (Profiles.Any(p => p.Value is { IsBuiltIn: true } && string.Equals(p.Text, name, StringComparison.CurrentCultureIgnoreCase)))
+        {
+            // Two entries with the same name in the list could not be told apart.
+            ShowWarning(() => Strings.Profile_NameTaken_Title, () => Text.Format(Strings.Profile_NameTaken, name));
+            return;
+        }
 
         var profile = new ScanProfile(name, null,
             SelectedSource?.Value ?? _settings.Source, SelectedColorMode?.Value ?? _settings.ColorMode,

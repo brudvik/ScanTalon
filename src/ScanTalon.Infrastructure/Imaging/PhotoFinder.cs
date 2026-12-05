@@ -41,18 +41,37 @@ internal static class PhotoFinder
     /// <summary>The smallest item kept, as a share of the image area: smaller marks are dust or hair.</summary>
     private const double MinArea = 0.01;
 
+    /// <summary>
+    /// The share of an item's outline that must be clearly darker than the lid. A photo is ink nearly
+    /// everywhere; a logo or a block of text on a white letter is mostly paper, and is not a photo.
+    /// </summary>
+    private const double MinFill = 0.5;
+
+    /// <summary>
+    /// The most ink allowed outside the items, as a share of the image area. Around photos there is only
+    /// the lid (and some dust); text around a logo means the page is a document, which stays whole.
+    /// </summary>
+    private const double MaxLooseInk = 0.005;
+
     /// <summary>The photos, top to bottom and then left to right; empty when there are none, or one item fills the glass.</summary>
     public static IReadOnlyList<PhotoArea> Find(GrayImage image)
     {
-        var mask = Grown(Marked(image), image.Width, image.Height);
+        var marked = Marked(image);
+        var mask = Grown(marked, image.Width, image.Height);
         var areas = new List<PhotoArea>();
-        foreach (var hull in Groups(mask, image.Width, image.Height, (int)(MinArea * image.Width * image.Height)))
+        var inkInItems = 0;
+        foreach (var (hull, inked) in Groups(mask, marked, image.Width, image.Height, (int)(MinArea * image.Width * image.Height)))
         {
+            if (inked < MinFill * Geometry.Area(hull)) return []; // part of a document, so the page is not a set of photos
+            inkInItems += inked;
             var area = SmallestRectangle(hull);
             area = area with { Width = Math.Max(1, area.Width - 2 * Grow), Height = Math.Max(1, area.Height - 2 * Grow) };
             if (area.Width < image.Width * 0.05 || area.Height < image.Height * 0.05) continue; // a line, not a photo
             areas.Add(area);
         }
+
+        var ink = marked.Count(m => m);
+        if (ink - inkInItems > MaxLooseInk * image.Width * image.Height) return [];
 
         // A single item covering nearly the whole glass is a full-page document: nothing to cut out.
         if (areas.Count == 1 && areas[0].Width * areas[0].Height > 0.9 * image.Width * image.Height) return [];
@@ -96,8 +115,11 @@ internal static class PhotoFinder
         return result;
     }
 
-    /// <summary>The convex hull of every connected group of at least <paramref name="minPixels"/> marked pixels.</summary>
-    private static IEnumerable<IReadOnlyList<(double X, double Y)>> Groups(bool[] mask, int w, int h, int minPixels)
+    /// <summary>
+    /// The convex hull of every connected group of at least <paramref name="minPixels"/> pixels in
+    /// <paramref name="mask"/>, with how many of its pixels were marked before growing.
+    /// </summary>
+    private static IEnumerable<(IReadOnlyList<(double X, double Y)> Hull, int Inked)> Groups(bool[] mask, bool[] marked, int w, int h, int minPixels)
     {
         var seen = new bool[mask.Length];
         var queue = new Queue<int>();
@@ -108,6 +130,7 @@ internal static class PhotoFinder
             var left = new Dictionary<int, int>();
             var right = new Dictionary<int, int>();
             var count = 0;
+            var inked = 0;
             seen[start] = true;
             queue.Enqueue(start);
             while (queue.Count > 0)
@@ -115,6 +138,7 @@ internal static class PhotoFinder
                 var i = queue.Dequeue();
                 int x = i % w, y = i / w;
                 count++;
+                if (marked[i]) inked++;
                 left[y] = left.TryGetValue(y, out var l) ? Math.Min(l, x) : x;
                 right[y] = right.TryGetValue(y, out var r) ? Math.Max(r, x) : x;
                 if (x > 0) Visit(i - 1);
@@ -127,7 +151,7 @@ internal static class PhotoFinder
             // Pixel corners, so a one-pixel-wide row still has a width.
             var points = left.SelectMany(kv => new[] { ((double)kv.Value, (double)kv.Key), (kv.Value, kv.Key + 1.0) })
                 .Concat(right.SelectMany(kv => new[] { (kv.Value + 1.0, (double)kv.Key), (kv.Value + 1.0, kv.Key + 1.0) }));
-            yield return Geometry.ConvexHull(points.ToList());
+            yield return (Geometry.ConvexHull(points.ToList()), inked);
         }
 
         void Visit(int i)

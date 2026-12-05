@@ -80,6 +80,13 @@ public class NamingTests
     }
 
     [Theory]
+    [InlineData("Purring på faktura 1234", "Purring")]
+    [InlineData("Kreditnota til faktura", "Kreditnota")]
+    [InlineData("Credit note", "Credit note")]
+    public void The_document_type_named_first_wins(string line, string kind) =>
+        Assert.Equal(kind, DocumentFacts.GuessTitle(Page((line, 100, 300, 30))));
+
+    [Theory]
     [InlineData("Oslo, 5. desember 2026", 2026, 12, 5)]
     [InlineData("Date: December 5, 2026", 2026, 12, 5)]
     [InlineData("2026-12-05", 2026, 12, 5)]

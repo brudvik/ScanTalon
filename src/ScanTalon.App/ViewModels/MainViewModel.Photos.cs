@@ -25,17 +25,31 @@ public sealed partial class MainViewModel
         ShowPhotosResult(count, reportNone: true);
     }, blocking: false);
 
+    /// <summary>The pages before a glass scan that will be cut into photos; null when nothing will be cut.</summary>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    private async Task<IReadOnlySet<Guid>?> PagesBeforeGlassScanAsync(CancellationToken cancellationToken)
+    {
+        if (!CutOutPhotos || IsFeeder) return null;
+        var document = await _mediator.Send(new GetDocumentQuery(), cancellationToken);
+        return document.Pages.Select(p => p.Id).ToHashSet();
+    }
+
     /// <summary>Cuts out the photos on the page just scanned from the glass, when that is turned on.</summary>
+    /// <param name="before">The pages before the scan (see <see cref="PagesBeforeGlassScanAsync"/>); null to do nothing.</param>
     /// <param name="cancellationToken">Cancels the work; the scanned page then stays whole.</param>
     /// <returns>True when photos were found and a message was shown.</returns>
-    private async Task<bool> CutOutPhotosAfterScanAsync(CancellationToken cancellationToken)
+    /// <remarks>
+    /// The new page is found by comparing with the pages before the scan, not by position: pages can be
+    /// moved while the scan runs, and a page the user already had must never be cut up.
+    /// </remarks>
+    private async Task<bool> CutOutPhotosAfterScanAsync(IReadOnlySet<Guid>? before, CancellationToken cancellationToken)
     {
-        if (!CutOutPhotos || IsFeeder) return false;
+        if (before is null) return false;
         var document = await _mediator.Send(new GetDocumentQuery(), cancellationToken);
-        if (document.Pages.Count == 0) return false;
+        if (document.Pages.Where(p => !before.Contains(p.Id)).ToList() is not [var scanned]) return false;
 
         SetBusyText(() => Strings.Busy_CropPhotos);
-        var count = await _mediator.Send(new CropPhotosCommand(document.Pages[^1].Id), cancellationToken);
+        var count = await _mediator.Send(new CropPhotosCommand(scanned.Id), cancellationToken);
         ShowPhotosResult(count, reportNone: false);
         return count > 0;
     }

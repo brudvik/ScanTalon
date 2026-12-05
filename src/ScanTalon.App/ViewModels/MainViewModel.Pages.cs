@@ -174,6 +174,9 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(ShowPage));
         OnPropertyChanged(nameof(PageStatusText)); // the number changes when pages move
         SaveCommand.NotifyCanExecuteChanged();
+        SaveAsCommand.NotifyCanExecuteChanged();
+        AppendToPdfCommand.NotifyCanExecuteChanged();
+        CropPhotosCommand.NotifyCanExecuteChanged();
         _ = UpdateSizeEstimateAsync();
         RotateAllCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();

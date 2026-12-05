@@ -1,6 +1,7 @@
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using ScanTalon.App.Localization;
 using ScanTalon.App.Resources;
 using ScanTalon.App.Services;
@@ -83,8 +84,17 @@ public sealed partial class MainViewModel
 
             SetBusyText(searchable is not null ? () => Strings.Busy_ReadingText : () => Strings.Busy_SavePdf);
             var results = new List<ExportResult>(targets.Count);
-            foreach (var (part, path) in targets)
-                results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds), ct));
+            try
+            {
+                foreach (var (part, path) in targets)
+                    results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds), ct));
+            }
+            catch when (results.Count > 0)
+            {
+                // Half a split stack is worse than none: remove the files of this save, then report.
+                foreach (var file in results.SelectMany(r => r.Files)) TryDeleteFile(file);
+                throw;
+            }
 
             _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
             _savedChanges = snapshot;
@@ -103,13 +113,31 @@ public sealed partial class MainViewModel
         if (folder is null && plan.Parts.Count == 1)
         {
             var path = _dialogs.AskSavePath(_settings.SaveFolder, plan.Parts[0].Name + extension, format);
-            return path is null ? null : [(plan.Parts[0], path)];
+            if (path is null) return null;
+            // The dialog asks before replacing "Letter.jpg", but one file per page writes "Letter-1.jpg", … :
+            // never replace such a set without asking; give the new one a free name instead.
+            if (!format.IsSingleFile() && plan.Parts[0].PageIds.Count > 1 && HasNumberedSet(path))
+                path = UniquePath(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path), extension, new HashSet<string>());
+            return [(plan.Parts[0], path)];
         }
 
         folder ??= _dialogs.AskFolder(_settings.SaveFolder);
         if (folder is null) return null;
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         return plan.Parts.Select(part => (part, UniquePath(folder, part.Name, extension, taken))).ToList();
+    }
+
+    /// <summary>Deletes a file this save wrote; one that cannot be deleted is left (it is the user's folder).</summary>
+    private void TryDeleteFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Could not remove {File} after a cancelled save", path);
+        }
     }
 
     /// <summary>Shows what was saved and offers to open it.</summary>

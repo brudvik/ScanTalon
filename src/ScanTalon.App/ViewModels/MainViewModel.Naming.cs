@@ -59,7 +59,8 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// <paramref name="name"/> in <paramref name="folder"/> with <paramref name="extension"/>, numbered
-    /// "(2)", "(3)", … when a file of that name exists or was already planned in this save.
+    /// "(2)", "(3)", … when a file of that name exists, a numbered set of that name exists
+    /// ("Letter-01.jpg"), or the name was already planned in this save.
     /// </summary>
     /// <param name="folder">The folder.</param>
     /// <param name="name">The file name without extension.</param>
@@ -68,12 +69,25 @@ public sealed partial class MainViewModel
     private static string UniquePath(string folder, string name, string extension, ISet<string> taken)
     {
         var path = Path.Combine(folder, name + extension);
-        for (var n = 2; File.Exists(path) || File.Exists(FirstNumbered(path)) || !taken.Add(path); n++)
+        for (var n = 2; File.Exists(path) || HasNumberedSet(path) || !taken.Add(path); n++)
             path = Path.Combine(folder, $"{name} ({n}){extension}");
         return path;
     }
 
-    /// <summary>The first file of a numbered set ("Letter-1.jpg"), which also counts as taken.</summary>
-    private static string FirstNumbered(string path) =>
-        Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path) + "-1" + Path.GetExtension(path));
+    /// <summary>
+    /// True when files of a numbered set for <paramref name="path"/> exist ("Letter-1.jpg" or
+    /// "Letter-01.jpg"): JPEG and PNG write one file per page that way, and would replace them.
+    /// </summary>
+    private static bool HasNumberedSet(string path)
+    {
+        var folder = Path.GetDirectoryName(path);
+        if (folder is null || !Directory.Exists(folder)) return false;
+        var stem = Path.GetFileNameWithoutExtension(path) + "-";
+        var extension = Path.GetExtension(path);
+        return Directory.EnumerateFiles(folder, stem + "*" + extension).Any(file =>
+        {
+            var number = Path.GetFileNameWithoutExtension(file)[stem.Length..];
+            return number.Length > 0 && number.All(char.IsAsciiDigit);
+        });
+    }
 }
