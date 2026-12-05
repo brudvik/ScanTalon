@@ -36,6 +36,14 @@ dotnet run --project src/ScanTalon.App
 dotnet test
 ```
 
+To make one `ScanTalon.exe` that runs on any 64-bit Windows 10 2004 or later without installing .NET:
+
+```powershell
+tools/publish.ps1
+```
+
+It is written to `artifacts/ScanTalon-<version>-win-x64/`, with a zip next to it.
+
 Requires the .NET 10 SDK and Windows 10 2004 or later. Searchable PDF uses the Windows OCR
 language packs (Settings → Time & language → Language); Norwegian is picked when installed.
 

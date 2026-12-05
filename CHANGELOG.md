@@ -7,8 +7,11 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Added
 
+- `tools/publish.ps1` builds one self-contained `ScanTalon.exe` (no .NET installation needed) and a zip of it in `artifacts/`.
 - **English and Norwegian.** The app follows the Windows language (Norwegian for nb, nn and no, English otherwise) and can be switched to either language. Every text changes at once, without a restart.
 - **Theme choice:** same as Windows, light or dark, also without a restart. Both choices are under View → Language and View → Theme, and are remembered.
 - **Searchable PDF:** the text is recognised when the PDF is saved, using Windows' built-in OCR (offline), and laid as invisible text exactly over the image. You can search the PDF and select and copy text. Norwegian is picked automatically when the language pack is installed, and the language can be changed.
