@@ -35,6 +35,8 @@ Built and tested against a current multifunction printer, and it should work wit
   (or all at once for the online bank), corrected with a click and learned per sender, written into the PDF's
   properties, and **archive rules** that file documents in folders by kind and sender
 - **Zoom in** on a page (`Ctrl` + mouse wheel, `Ctrl` + plus / minus, `Ctrl+0` to fit)
+- **Hand saved documents on** to a program or script, a web address (Paperless-ngx, n8n, Power Automate, your
+  own API) or a folder, with every detail as JSON; see [docs/integrations.md](docs/integrations.md)
 - **Windows notifications** for scans started from another program, and "Undo" or "Try again" right in the messages
 - **Erase** stamps, fingers and notes, and **remove punch holes** along the edges
 - **Cut out photos** laid side by side on the glass, each straightened as its own page

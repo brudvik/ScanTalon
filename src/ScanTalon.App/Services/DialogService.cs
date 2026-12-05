@@ -94,6 +94,12 @@ public interface IDialogService
     /// <returns>The edited rules, or null when the user cancelled.</returns>
     Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules);
 
+    /// <summary>Lets the user edit the actions after saving; returns them, or null when cancelled.</summary>
+    /// <param name="actions">The actions now, with readable headers.</param>
+    /// <param name="profileNames">The scan profiles, for the profile condition.</param>
+    /// <param name="test">Runs an action with the last saved file and says what happened.</param>
+    Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<string>> test);
+
     /// <summary>Shows the first-start guide, bound to <paramref name="viewModel"/>, until the user closes it.</summary>
     Task ShowSetupAsync(object viewModel);
 
@@ -244,13 +250,22 @@ internal sealed class DialogService : IDialogService
     public async Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules)
     {
         var content = new ArchiveRulesContent(rules);
-        var box = new WpfUiMessageBox
-        {
-            Title = Strings.Archive_Title, Content = content, PrimaryButtonText = Strings.Common_Save,
-            CloseButtonText = Strings.Common_Cancel, MinWidth = 680
-        };
-        return await box.ShowDialogAsync() == WpfUiMessageBoxResult.Primary ? content.Rules : null;
+        return await ShowEditorAsync(Strings.Archive_Title, content, 680) ? content.Rules : null;
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<string>> test)
+    {
+        var content = new SaveActionsContent(actions, profileNames, test);
+        return await ShowEditorAsync(Strings.Actions_Title, content, 820) ? content.Actions : null;
+    }
+
+    /// <summary>Shows an editor with Save and Cancel; true when the user saved.</summary>
+    private static async Task<bool> ShowEditorAsync(string title, object content, double minWidth) =>
+        await new WpfUiMessageBox
+        {
+            Title = title, Content = content, PrimaryButtonText = Strings.Common_Save, CloseButtonText = Strings.Common_Cancel, MinWidth = minWidth
+        }.ShowDialogAsync() == WpfUiMessageBoxResult.Primary;
 
     /// <inheritdoc />
     public async Task ShowSetupAsync(object viewModel)

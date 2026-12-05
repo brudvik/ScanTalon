@@ -36,11 +36,20 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The global shortcut was pressed: scan to the folder if a scan can start now, otherwise say why not.</summary>
+    /// <param name="source">Where it was started, passed on to the actions after saving.</param>
     /// <returns>A task that ends when the scan and save are done.</returns>
-    public async Task ScanToFolderFromShortcutAsync()
+    public async Task ScanToFolderFromShortcutAsync(ScanTalon.Application.Documents.Actions.SaveSource source = ScanTalon.Application.Documents.Actions.SaveSource.Shortcut)
     {
-        if (ScanToFolderCommand.CanExecute(null)) await ScanToFolderCommand.ExecuteAsync(null);
-        else ShowWarning(() => Strings.Msg_ShortcutNotNow_Title, () => IsBusy ? Strings.Msg_ShortcutBusy : Strings.Msg_ShortcutNoScanner);
+        _saveSource = source;
+        try
+        {
+            if (ScanToFolderCommand.CanExecute(null)) await ScanToFolderCommand.ExecuteAsync(null);
+            else ShowWarning(() => Strings.Msg_ShortcutNotNow_Title, () => IsBusy ? Strings.Msg_ShortcutBusy : Strings.Msg_ShortcutNoScanner);
+        }
+        finally
+        {
+            _saveSource = ScanTalon.Application.Documents.Actions.SaveSource.App;
+        }
         HandsFreeScanFinished?.Invoke(this, EventArgs.Empty);
     }
 

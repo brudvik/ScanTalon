@@ -81,6 +81,14 @@
                            Command="{Binding EditArchiveRulesCommand}" />
                 <TextBlock VerticalAlignment="Center" FontSize="12" Text="{Binding ArchiveSummary}" />
             </DockPanel>
+            <!-- Handing the saved document on: a program, a web address, a folder -->
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_SaveActions}" />
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Tr Output_EditSaveActions}"
+                           Command="{Binding EditSaveActionsCommand}" ToolTip="{loc:Tr Output_SaveActions_Tooltip}" />
+                <TextBlock VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding SaveActionsSummary}"
+                           ToolTip="{Binding SaveActionsSummary}" />
+            </DockPanel>
         </StackPanel>
     </ui:Card>
 </UserControl>

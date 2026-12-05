@@ -520,4 +520,50 @@
   <data name="Tray_Quit" xml:space="preserve"><value>Avslutt</value></data>
   <data name="Tray_StillRunning_Title" xml:space="preserve"><value>ScanTalon kjører fortsatt</value></data>
   <data name="Tray_StillRunning" xml:space="preserve"><value>Ctrl+Alt+S og skannerens panel virker fortsatt. Trykk på ikonet ved klokka for å åpne ScanTalon igjen.</value></data>
+  <data name="Error_SaveActionFailed" xml:space="preserve"><value>«{0}» virket ikke: {1}. Selve filen er lagret.</value></data>
+  <data name="Actions_Title" xml:space="preserve"><value>Etter lagring</value></data>
+  <data name="Actions_Intro" xml:space="preserve"><value>Send hvert lagrede dokument videre: til et program eller skript, en nettadresse (Paperless-ngx, n8n, Power Automate, din egen tjeneste) eller en annen mappe. Programmer får også alle detaljene som JSON på standard inndata og som SCANTALON_*-miljøvariabler, og nettadresser får den samme JSON-en. Legg til en fra en mal og trykk Test.</value></data>
+  <data name="Actions_Add" xml:space="preserve"><value>Legg til</value></data>
+  <data name="Actions_Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Actions_Enabled" xml:space="preserve"><value>På</value></data>
+  <data name="Actions_Empty" xml:space="preserve"><value>Ingenting gjøres etter lagring ennå. Trykk Legg til og velg en mal.</value></data>
+  <data name="Actions_Name" xml:space="preserve"><value>Navn</value></data>
+  <data name="Actions_Program" xml:space="preserve"><value>Program eller skript</value></data>
+  <data name="Actions_Address" xml:space="preserve"><value>Nettadresse (POST)</value></data>
+  <data name="Actions_Folder" xml:space="preserve"><value>Mappe</value></data>
+  <data name="Actions_Browse" xml:space="preserve"><value>Bla gjennom …</value></data>
+  <data name="Actions_Arguments" xml:space="preserve"><value>Argumenter</value></data>
+  <data name="Actions_FormFields" xml:space="preserve"><value>Skjemafelt (navn=verdi, ett per linje)</value></data>
+  <data name="Actions_Headers" xml:space="preserve"><value>Overskrifter (én per linje)</value></data>
+  <data name="Actions_Headers_Hint" xml:space="preserve"><value>Nøkler og tokens her lagres kryptert for Windows-brukeren din.</value></data>
+  <data name="Actions_FileField" xml:space="preserve"><value>Filfelt</value></data>
+  <data name="Actions_FileField_Hint" xml:space="preserve"><value>Skjemafeltet filen lastes opp i, for eksempel «file» eller «document». Tomt sender bare detaljene som JSON, med stien til filen.</value></data>
+  <data name="Actions_When" xml:space="preserve"><value>Bare når type eller avsender inneholder</value></data>
+  <data name="Actions_When_Placeholder" xml:space="preserve"><value>Alt</value></data>
+  <data name="Actions_Profile" xml:space="preserve"><value>Bare med profilen</value></data>
+  <data name="Actions_Test" xml:space="preserve"><value>Test med sist lagrede fil</value></data>
+  <data name="Actions_Test_Tooltip" xml:space="preserve"><value>Kjører denne handlingen nå, slik den står, med filen som ble lagret sist.</value></data>
+  <data name="Actions_Testing" xml:space="preserve"><value>Kjører …</value></data>
+  <data name="Actions_TestNoFile" xml:space="preserve"><value>Lagre et dokument først. Testen bruker filen som ble lagret sist.</value></data>
+  <data name="Actions_TestOk" xml:space="preserve"><value>Det virket med {1}: {0}</value></data>
+  <data name="Actions_TestFailed" xml:space="preserve"><value>Det virket ikke med {1}: {0}</value></data>
+  <data name="Actions_Placeholders" xml:space="preserve"><value>Plassholdere: {file} {files} {folder} {name} {kind} {sender} {date} {duedate} {amount} {account} {kid} {invoice} {org} {profile} {pages} {source} {json}. Datoer skrives 2026-12-15 og beløp 12500.00.</value></data>
+  <data name="Actions_ProgramFilter" xml:space="preserve"><value>Programmer og skript|*.exe;*.ps1;*.bat;*.cmd|Alle filer|*.*</value></data>
+  <data name="Actions_Template_Program" xml:space="preserve"><value>Kjør et program</value></data>
+  <data name="Actions_Template_PowerShell" xml:space="preserve"><value>Kjør et PowerShell-skript</value></data>
+  <data name="Actions_Template_Webhook" xml:space="preserve"><value>Webhook med detaljene (JSON)</value></data>
+  <data name="Actions_Template_Upload" xml:space="preserve"><value>Last opp filen (HTTP)</value></data>
+  <data name="Actions_Template_Copy" xml:space="preserve"><value>Kopier til en mappe</value></data>
+  <data name="Actions_None" xml:space="preserve"><value>Ingen</value></data>
+  <data name="Actions_Summary" xml:space="preserve"><value>{0} på: {1}</value></data>
+  <data name="Actions_Failed_Title" xml:space="preserve"><value>Lagret, men ikke sendt videre</value></data>
+  <data name="Actions_MoreFailed" xml:space="preserve"><value>{0} til virket heller ikke.</value></data>
+  <data name="Actions_Retried_Title" xml:space="preserve"><value>Sendt videre</value></data>
+  <data name="Actions_Retried" xml:space="preserve"><value>Det virket denne gangen.</value></data>
+  <data name="Actions_StillFailing" xml:space="preserve"><value>{0} virket fortsatt ikke. Se loggen under Hjelp for detaljer.</value></data>
+  <data name="Busy_SaveActions" xml:space="preserve"><value>Sender dokumentet videre …</value></data>
+  <data name="Output_SaveActions" xml:space="preserve"><value>Etter lagring</value></data>
+  <data name="Output_EditSaveActions" xml:space="preserve"><value>Sett opp …</value></data>
+  <data name="Output_SaveActions_Tooltip" xml:space="preserve"><value>Send lagrede dokumenter videre til et program, en nettadresse eller en mappe</value></data>
+  <data name="Menu_SaveActions" xml:space="preserve"><value>Etter lagring …</value></data>
 </root>

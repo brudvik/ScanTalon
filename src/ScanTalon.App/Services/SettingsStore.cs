@@ -115,6 +115,9 @@ public sealed class AppSettings
     /// <summary>Closing the window keeps ScanTalon running in the notification area.</summary>
     public bool KeepRunning { get; set; }
 
+    /// <summary>What is done with the files after saving; the header lines are stored encrypted (see <see cref="Secrets"/>).</summary>
+    public List<SaveAction> SaveActions { get; set; } = [];
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

@@ -58,6 +58,12 @@ public static class DependencyInjection
         // "Scan to computer" from the scanner's panel (WS-Scan); the device is on the local network, so it answers quickly.
         services.AddHttpClient(Wsd.WsdScannerPanel.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton<IScannerPanel, Wsd.WsdScannerPanel>();
+        // Handing saved documents on: programs, web addresses (uploads may be large and servers far away) and folders.
+        services.AddHttpClient(SaveActions.HttpAction.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(100));
+        services.AddSingleton<SaveActions.ProgramAction>();
+        services.AddSingleton<SaveActions.HttpAction>();
+        services.AddSingleton<SaveActions.CopyAction>();
+        services.AddSingleton<ISaveActionRunner, SaveActions.SaveActionRunner>();
         return services;
     }
 }

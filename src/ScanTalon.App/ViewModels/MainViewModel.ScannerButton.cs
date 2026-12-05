@@ -161,7 +161,7 @@ public sealed partial class MainViewModel
         var profile = Profiles.Select(p => p.Value).FirstOrDefault(p => p is not null && ProfileKey(p) == key);
         if (profile is null || IsBusy)
         {
-            await ScanToFolderFromShortcutAsync();
+            await ScanToFolderFromShortcutAsync(Application.Documents.Actions.SaveSource.Panel);
             return;
         }
 
@@ -170,7 +170,7 @@ public sealed partial class MainViewModel
         Apply(profile);
         try
         {
-            await ScanToFolderFromShortcutAsync();
+            await ScanToFolderFromShortcutAsync(Application.Documents.Actions.SaveSource.Panel);
         }
         finally
         {

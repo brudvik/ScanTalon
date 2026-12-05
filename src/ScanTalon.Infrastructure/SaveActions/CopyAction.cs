@@ -1,0 +1,44 @@
+using System.IO;
+using ScanTalon.Application.Documents.Actions;
+using ScanTalon.Domain;
+using ScanTalon.Domain.Documents;
+
+namespace ScanTalon.Infrastructure.SaveActions;
+
+/// <summary>
+/// Copies the saved file(s) to another folder: a cloud folder, a network share, or the inbox folder of a
+/// program that picks files up by itself. The folder may hold placeholders (<c>D:\Sync\{sender}</c>);
+/// a file that is there already is not replaced: the copy gets a number, "(2)".
+/// </summary>
+internal sealed class CopyAction
+{
+    /// <summary>Copies the files.</summary>
+    public Task<string> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken) => Task.Run(() =>
+    {
+        // Values become parts of a path here: characters a folder name cannot have are taken out.
+        var values = saved.Values();
+        var folder = SaveActionText.Expand(action.Target.Trim().Trim('"'), values, FileNameTemplate.Clean);
+        try
+        {
+            Directory.CreateDirectory(folder);
+            foreach (var file in saved.Files)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                File.Copy(file, FreeName(folder, Path.GetFileName(file)));
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, ex.Message);
+        }
+        return $"Copied to {folder}";
+    }, cancellationToken);
+
+    private static string FreeName(string folder, string name)
+    {
+        var path = Path.Combine(folder, name);
+        for (var n = 2; File.Exists(path); n++)
+            path = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(name)} ({n}){Path.GetExtension(name)}");
+        return path;
+    }
+}

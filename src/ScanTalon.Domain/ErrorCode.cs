@@ -109,6 +109,12 @@ public enum ErrorCode
     /// </summary>
     ScannerPanelNotSupported,
 
+    /// <summary>
+    /// Something to do after saving (a program, an HTTP call, a copy) failed; the file itself is saved.
+    /// Argument {0}: the action's name; {1}: what went wrong, as the program or server said it.
+    /// </summary>
+    SaveActionFailed,
+
     // ── Text recognition ───────────────────────────────────────────────────
 
     /// <summary>The Windows OCR language pack is not installed. Argument {0}: the language tag.</summary>

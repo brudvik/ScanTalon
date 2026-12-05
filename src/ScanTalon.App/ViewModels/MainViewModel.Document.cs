@@ -100,7 +100,8 @@ public sealed partial class MainViewModel
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
         // Filing by the archive rules needs the kind and sender too.
         // So do the facts written into a PDF's properties.
-        var facts = WriteDocumentFacts && format is DocumentFormat.Pdf or DocumentFormat.PdfA;
+        // And the actions after saving, which pass the details on.
+        var facts = WriteDocumentFacts && format is DocumentFormat.Pdf or DocumentFormat.PdfA || HasSaveActions;
         var naming = (FileNameTemplate.NeedsText(FileNamePattern) || ArchiveReadsText || facts) && HasOcr ? SelectedOcrLanguage?.Tag : null;
 
         // Changes that arrive while the file is written are not in it, so remember where it started. The
@@ -135,6 +136,7 @@ public sealed partial class MainViewModel
         if (folder is null && targets.Count == 1) LearnArchiveFolder(targets[0].Part, targets[0].Path);
         if (marksSaved) _savedChanges = snapshot;
         ShowSaved(results, searchable is not null);
+        await RunSaveActionsAsync(targets.Select((t, n) => SavedDocumentFor(t.Part, results[n].Files, only is null && targets.Count == 1)).ToList());
         return true;
     }
 

@@ -1,0 +1,105 @@
+<!--
+  The body of the "After saving" dialog: the actions on the left (each with an on/off switch), "Add"
+  with ready-made templates, and the selected action's fields on the right, with a test button that
+  runs it with the last saved file. The dialog's buttons save or cancel.
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.SaveActionsContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:ScanTalon.App.Views"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    Width="760">
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Text="{loc:Tr Actions_Intro}" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- The actions -->
+            <DockPanel Margin="0,0,12,0">
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <ui:Button x:Name="AddButton" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Actions_Add}" Click="Add_Click" />
+                    <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete20}" Content="{loc:Tr Actions_Remove}" Click="Remove_Click" />
+                </StackPanel>
+                <ListBox x:Name="ActionList" Height="380">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type views:SaveActionRow}">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Center"
+                                          ToolTip="{loc:Tr Actions_Enabled}" AutomationProperties.Name="{loc:Tr Actions_Enabled}" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- The selected action -->
+            <TextBlock Grid.Column="1" Style="{StaticResource Hint}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
+                       Text="{loc:Tr Actions_Empty}"
+                       Visibility="{Binding SelectedItem, ElementName=ActionList, Converter={StaticResource NotNullToCollapsed}}" />
+            <ScrollViewer Grid.Column="1" Height="420" VerticalScrollBarVisibility="Auto" DataContext="{Binding SelectedItem, ElementName=ActionList}"
+                          Visibility="{Binding Converter={StaticResource NullToCollapsed}, FallbackValue=Collapsed}">
+                <StackPanel Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_Name}" />
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_Name}" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding TargetLabel}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding TargetLabel}" />
+                        <ui:Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Tr Actions_Browse}" Click="Browse_Click"
+                                   Visibility="{Binding CanBrowse, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+
+                    <StackPanel Visibility="{Binding HasArguments, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ArgumentsLabel}" />
+                        <ui:TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="{Binding IsHttp}"
+                                    TextWrapping="Wrap" MinHeight="34" AutomationProperties.Name="{Binding ArgumentsLabel}" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding IsHttp, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_Headers}" />
+                        <ui:TextBox Text="{Binding Headers, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                    MinHeight="52" PlaceholderText="Authorization: Bearer …" AutomationProperties.Name="{loc:Tr Actions_Headers}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Headers_Hint}" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_FileField}" />
+                        <ui:TextBox Text="{Binding FileField, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_FileField}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_FileField_Hint}" />
+                    </StackPanel>
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_When}" />
+                            <ui:TextBox Text="{Binding When, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Tr Actions_When_Placeholder}"
+                                        AutomationProperties.Name="{loc:Tr Actions_When}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_Profile}" />
+                            <ComboBox IsEditable="True" Text="{Binding Profile, UpdateSourceTrigger=PropertyChanged}"
+                                      ItemsSource="{Binding ProfileNames, RelativeSource={RelativeSource AncestorType=views:SaveActionsContent}}"
+                                      AutomationProperties.Name="{loc:Tr Actions_Profile}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <ui:Button Icon="{ui:SymbolIcon Play20}" Content="{loc:Tr Actions_Test}" Click="Test_Click" ToolTip="{loc:Tr Actions_Test_Tooltip}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding TestResult}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Placeholders}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </StackPanel>
+</UserControl>
