@@ -89,6 +89,8 @@
                       InputGestureText="R" Command="{Binding RotateRightCommand}" />
             <MenuItem Header="{loc:Tr Menu_RotateAll}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding RotateAllCommand}" />
             <MenuItem Header="{loc:Tr Menu_Straighten}" Icon="{ui:SymbolIcon Wand24}" Command="{Binding StraightenPageCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Flatten}" Icon="{ui:SymbolIcon BookOpen24}" Command="{Binding FlattenPageCommand}"
+                      ToolTip="{loc:Tr Page_Flatten_Tooltip}" />
             <MenuItem Header="{loc:Tr Menu_Crop}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding StartCropCommand}" />
             <MenuItem Header="{loc:Tr Menu_Erase}" Icon="{ui:SymbolIcon Eraser24}" Command="{Binding StartEraseCommand}" />
             <MenuItem Header="{loc:Tr Menu_RemoveHoles}" Icon="{ui:SymbolIcon RecordStop24}" Command="{Binding RemovePunchHolesCommand}" />

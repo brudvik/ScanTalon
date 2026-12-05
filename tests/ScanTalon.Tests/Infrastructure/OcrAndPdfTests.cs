@@ -64,6 +64,34 @@ public class OcrAndPdfTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public async Task Word_boxes_on_a_leaning_page_lie_where_the_words_are()
+    {
+        // Turn the test page 3 degrees clockwise: the heading's words then step down from left to right.
+        var page = await ScanTalon.Infrastructure.Imaging.WindowsImageCodec.LoadBgraAsync(ImagingTests.Page("text.jpg"), null, CancellationToken.None);
+        var turned = ScanTalon.Infrastructure.Imaging.ImageRotator.Rotate(page.Pixels, page.Width, page.Height, 3);
+        var path = Path.Combine(Path.GetTempPath(), $"scantalon-leaning-{Guid.NewGuid():N}.jpg");
+        try
+        {
+            await ScanTalon.Infrastructure.Imaging.WindowsImageCodec.SaveJpegAsync(page with { Pixels = turned }, 150, path, CancellationToken.None);
+            var text = await _recognizer.RecognizeAsync(path, 0, Language, CancellationToken.None);
+
+            var first = text.Words.First(w => w.Text == "Testdokument");
+            var last = text.Words.First(w => w.Text == "ScanTalon");
+            var slope = (last.Y + last.Height / 2 - (first.Y + first.Height / 2)) / (last.X + last.Width / 2 - (first.X + first.Width / 2));
+            output.WriteLine($"Slope of the heading: {slope:0.000} (tan 3 degrees = 0.052)");
+            Assert.InRange(slope, 0.035, 0.07);
+
+            // The heading starts at (150, 160) on the level page; turned 3 degrees around the centre, near (188, 136).
+            Assert.InRange(first.X, 165, 215);
+            Assert.InRange(first.Y + first.Height / 2, 115, 175);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task Searchable_pdf_has_the_words_where_they_are_in_the_image()
     {
         var page = new ScannedPage(Guid.NewGuid(), ImagingTests.Page("text.jpg"), 150);

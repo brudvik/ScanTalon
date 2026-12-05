@@ -74,7 +74,7 @@ internal static class ImageRotator
     }
 
     /// <summary>Bilinear sample at a fractional source position, written to <paramref name="dst"/> at byte <paramref name="at"/>; outside the image counts as white paper.</summary>
-    private static void Sample(byte[] src, int width, int height, double x, double y, byte[] dst, int at)
+    internal static void Sample(byte[] src, int width, int height, double x, double y, byte[] dst, int at)
     {
         var x0 = (int)Math.Floor(x);
         var y0 = (int)Math.Floor(y);

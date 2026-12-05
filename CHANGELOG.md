@@ -10,6 +10,13 @@ and the project uses [semantic versioning](https://semver.org/).
 ### Added
 
 - **Bring in scans from a folder:** Scan → Bring in scans from a folder watches a folder, typically one shared on the network as the destination of the scanner's own "Scan to network folder". Each scan that arrives is named, read and saved in the save folder like Scan to folder, with the archive rules and the actions after saving (source `folder`). A subfolder named after a profile uses that profile, so panel shortcuts such as "Receipt" or "Mail" can each have their own folder. A file is only taken once the scanner has finished writing it; the original is kept in the subfolder `Imported`, and files that cannot be read go to `Failed`. Scans that arrived while ScanTalon was closed are brought in at the next start. This starts a scan at the scanner also where its "Scan to computer" only lists the maker's own software.
+- **Flatten curved pages:** Edit → Flatten curved page (also in the ribbon) pulls the lines of a book page or a thick booklet straight where the page bends towards the spine. It fits a curve through the words of each text line and shifts every column of the image so the lines come out level; undo brings the page back. A flat page, or one with too little text to show its shape, is left alone with a message saying so.
+- **Save the text as a Word document:** File → Save text as … now offers Word (`.docx`) besides plain text. The recognised lines are joined into paragraphs, words split at a line end are joined again, larger text becomes a *Heading 1*, and each scanned page starts on a new page. Written without any extra library.
+- **Cloud storage:** the documentation explains how to save to OneDrive, Google Drive, Dropbox or a NAS through the folder their desktop app keeps in step, as the save folder or with Copy to a folder.
+
+### Fixed
+
+- On a page whose text leans, the positions of the recognised words were those of the text turned level, so the invisible text of a searchable PDF and the details read from the page could lie a little off the words. The positions are now turned back by the text's angle.
 
 ## [0.5.0] - 2026-12-05
 

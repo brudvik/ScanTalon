@@ -187,6 +187,23 @@ This copies the file to another folder: a cloud folder, a network share, or the 
 picks up files by itself. The folder may use placeholders, for example `D:\OneDrive\Bills\{sender}`. An
 existing file is never replaced; the copy gets a number, "(2)".
 
+### OneDrive, Google Drive, Dropbox and other cloud storage
+
+ScanTalon has no cloud account of its own and needs none. The desktop app of the cloud service keeps a folder
+on this computer in step with the cloud, and that is the most reliable way to get a scan there: the file is
+on the computer first, so nothing is lost when the network is down, and the service uploads it when it can.
+
+1. Install the service's desktop app and sign in: OneDrive is part of Windows; for Google Drive use *Google
+   Drive for desktop*, for Dropbox the Dropbox app. Each makes a folder, such as
+   `C:\Users\you\OneDrive`, `G:\My Drive` or `C:\Users\you\Dropbox`.
+2. Either choose a folder inside it as the save folder, so every document goes there; or keep saving locally and
+   add **Copy to a folder** with a folder inside it, such as `C:\Users\you\OneDrive\Scans\{sender}`, with a
+   condition if only some documents should go to the cloud.
+3. With **Files On-Demand** (OneDrive) or **Stream files** (Google Drive), the copy is uploaded and the
+   space on the computer can be freed afterwards; the file stays in the folder as a link.
+
+The same goes for a NAS or a company file share: use its network path, such as `\\nas\documents`.
+
 ## Before saving: decide the details, the name and the folder
 
 Tick **Run before saving** on a program or web address, and ScanTalon asks it about each file before the

@@ -83,3 +83,14 @@ public interface IImageExporter
     /// <remarks>Used to estimate the size of the saved file before saving: one page is encoded, the rest is scaled from it.</remarks>
     Task<long> MeasureAsync(ScannedPage page, DocumentFormat format, ImageQuality quality, CancellationToken cancellationToken);
 }
+
+/// <summary>Writes recognised text as an editable Word document (.docx).</summary>
+public interface IWordExporter
+{
+    /// <summary>Writes the document: each entry of <paramref name="pages"/> starts on a new page.</summary>
+    /// <param name="path">The .docx file; an existing one is replaced.</param>
+    /// <param name="pages">The paragraphs of each page that had text.</param>
+    /// <param name="title">The title in the document's properties, or null.</param>
+    /// <param name="cancellationToken">Cancels before the file is written.</param>
+    Task WriteAsync(string path, IReadOnlyList<IReadOnlyList<ScanTalon.Application.Documents.Text.TextParagraph>> pages, string? title, CancellationToken cancellationToken);
+}

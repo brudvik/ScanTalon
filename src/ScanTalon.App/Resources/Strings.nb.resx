@@ -367,7 +367,7 @@
   <data name="Menu_CopyText" xml:space="preserve"><value>_Kopier tekst</value></data>
   <data name="Menu_SaveText" xml:space="preserve"><value>Lagre te_ksten som …</value></data>
   <data name="Dialog_SaveText_Title" xml:space="preserve"><value>Lagre teksten</value></data>
-  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Tekstfil (*.txt)|*.txt</value></data>
+  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Word-dokument (*.docx)|*.docx|Tekstfil (*.txt)|*.txt</value></data>
   <data name="Msg_TextCopied_Title" xml:space="preserve"><value>Teksten er kopiert</value></data>
   <data name="Msg_TextCopied" xml:space="preserve"><value>Den gjenkjente teksten ligger på utklippstavlen. Lim den inn med Ctrl+V. Sjekk navn og tall: tekstgjenkjenning kan lese feil.</value></data>
   <data name="Msg_TextSaved_Title" xml:space="preserve"><value>Teksten er lagret</value></data>
@@ -669,4 +669,14 @@
   <data name="Msg_WatchFolder_Missing" xml:space="preserve"><value>Finner ikke den overvåkede mappen {0}. Velg den på nytt i Skann-menyen.</value></data>
   <data name="Msg_WatchFolder_Overlap" xml:space="preserve"><value>Den overvåkede mappen og lagringsmappen må være to forskjellige mapper, og ingen av dem kan ligge inni den andre: ellers ville hvert lagrede dokument blitt hentet inn igjen.</value></data>
   <data name="Msg_WatchFolder_NoSaveFolder" xml:space="preserve"><value>En skanning kom til den overvåkede mappen, men det finnes ingen lagringsmappe å legge den i. Velg en under Lagre, og slå Hent inn skanninger fra en mappe av og på igjen. Filen venter i mappen.</value></data>
+  <data name="Menu_Flatten" xml:space="preserve"><value>Rett ut bøyd side</value></data>
+  <data name="Ribbon_Flatten" xml:space="preserve"><value>Rett ut</value></data>
+  <data name="Page_Flatten_Tooltip" xml:space="preserve"><value>Retter ut linjene på en bokside eller et tykt hefte der siden bøyer seg inn mot ryggen. Leser teksten på siden for å finne linjene.</value></data>
+  <data name="Busy_Flatten" xml:space="preserve"><value>Retter ut siden …</value></data>
+  <data name="Msg_PageFlattened_Title" xml:space="preserve"><value>Siden er rettet ut</value></data>
+  <data name="Msg_PageFlattened" xml:space="preserve"><value>Linjene på siden er rette nå.</value></data>
+  <data name="Msg_PageFlat_Title" xml:space="preserve"><value>Siden er flat</value></data>
+  <data name="Msg_PageFlat" xml:space="preserve"><value>Linjene på denne siden er rette allerede. Er hele siden skjev, bruk Rett opp siden.</value></data>
+  <data name="Msg_FlattenNoText_Title" xml:space="preserve"><value>For lite tekst</value></data>
+  <data name="Msg_FlattenNoText" xml:space="preserve"><value>Utrettingen følger tekstlinjene, og denne siden har for få av dem. Den virker på sider med flere hele tekstlinjer.</value></data>
 </root>

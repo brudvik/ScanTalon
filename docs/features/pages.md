@@ -23,6 +23,7 @@ can be undone.
 | **White paper** | Makes greyish or yellowed paper white, and the text crisper. |
 | **Black and white** | Crisp black text on white, for the smallest files. |
 | **Straighten** | Levels a crooked page. |
+| **Flatten** | Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine. It follows the text lines, so it needs a page with several lines of text, and Windows must read text in the chosen language. |
 | **Turn upright** | Turns the page the way its text runs. |
 | **Cut out photos** | Splits a page with several photos into one page per photo. |
 
@@ -42,7 +43,12 @@ built-in text recognition, which works offline. That takes a moment.
 ## The text
 
 **Edit → Copy text** (`Ctrl+Shift+C`) puts the recognised text of the pages on the clipboard, and
-**File → Save text as …** saves it as a `.txt` file.
+**File → Save text as …** saves it as a Word document (`.docx`) or a plain `.txt` file.
+
+The Word document is meant for editing: the lines of each page are joined into paragraphs again, words split
+by a hyphen at the end of a line are put back together, text in clearly larger letters becomes a heading
+(the built-in style *Heading 1*, so it shows in the navigation pane), and each scanned page starts on a new
+page. It opens in Word, LibreOffice, Google Docs and Pages. With several pages selected, only those are saved.
 
 ## Importing
 

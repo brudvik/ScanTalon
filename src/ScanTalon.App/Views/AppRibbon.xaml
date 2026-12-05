@@ -89,6 +89,8 @@
                                                    ToolTip="{loc:Tr Tip_WhitenPaper}" Command="{Binding WhitenPaperCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="CircleHalfFill24" Label="{loc:Tr Ribbon_BlackAndWhite}"
                                                    ToolTip="{loc:Tr Tip_BlackAndWhite}" Command="{Binding BlackAndWhiteCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="BookOpen24" Label="{loc:Tr Ribbon_Flatten}"
+                                                   ToolTip="{loc:Tr Page_Flatten_Tooltip}" Command="{Binding FlattenPageCommand}" />
                         </StackPanel>
                         <controls:RibbonButton Symbol="Delete24" Label="{loc:Tr Ribbon_Delete}"
                                                ToolTip="{loc:Tr Page_Delete_Tooltip}" Command="{Binding DeletePageCommand}" />

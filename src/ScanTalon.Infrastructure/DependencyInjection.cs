@@ -50,9 +50,11 @@ public static class DependencyInjection
         services.AddSingleton<ISessionJournal, SessionJournal>();
         services.AddSingleton<IPdfExporter, PdfSharpExporter>();
         services.AddSingleton<IImageExporter, Imaging.ImageFileExporter>();
+        services.AddSingleton<IWordExporter, Text.DocxWriter>();
         services.AddSingleton<ISeparatorSheets, Separators.QrSeparatorSheets>();
         services.AddSingleton<IFileImporter, Imaging.FileImporter>();
         services.AddSingleton<IPhotoCropper, Imaging.PhotoCropper>();
+        services.AddSingleton<IPageFlattener, Imaging.WindowsPageFlattener>();
         // Scans that arrive in a folder, from the scanner's own "Scan to network folder".
         services.AddSingleton<IFolderInbox, Storage.FolderInbox>();
         services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();

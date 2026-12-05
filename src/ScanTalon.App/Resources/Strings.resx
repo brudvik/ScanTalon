@@ -367,7 +367,7 @@
   <data name="Menu_CopyText" xml:space="preserve"><value>_Copy text</value></data>
   <data name="Menu_SaveText" xml:space="preserve"><value>Save te_xt as …</value></data>
   <data name="Dialog_SaveText_Title" xml:space="preserve"><value>Save the text</value></data>
-  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Text file (*.txt)|*.txt</value></data>
+  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Word document (*.docx)|*.docx|Text file (*.txt)|*.txt</value></data>
   <data name="Msg_TextCopied_Title" xml:space="preserve"><value>Text copied</value></data>
   <data name="Msg_TextCopied" xml:space="preserve"><value>The recognised text is on the clipboard. Paste it with Ctrl+V. Check names and numbers: text recognition can misread.</value></data>
   <data name="Msg_TextSaved_Title" xml:space="preserve"><value>Text saved</value></data>
@@ -669,4 +669,14 @@
   <data name="Msg_WatchFolder_Missing" xml:space="preserve"><value>The watched folder {0} cannot be found. Choose it again in the Scan menu.</value></data>
   <data name="Msg_WatchFolder_Overlap" xml:space="preserve"><value>The watched folder and the save folder must be two different folders, and neither may lie inside the other: otherwise every saved document would be brought in again.</value></data>
   <data name="Msg_WatchFolder_NoSaveFolder" xml:space="preserve"><value>A scan arrived in the watched folder, but there is no save folder to put it in. Choose one under Save, then turn Bring in scans from a folder off and on again. The file waits in the folder.</value></data>
+  <data name="Menu_Flatten" xml:space="preserve"><value>Flatten curved page</value></data>
+  <data name="Ribbon_Flatten" xml:space="preserve"><value>Flatten</value></data>
+  <data name="Page_Flatten_Tooltip" xml:space="preserve"><value>Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine. Reads the page's text to find its lines.</value></data>
+  <data name="Busy_Flatten" xml:space="preserve"><value>Flattening the page …</value></data>
+  <data name="Msg_PageFlattened_Title" xml:space="preserve"><value>Page flattened</value></data>
+  <data name="Msg_PageFlattened" xml:space="preserve"><value>The lines on the page are straight now.</value></data>
+  <data name="Msg_PageFlat_Title" xml:space="preserve"><value>The page is flat</value></data>
+  <data name="Msg_PageFlat" xml:space="preserve"><value>The lines on this page are straight already. For a page that is crooked as a whole, use Straighten page.</value></data>
+  <data name="Msg_FlattenNoText_Title" xml:space="preserve"><value>Not enough text</value></data>
+  <data name="Msg_FlattenNoText" xml:space="preserve"><value>Flattening follows the lines of text, and this page has too few of them. It works on pages with several full lines of text.</value></data>
 </root>

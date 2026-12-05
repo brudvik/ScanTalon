@@ -94,15 +94,22 @@ internal sealed class WindowsTextRecognizer : ITextRecognizer
         {
             var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken);
 
-            // Back to the coordinates of the full-size page as shown: the bitmap may have been scaled down.
+            // Windows gives the boxes as if the text were level: on a page whose text leans by TextAngle, they are
+            // turned back by that angle around the centre, so they lie where the words are in the image. Then back
+            // to the coordinates of the full-size page as shown: the bitmap may have been scaled down.
+            var level = new Leveled(result.TextAngle ?? 0, bitmap.PixelWidth / 2.0, bitmap.PixelHeight / 2.0);
             var words = result.Lines
                 .SelectMany(line => line.Words)
-                .Select(w => new RecognizedWord(
-                    w.Text,
-                    w.BoundingRect.X / scale,
-                    w.BoundingRect.Y / scale,
-                    w.BoundingRect.Width / scale,
-                    w.BoundingRect.Height / scale))
+                .Select(w =>
+                {
+                    var (x, y) = level.ToImage(w.BoundingRect.X + w.BoundingRect.Width / 2, w.BoundingRect.Y + w.BoundingRect.Height / 2);
+                    return new RecognizedWord(
+                        w.Text,
+                        (x - w.BoundingRect.Width / 2) / scale,
+                        (y - w.BoundingRect.Height / 2) / scale,
+                        w.BoundingRect.Width / scale,
+                        w.BoundingRect.Height / scale);
+                })
                 .ToList();
 
             return new RecognizedText(
@@ -157,4 +164,23 @@ internal sealed class WindowsTextRecognizer : ITextRecognizer
     /// <summary>Upper-cases the first letter, using the current culture's casing rules.</summary>
     private static string Capitalize(string name) =>
         name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];
+
+    /// <summary>
+    /// Turns a point from the level frame Windows reports word boxes in back into the image: clockwise by the
+    /// text's angle, around the image's centre.
+    /// </summary>
+    /// <param name="Degrees">The text's clockwise angle (OcrResult.TextAngle).</param>
+    /// <param name="CenterX">The image's centre, horizontally.</param>
+    /// <param name="CenterY">The image's centre, vertically.</param>
+    internal readonly record struct Leveled(double Degrees, double CenterX, double CenterY)
+    {
+        /// <summary>The point in the image.</summary>
+        public (double X, double Y) ToImage(double x, double y)
+        {
+            if (Degrees == 0) return (x, y);
+            var radians = Degrees * Math.PI / 180;
+            var (dx, dy) = (x - CenterX, y - CenterY);
+            return (CenterX + dx * Math.Cos(radians) - dy * Math.Sin(radians), CenterY + dx * Math.Sin(radians) + dy * Math.Cos(radians));
+        }
+    }
 }

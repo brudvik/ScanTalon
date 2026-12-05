@@ -34,8 +34,8 @@ photos, and **Scan to folder**: scan, name and save in one click.
 ### [Working with pages](docs/features/pages.md)
 
 Rotate, move, delete and select several pages, with undo and redo. Crop, erase stamps and notes, remove
-punch holes, whiten the paper, straighten and turn pages upright. Search the scanned text, zoom, and import
-pictures and PDFs.
+punch holes, whiten the paper, straighten, flatten curved book pages and turn pages upright. Search the scanned
+text, save it as an editable Word document, zoom, and import pictures and PDFs.
 
 <p>
   <img src="docs/screendumps/scanned-pages.png" alt="Pages scanned from the feeder" width="49%">
