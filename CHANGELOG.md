@@ -7,6 +7,8 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 
 - **Scanner simulator** (`tools/ScanTalon.Simulator`): a pretend network scanner for trying the app without hardware. Profiles reproduce what real scanners do: a two-sided feeder, feeder or glass only, slow pages, a busy scanner after a job, odd job addresses and endings, resolution ranges, a paper jam, an empty feeder and photos on the glass. The pages show their number and side ("F1", "b2") so the order of a two-sided scan can be checked at a glance. The tests run the real eSCL client against it.
