@@ -37,6 +37,12 @@
 While cropping, `Enter` crops and `Esc` leaves the page as it is. In the page list, `R` / `Shift+R` rotate,
 `Ctrl+↑` / `Ctrl+↓` move and `Delete` deletes.
 
+## About
+
+**Help → About ScanTalon** shows the version (also in the title bar), who made ScanTalon with a contact
+address and links to GitHub, and the licence: open source under the MIT License, with the licences of the
+components it includes.
+
 ## Files
 
 ScanTalon keeps its settings, its log and the pages of the running session in `%LOCALAPPDATA%\ScanTalon\`.

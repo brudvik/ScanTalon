@@ -215,6 +215,12 @@
   <data name="About_Title" xml:space="preserve"><value>Om ScanTalon</value></data>
   <data name="About_Version" xml:space="preserve"><value>Versjon {0}</value></data>
   <data name="About_Text" xml:space="preserve"><value>Skanner fra nettverksskannere over eSCL og lagrer sidene som søkbare PDF-er.</value></data>
+  <data name="About_Author" xml:space="preserve"><value>Laget av</value></data>
+  <data name="About_Contact" xml:space="preserve"><value>Kontakt</value></data>
+  <data name="About_Source" xml:space="preserve"><value>Kildekode</value></data>
+  <data name="About_Licence" xml:space="preserve"><value>Lisens</value></data>
+  <data name="About_License_Link" xml:space="preserve"><value>Åpen kildekode, MIT-lisens</value></data>
+  <data name="About_ThirdParty" xml:space="preserve"><value>Tredjepartslisenser</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Lukk</value></data>
   <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Tosidig</value></data>
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Skanner begge sider fra dokumentmateren …</value></data>

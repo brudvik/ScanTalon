@@ -1,13 +1,26 @@
 <!--
   The body of the About dialog (shown by DialogService in WPF-UI's message box): the brand logo for
-  the current theme, the version and one sentence about what the app does.
-  Data context: none; the version is set by the code-behind.
+  the current theme, the version, one sentence about what the app does, who made it with links to
+  get in touch and to the source, and the licence.
+  Data context: none; the code-behind fills in the values from AppInfo.
 -->
 <UserControl
     x:Class="ScanTalon.App.Views.AboutContent"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="clr-namespace:ScanTalon.App.Localization">
+
+    <UserControl.Resources>
+        <Style x:Key="AboutLabel" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,16,6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="AboutValue" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        </Style>
+    </UserControl.Resources>
 
     <StackPanel Margin="0,4,0,0">
         <!-- The logo already carries the name and the tagline, so no heading repeats them. -->
@@ -17,5 +30,46 @@
                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
         <TextBlock Margin="4,6,0,0" TextWrapping="Wrap" Text="{loc:Tr About_Text}"
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+        <!-- Who made it and where to find it; every link opens in the browser or the mail program. WPF-UI sets
+             a smaller size on links, so they take the size of the text beside them. -->
+        <Grid Margin="4,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Style="{StaticResource AboutLabel}" Text="{loc:Tr About_Author}" />
+            <TextBlock x:Name="AuthorText" Grid.Column="1" Style="{StaticResource AboutValue}" />
+
+            <TextBlock Grid.Row="1" Style="{StaticResource AboutLabel}" Text="{loc:Tr About_Contact}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource AboutValue}">
+                <Hyperlink x:Name="ContactLink" RequestNavigate="Link_RequestNavigate" FontSize="{Binding FontSize, ElementName=AuthorText}"><Run x:Name="ContactText" /></Hyperlink>
+            </TextBlock>
+
+            <TextBlock Grid.Row="2" Style="{StaticResource AboutLabel}" Text="GitHub" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource AboutValue}">
+                <Hyperlink x:Name="ProfileLink" RequestNavigate="Link_RequestNavigate" FontSize="{Binding FontSize, ElementName=AuthorText}"><Run x:Name="ProfileText" /></Hyperlink>
+            </TextBlock>
+
+            <TextBlock Grid.Row="3" Style="{StaticResource AboutLabel}" Text="{loc:Tr About_Source}" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource AboutValue}">
+                <Hyperlink x:Name="RepositoryLink" RequestNavigate="Link_RequestNavigate" FontSize="{Binding FontSize, ElementName=AuthorText}"><Run x:Name="RepositoryText" /></Hyperlink>
+            </TextBlock>
+
+            <TextBlock Grid.Row="4" Style="{StaticResource AboutLabel}" Text="{loc:Tr About_Licence}" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource AboutValue}">
+                <Hyperlink x:Name="LicenseLink" RequestNavigate="Link_RequestNavigate" FontSize="{Binding FontSize, ElementName=AuthorText}"><Run Text="{loc:Tr About_License_Link}" /></Hyperlink>
+                <Run Text=" · " />
+                <Hyperlink x:Name="ThirdPartyLink" RequestNavigate="Link_RequestNavigate" FontSize="{Binding FontSize, ElementName=AuthorText}"><Run Text="{loc:Tr About_ThirdParty}" /></Hyperlink>
+            </TextBlock>
+        </Grid>
     </StackPanel>
 </UserControl>

@@ -97,7 +97,7 @@ public sealed partial class MainViewModel
             case ("GET", "/status"):
                 return LocalApiResponse.Json(200, JsonSerializer.Serialize(new
                 {
-                    version = typeof(MainViewModel).Assembly.GetName().Version?.ToString(3),
+                    version = AppInfo.Version,
                     scanner = SelectedScanner?.Name,
                     canScan = ScanToFolderCommand.CanExecute(null),
                     busy = IsBusy,

@@ -10,9 +10,9 @@
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
   <img alt="WPF and WPF-UI" src="https://img.shields.io/badge/UI-WPF%20%2B%20WPF--UI-087DAB">
   <img alt="eSCL and WIA" src="https://img.shields.io/badge/scanners-eSCL%20%7C%20WIA-55C9EE">
-  <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-152334">
   <img alt="English and Norwegian" src="https://img.shields.io/badge/languages-English%20%7C%20Norsk-152334">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2EA043"></a>
+  <a href="https://github.com/brudvik/ScanTalon/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/brudvik/ScanTalon?label=release&color=152334"></a>
 </p>
 
 **ScanTalon** is a scanning app for Windows that talks directly to network scanners over **eSCL** (the protocol
@@ -86,8 +86,8 @@ dark or system theme.
 
 Requires 64-bit **Windows 10 2004** or later.
 
-- **Run it:** `tools/publish.ps1` makes a single `ScanTalon.exe` that needs no installed .NET, in
-  `artifacts/ScanTalon-<version>-win-x64/`.
+- **Download:** get the zip from [Releases](https://github.com/brudvik/ScanTalon/releases), unpack it and
+  run `ScanTalon.exe`. It needs no installed .NET.
 - **From source:** with the .NET 10 SDK, `dotnet run --project src/ScanTalon.App`.
 - **No scanner at hand?** Start the [scanner simulator](docs/development.md#testing-without-a-scanner) and add
   `127.0.0.1:8090` with *Add by address*.
@@ -114,4 +114,8 @@ Changes per version are in [CHANGELOG.md](CHANGELOG.md). Rules for contributing,
 
 ScanTalon is open source under the [MIT License](LICENSE): use, change and share it freely, also in other
 products, as long as the copyright notice goes along. The libraries it uses are MIT or Apache 2.0 licensed;
-see [Dependencies and licences](docs/development.md#dependencies-and-licences).
+their notices are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+Made by **Kjell Arne Brudvik**: [kjell.arne@brudvik.org](mailto:kjell.arne@brudvik.org) ·
+[github.com/brudvik](https://github.com/brudvik). Questions, ideas and bug reports are welcome as
+[issues](https://github.com/brudvik/ScanTalon/issues).

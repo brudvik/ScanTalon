@@ -14,6 +14,7 @@
     xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
     xmlns:views="clr-namespace:ScanTalon.App.Views"
     xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    xmlns:services="clr-namespace:ScanTalon.App.Services"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance vm:MainViewModel}"
     Title="ScanTalon"
@@ -60,7 +61,8 @@
         </Grid.RowDefinitions>
 
         <!-- The product name is not translated. The 32 px brand icon stays crisp where the .ico would be scaled. -->
-        <ui:TitleBar Grid.Row="0" Title="ScanTalon">
+        <!-- The title bar shows the version, so it is seen without opening About (the taskbar keeps the plain name). -->
+        <ui:TitleBar Grid.Row="0" Title="{x:Static services:AppInfo.TitleWithVersion}">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/icon-32.png" />
             </ui:TitleBar.Icon>

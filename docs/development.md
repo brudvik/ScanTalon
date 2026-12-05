@@ -26,7 +26,32 @@ To make one `ScanTalon.exe` that runs on any 64-bit Windows 10 2004 or later wit
 tools/publish.ps1
 ```
 
-It is written to `artifacts/ScanTalon-<version>-win-x64/`, with a zip next to it.
+The exe is written to `artifacts/ScanTalon-<version>-win-x64/` with `LICENSE.txt` and
+`THIRD-PARTY-NOTICES.txt` beside it, and the zip of that folder to `releases/` (ignored by git).
+
+### Releasing
+
+The version is set in one place, `<Version>` in `Directory.Build.props`. The app reads it from its own
+assembly and shows it in the title bar, the About dialog and the local API's `/status`. A release:
+
+```powershell
+tools/publish.ps1 -Version 0.4.0            # set the version, date the changelog, commit, test, build and zip
+tools/publish.ps1 -Release                  # tag v0.4.0, push, and create the GitHub release with the zip
+tools/publish.ps1 -Version 0.4.0 -Release   # both in one go
+```
+
+`-Version` turns the `[Unreleased]` section of `CHANGELOG.md` into the version's section, dated today,
+and commits it with `Directory.Build.props` as "Release 0.4.0". `-Release` needs a clean working tree and
+the [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`). It runs the tests, tags the commit,
+pushes the branch and the tag, and creates the release with the zip attached and the changelog section as
+its notes. A version with a pre-release part (`0.4.0-beta.1`) becomes a pre-release. An existing release
+is never replaced.
+
+The author's name, contact address and links shown in the About dialog are also set in
+`Directory.Build.props` (`Authors`, `RepositoryUrl` and the `AssemblyMetadata` items).
+
+When a package is added or upgraded, add it with its licence to `THIRD-PARTY-NOTICES.txt`; the test
+`Every_package_the_app_ships_is_in_the_third_party_notices` fails until it is there.
 
 Requires the .NET 10 SDK and Windows 10 2004 or later. Searchable PDF uses the Windows OCR
 language packs (Settings → Time & language → Language); Norwegian is picked when installed.

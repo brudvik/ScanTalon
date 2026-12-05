@@ -4,9 +4,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Product>ScanTalon</Product>
-    <!-- Shown in the file properties of ScanTalon.exe; the terms are in LICENSE (MIT). -->
-    <Copyright>Copyright (c) 2026 Kjell Arne R. Brudvik. MIT License.</Copyright>
+    <!-- Shown in the file properties of ScanTalon.exe and in the About dialog; the terms are in LICENSE (MIT). -->
+    <Authors>Kjell Arne Brudvik</Authors>
+    <Copyright>Copyright (c) 2026 Kjell Arne Brudvik. MIT License.</Copyright>
+    <RepositoryUrl>https://github.com/brudvik/ScanTalon</RepositoryUrl>
     <!-- Keep in step with CHANGELOG.md -->
     <Version>0.3.0</Version>
   </PropertyGroup>
+
+  <!-- Read by the About dialog (AppInfo), so the author's details live in one place. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="Author" Value="$(Authors)" />
+    <AssemblyMetadata Include="Contact" Value="kjell.arne@brudvik.org" />
+    <AssemblyMetadata Include="AuthorProfile" Value="https://github.com/brudvik" />
+    <AssemblyMetadata Include="Repository" Value="$(RepositoryUrl)" />
+  </ItemGroup>
 </Project>
