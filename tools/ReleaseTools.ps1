@@ -63,8 +63,11 @@ function Assert-CleanTree([string]$Root) {
 }
 
 function Assert-GitHubCli {
+    # gh and git write progress and "not found" to stderr. Under the caller's "Stop", Windows PowerShell 5.1
+    # turns any stderr line into an error, so this function relies on the exit codes instead.
+    $ErrorActionPreference = "Continue"
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "The GitHub CLI (gh) is needed: winget install GitHub.cli" }
-    gh auth status *> $null
+    gh auth status 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "The GitHub CLI is not signed in: run gh auth login." }
 }
 
@@ -72,8 +75,11 @@ function Assert-GitHubCli {
 # the tag, and creates the GitHub release with the zip and the changelog notes. An existing release, or
 # the tag on another commit, stops it: a published version is never replaced.
 function Publish-GitHubRelease([string]$Root, [string]$Version, [string]$Zip) {
+    # gh and git write progress and "not found" to stderr. Under the caller's "Stop", Windows PowerShell 5.1
+    # turns any stderr line into an error, so this function relies on the exit codes instead.
+    $ErrorActionPreference = "Continue"
     $tag = "v$Version"
-    gh release view $tag *> $null
+    gh release view $tag 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { throw "GitHub already has the release $tag. Raise the version with -Version." }
 
     $head = git -C $Root rev-parse HEAD
