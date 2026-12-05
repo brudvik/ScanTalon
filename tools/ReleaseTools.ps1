@@ -149,9 +149,10 @@ function Publish-GitHubRelease([string]$Root, [string]$Version, [string]$Dir) {
 
     # Velopack names the downloads after the app id; give them the steady names (see $SetupName).
     $slug = ([Uri]$repo).AbsolutePath.Trim('/')
-    $assets = gh api "repos/$slug/releases/tags/$tag" --jq '.assets[] | "\(.id) \(.name)"'
+    # No double quotes in the jq filter: Windows PowerShell 5.1 strips them on the way to a native program.
+    $assets = gh api "repos/$slug/releases/tags/$tag" --jq '.assets[] | [.id, .name] | @tsv'
     foreach ($line in $assets) {
-        $id, $name = $line -split ' ', 2
+        $id, $name = $line -split "`t", 2
         $new = $null
         if ($name -like "*-Setup.exe") { $new = $script:SetupName }
         elseif ($name -like "*-Portable.zip") { $new = $script:PortableName }
