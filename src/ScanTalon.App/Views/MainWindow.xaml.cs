@@ -36,6 +36,22 @@ public partial class MainWindow : FluentWindow
         Loaded += async (_, _) => await _viewModel.InitializeAsync();
     }
 
+    /// <summary>Shows the copy cursor when files are dragged over the window, so it is clear they can be dropped.</summary>
+    private void Window_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return; // pages dragged within the list handle themselves
+        e.Effects = _viewModel.IsBusy ? DragDropEffects.None : DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    /// <summary>Adds the pages of dropped pictures and PDFs to the end of the document.</summary>
+    private async void Window_Drop(object sender, DragEventArgs e)
+    {
+        if (_viewModel.IsBusy || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } files) return;
+        e.Handled = true;
+        await _viewModel.ImportFilesAsync(files);
+    }
+
     /// <summary>Remembers the window placement and settings; asks first when pages are not saved.</summary>
     protected override async void OnClosing(CancelEventArgs e)
     {

@@ -22,7 +22,8 @@
     WindowStartupLocation="CenterScreen"
     ExtendsContentIntoTitleBar="True"
     WindowBackdropType="Mica"
-    WindowCornerPreference="Round">
+    WindowCornerPreference="Round"
+    AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop">
 
     <ui:FluentWindow.InputBindings>
         <KeyBinding Key="F5" Command="{Binding ScanCommand}" />
@@ -30,6 +31,7 @@
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
         <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding ClearCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding ImportCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </ui:FluentWindow.InputBindings>
 

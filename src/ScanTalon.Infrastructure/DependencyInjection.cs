@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddSingleton<IPdfExporter, PdfSharpExporter>();
         services.AddSingleton<IImageExporter, Imaging.ImageFileExporter>();
         services.AddSingleton<ISeparatorSheets, Separators.QrSeparatorSheets>();
+        services.AddSingleton<IFileImporter, Imaging.FileImporter>();
         services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();
         services.AddSingleton<ITextRecognizer, Ocr.WindowsTextRecognizer>();
         return services;

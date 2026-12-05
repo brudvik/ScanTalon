@@ -265,4 +265,14 @@
   <data name="Separator_Title" xml:space="preserve"><value>Skilleark</value></data>
   <data name="Separator_Instructions" xml:space="preserve"><value>Legg dette arket foran hvert nye dokument i bunken. ScanTalon begynner en ny fil ved arket og tar ikke med selve arket. Velg «Del opp i flere filer: Ved skilleark» før du lagrer. Arket kan brukes om igjen.</value></data>
   <data name="Busy_FindingSeparators" xml:space="preserve"><value>Ser etter skilleark: side {0} av {1} …</value></data>
+  <data name="Menu_Import" xml:space="preserve"><value>_Importer bilder eller PDF …</value></data>
+  <data name="Menu_AppendToPdf" xml:space="preserve"><value>Legg til i eksisterende PDF …</value></data>
+  <data name="Dialog_Import_Title" xml:space="preserve"><value>Legg til sider fra bilder eller PDF-filer</value></data>
+  <data name="Dialog_AppendPdf_Title" xml:space="preserve"><value>Velg PDF-en sidene skal legges til i</value></data>
+  <data name="Dialog_Filter_Import" xml:space="preserve"><value>Bilder og PDF|*.pdf;*.jpg;*.jpeg;*.jfif;*.png;*.tif;*.tiff;*.bmp;*.gif|Alle filer|*.*</value></data>
+  <data name="Busy_Importing" xml:space="preserve"><value>Legger til sider …</value></data>
+  <data name="Msg_Imported_Title" xml:space="preserve"><value>Sider lagt til</value></data>
+  <data name="Msg_Imported_One" xml:space="preserve"><value>1 side ble lagt til sist i dokumentet.</value></data>
+  <data name="Msg_Imported_Many" xml:space="preserve"><value>{0} sider ble lagt til sist i dokumentet.</value></data>
+  <data name="Error_FileNotSupported" xml:space="preserve"><value>«{0}» er ikke et bilde eller en PDF ScanTalon kan lese.</value></data>
 </root>

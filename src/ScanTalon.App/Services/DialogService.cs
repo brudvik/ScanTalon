@@ -22,6 +22,14 @@ public interface IDialogService
     /// <returns>The chosen path, or null when the user cancelled.</returns>
     string? AskSavePath(string? folder, string suggestedName, DocumentFormat format);
 
+    /// <summary>Asks for one or more files to open.</summary>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="filter">The file type filter, as for a Windows file dialog.</param>
+    /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
+    /// <param name="multiple">Whether several files may be picked.</param>
+    /// <returns>The chosen files (empty when the user cancelled).</returns>
+    IReadOnlyList<string> AskOpenFiles(string title, string filter, string? folder, bool multiple = true);
+
     /// <summary>Asks for a folder.</summary>
     /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
     /// <returns>The chosen folder, or null when the user cancelled.</returns>
@@ -71,6 +79,21 @@ internal sealed class DialogService : IDialogService
                 : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
         return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> AskOpenFiles(string title, string filter, string? folder, bool multiple = true)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            Multiselect = multiple,
+            InitialDirectory = folder is not null && Directory.Exists(folder)
+                ? folder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        return dialog.ShowDialog() == true ? dialog.FileNames : [];
     }
 
     /// <inheritdoc />

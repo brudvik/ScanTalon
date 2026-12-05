@@ -26,7 +26,8 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand),
         nameof(SaveCommand), nameof(SaveAsCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand),
-        nameof(ConnectManualCommand), nameof(StraightenPageCommand), nameof(CancelDuplexCommand))]
+        nameof(ConnectManualCommand), nameof(StraightenPageCommand), nameof(CancelDuplexCommand), nameof(ImportCommand),
+        nameof(AppendToPdfCommand))]
     public partial bool IsBusy { get; set; }
 
     /// <summary>What is going on, e.g. "Scanning – 3 pages so far …".</summary>

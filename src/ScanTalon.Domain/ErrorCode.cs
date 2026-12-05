@@ -44,6 +44,9 @@ public enum ErrorCode
     /// <summary>A PDF to add pages to, or to import, is password protected or damaged. Argument {0}: the file name.</summary>
     PdfCannotBeOpened,
 
+    /// <summary>A file to import is not a picture or PDF the app can read. Argument {0}: the file name.</summary>
+    FileNotSupported,
+
     // ── Scanner ────────────────────────────────────────────────────────────
 
     /// <summary>The scanner has no flatbed glass (needed for preview and platen scans).</summary>

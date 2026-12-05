@@ -32,9 +32,13 @@
         <MenuItem Header="{loc:Tr Menu_File}">
             <MenuItem Header="{loc:Tr Menu_New}" Icon="{ui:SymbolIcon DocumentAdd24}" InputGestureText="Ctrl+N"
                       Command="{Binding ClearCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Import}" Icon="{ui:SymbolIcon DocumentAdd24}" InputGestureText="Ctrl+O"
+                      Command="{Binding ImportCommand}" />
+            <Separator />
             <MenuItem Header="{loc:Tr Menu_SavePdf}" Icon="{ui:SymbolIcon DocumentPdf24}" InputGestureText="Ctrl+S"
                       Command="{Binding SaveCommand}" />
             <MenuItem Header="{loc:Tr Menu_SaveAs}" InputGestureText="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+            <MenuItem Header="{loc:Tr Menu_AppendToPdf}" Command="{Binding AppendToPdfCommand}" />
             <MenuItem Header="{loc:Tr Menu_PrintSeparator}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintSeparatorSheetCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_OpenPdf}" Icon="{ui:SymbolIcon Open24}" Command="{Binding OpenLastFileCommand}" />
