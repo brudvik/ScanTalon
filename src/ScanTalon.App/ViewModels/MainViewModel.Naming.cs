@@ -27,7 +27,9 @@ public sealed partial class MainViewModel
     /// <summary>"For example: 2026-12-05 Invoice Example Ltd.pdf", so the pattern's effect is visible while typing.</summary>
     public string FileNameExample => Text.Format(Strings.Output_FileNameExample,
         FileNameTemplate.Build(FileNamePattern, new FileNameValues(DateTime.Now, DateOnly.FromDateTime(DateTime.Today), Strings.Output_ExampleTitle,
-            Profile: SelectedProfileName), Strings.Save_FallbackTitle) + Format.Extension());
+            Profile: SelectedProfileName), Strings.Save_FallbackTitle)
+        // JPEG and PNG give one file per page, numbered from 1.
+        + (Format.IsSingleFile() ? "" : "-1") + Format.Extension());
 
     /// <summary>Reads the remembered naming choices; called once at start-up.</summary>
     private void LoadNamingSettings()

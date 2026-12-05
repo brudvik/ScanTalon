@@ -58,6 +58,8 @@
                                                    ToolTip="{loc:Tr Page_MoveUp_Tooltip}" Command="{Binding MoveUpCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="ArrowDown24" Label="{loc:Tr Ribbon_MoveDown}"
                                                    ToolTip="{loc:Tr Page_MoveDown_Tooltip}" Command="{Binding MoveDownCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="Wand24" Label="{loc:Tr Ribbon_Straighten}"
                                                    ToolTip="{loc:Tr Page_Straighten_Tooltip}" Command="{Binding StraightenPageCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="Crop24" Label="{loc:Tr Ribbon_CropPhotos}"
@@ -68,14 +70,16 @@
                     </StackPanel>
                 </HeaderedContentControl>
 
-                <!-- Document: save, start over, and get at the PDF saved last -->
+                <!-- Document: save, start over, bring in files, and get at the file saved last -->
                 <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupDocument}">
                     <StackPanel Orientation="Horizontal">
-                        <controls:RibbonButton Symbol="DocumentPdf24" IsAccent="True" Label="{loc:Tr Ribbon_SavePdf}"
+                        <controls:RibbonButton Symbol="Save24" IsAccent="True" Label="{loc:Tr Ribbon_SavePdf}"
                                                ToolTip="{loc:Tr Tip_SavePdf}" Command="{Binding SaveCommand}" />
                         <controls:RibbonButton Symbol="DocumentAdd24" Label="{loc:Tr Ribbon_New}"
                                                ToolTip="{loc:Tr Tip_New}" Command="{Binding ClearCommand}" />
                         <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="ArrowImport24" Label="{loc:Tr Ribbon_Import}"
+                                                   ToolTip="{loc:Tr Tip_Import}" Command="{Binding ImportCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="Open24" Label="{loc:Tr Info_OpenPdf}"
                                                    ToolTip="{loc:Tr Tip_OpenPdf}" Command="{Binding OpenLastFileCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="FolderOpen24" Label="{loc:Tr Info_ShowInFolder}"
