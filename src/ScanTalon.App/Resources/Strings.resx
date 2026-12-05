@@ -286,4 +286,22 @@
   <data name="Msg_PhotosCut_Many" xml:space="preserve"><value>{0} photos were found, cut out and straightened; each is now its own page.</value></data>
   <data name="Msg_NoPhotos_Title" xml:space="preserve"><value>No photos found</value></data>
   <data name="Msg_NoPhotos" xml:space="preserve"><value>There are no separate photos on this page. Lay them on the glass with a little space between them and the lid closed.</value></data>
+  <data name="Settings_Profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="Settings_Profile_Tooltip" xml:space="preserve"><value>Sets up the scan and the saving for a kind of job in one click. Change a setting and the profile shows “Custom”.</value></data>
+  <data name="Profile_Document" xml:space="preserve"><value>Document</value></data>
+  <data name="Profile_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Profile_Photo" xml:space="preserve"><value>Photo</value></data>
+  <data name="Profile_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Profile_Save_Tooltip" xml:space="preserve"><value>Save the current settings as a profile</value></data>
+  <data name="Profile_Delete_Tooltip" xml:space="preserve"><value>Delete this profile</value></data>
+  <data name="Menu_SaveProfile" xml:space="preserve"><value>Save settings as _profile …</value></data>
+  <data name="Menu_DeleteProfile" xml:space="preserve"><value>_Delete profile</value></data>
+  <data name="Profile_Save_Title" xml:space="preserve"><value>Save profile</value></data>
+  <data name="Profile_Save_Prompt" xml:space="preserve"><value>The profile keeps where the paper goes, colour, resolution, size, the processing and how the file is saved. Name:</value></data>
+  <data name="Profile_Save_Button" xml:space="preserve"><value>Save</value></data>
+  <data name="Profile_Saved_Title" xml:space="preserve"><value>Profile saved</value></data>
+  <data name="Profile_Saved" xml:space="preserve"><value>“{0}” is in the profile list.</value></data>
+  <data name="Profile_Delete_Title" xml:space="preserve"><value>Delete profile?</value></data>
+  <data name="Profile_Delete_Confirm" xml:space="preserve"><value>The profile “{0}” is removed. Your current settings stay as they are.</value></data>
+  <data name="Profile_Delete_Button" xml:space="preserve"><value>Delete</value></data>
 </root>

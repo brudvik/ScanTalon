@@ -30,6 +30,14 @@ public interface IDialogService
     /// <returns>The chosen files (empty when the user cancelled).</returns>
     IReadOnlyList<string> AskOpenFiles(string title, string filter, string? folder, bool multiple = true);
 
+    /// <summary>Asks the user to type a short text, such as a name.</summary>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="prompt">What to type, shown above the box.</param>
+    /// <param name="initial">Text already in the box.</param>
+    /// <param name="confirmText">The label of the button that accepts.</param>
+    /// <returns>The text, or null when the user cancelled.</returns>
+    Task<string?> AskTextAsync(string title, string prompt, string initial, string confirmText);
+
     /// <summary>Asks for a folder.</summary>
     /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
     /// <returns>The chosen folder, or null when the user cancelled.</returns>
@@ -120,6 +128,28 @@ internal sealed class DialogService : IDialogService
             CloseButtonText = Strings.Common_Cancel
         };
         return await box.ShowDialogAsync() == WpfUiMessageBoxResult.Primary;
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> AskTextAsync(string title, string prompt, string initial, string confirmText)
+    {
+        var box = new Wpf.Ui.Controls.TextBox { Text = initial, MinWidth = 320 };
+        var content = new System.Windows.Controls.StackPanel();
+        content.Children.Add(new System.Windows.Controls.TextBlock { Text = prompt, TextWrapping = System.Windows.TextWrapping.Wrap, Margin = new System.Windows.Thickness(0, 0, 0, 8) });
+        content.Children.Add(box);
+        var dialog = new WpfUiMessageBox
+        {
+            Title = title,
+            Content = content,
+            PrimaryButtonText = confirmText,
+            CloseButtonText = Strings.Common_Cancel
+        };
+        dialog.Loaded += (_, _) =>
+        {
+            box.Focus();
+            box.SelectAll();
+        };
+        return await dialog.ShowDialogAsync() == WpfUiMessageBoxResult.Primary ? box.Text : null;
     }
 
     /// <inheritdoc />

@@ -68,6 +68,19 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings_Title}" />
 
+                    <!-- Profile: one click sets up a kind of job -->
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Profile}" />
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Icon="{ui:SymbolIcon Delete24}" Appearance="Transparent"
+                                   ToolTip="{loc:Tr Profile_Delete_Tooltip}" AutomationProperties.Name="{loc:Tr Profile_Delete_Tooltip}"
+                                   Command="{Binding DeleteProfileCommand}" />
+                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Icon="{ui:SymbolIcon Save24}" Appearance="Transparent"
+                                   ToolTip="{loc:Tr Profile_Save_Tooltip}" AutomationProperties.Name="{loc:Tr Profile_Save_Tooltip}"
+                                   Command="{Binding SaveProfileCommand}" />
+                        <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" ItemTemplate="{StaticResource OptionTemplate}"
+                                  ToolTip="{loc:Tr Settings_Profile_Tooltip}" />
+                    </DockPanel>
+
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Source}" />
                     <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" ItemTemplate="{StaticResource OptionTemplate}" />
 

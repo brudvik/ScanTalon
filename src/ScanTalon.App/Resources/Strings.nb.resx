@@ -286,4 +286,22 @@
   <data name="Msg_PhotosCut_Many" xml:space="preserve"><value>{0} bilder ble funnet, klippet ut og rettet opp; hvert er nå en egen side.</value></data>
   <data name="Msg_NoPhotos_Title" xml:space="preserve"><value>Fant ingen bilder</value></data>
   <data name="Msg_NoPhotos" xml:space="preserve"><value>Det er ingen separate bilder på denne siden. Legg dem på glasset med litt luft mellom, og lukk lokket.</value></data>
+  <data name="Settings_Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Settings_Profile_Tooltip" xml:space="preserve"><value>Stiller inn skanning og lagring for en type jobb med ett klikk. Endrer du en innstilling, viser profilen «Egendefinert».</value></data>
+  <data name="Profile_Document" xml:space="preserve"><value>Dokument</value></data>
+  <data name="Profile_Receipt" xml:space="preserve"><value>Kvittering</value></data>
+  <data name="Profile_Photo" xml:space="preserve"><value>Foto</value></data>
+  <data name="Profile_Custom" xml:space="preserve"><value>Egendefinert</value></data>
+  <data name="Profile_Save_Tooltip" xml:space="preserve"><value>Lagre innstillingene som en profil</value></data>
+  <data name="Profile_Delete_Tooltip" xml:space="preserve"><value>Slett denne profilen</value></data>
+  <data name="Menu_SaveProfile" xml:space="preserve"><value>Lagre innstillinger som _profil …</value></data>
+  <data name="Menu_DeleteProfile" xml:space="preserve"><value>_Slett profil</value></data>
+  <data name="Profile_Save_Title" xml:space="preserve"><value>Lagre profil</value></data>
+  <data name="Profile_Save_Prompt" xml:space="preserve"><value>Profilen husker hvor papiret legges, farge, oppløsning, størrelse, behandlingen og hvordan filen lagres. Navn:</value></data>
+  <data name="Profile_Save_Button" xml:space="preserve"><value>Lagre</value></data>
+  <data name="Profile_Saved_Title" xml:space="preserve"><value>Profil lagret</value></data>
+  <data name="Profile_Saved" xml:space="preserve"><value>«{0}» ligger i profillisten.</value></data>
+  <data name="Profile_Delete_Title" xml:space="preserve"><value>Slette profilen?</value></data>
+  <data name="Profile_Delete_Confirm" xml:space="preserve"><value>Profilen «{0}» fjernes. Innstillingene du har nå, blir som de er.</value></data>
+  <data name="Profile_Delete_Button" xml:space="preserve"><value>Slett</value></data>
 </root>

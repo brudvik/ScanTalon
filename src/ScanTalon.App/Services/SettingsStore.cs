@@ -61,6 +61,9 @@ public sealed class AppSettings
     /// <summary>How much page images are compressed when saving. As scanned by default: nothing is lost unasked.</summary>
     public ImageQuality Quality { get; set; } = ImageQuality.Original;
 
+    /// <summary>The profiles the user saved; the built-in ones are not stored.</summary>
+    public List<ScanProfile> Profiles { get; set; } = [];
+
     /// <summary>Whether, and where, a scanned stack is split into several files when saved.</summary>
     public SplitMode Split { get; set; }
 

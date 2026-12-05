@@ -76,6 +76,9 @@
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />
             <MenuItem Header="{loc:Tr Menu_CancelDuplex}" Command="{Binding CancelDuplexCommand}" />
             <Separator />
+            <MenuItem Header="{loc:Tr Menu_SaveProfile}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveProfileCommand}" />
+            <MenuItem Header="{loc:Tr Menu_DeleteProfile}" Icon="{ui:SymbolIcon Delete24}" Command="{Binding DeleteProfileCommand}" />
+            <Separator />
             <MenuItem Header="{loc:Tr Menu_Cancel}" Icon="{ui:SymbolIcon Dismiss24}" InputGestureText="Esc"
                       Command="{Binding CancelCommand}" />
             <Separator />

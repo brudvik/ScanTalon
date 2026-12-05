@@ -31,6 +31,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Output.cs</c> – format, image quality and the size estimate.</item>
 ///   <item><c>MainViewModel.Naming.cs</c> – file name pattern and saving without asking.</item>
 ///   <item><c>MainViewModel.Splitting.cs</c> – splitting a stack into several files.</item>
+///   <item><c>MainViewModel.Profiles.cs</c> – scan profiles ("Document", "Receipt", "Photo" and the user's own).</item>
 ///   <item><c>MainViewModel.Photos.cs</c> – cutting photos on the glass out as separate pages.</item>
 ///   <item><c>MainViewModel.Import.cs</c> – importing pictures and PDFs, and adding to an existing PDF.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
@@ -84,6 +85,7 @@ public sealed partial class MainViewModel : ObservableObject,
         LoadOutputSettings();
         LoadNamingSettings();
         LoadSplitSettings();
+        InitializeProfiles();
 
         WeakReferenceMessenger.Default.RegisterAll(this);
         // Both live as long as the app, so this subscription cannot leak.

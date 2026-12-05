@@ -29,9 +29,6 @@ public sealed partial class MainViewModel
         FileNameTemplate.Build(FileNamePattern, new FileNameValues(DateTime.Now, DateOnly.FromDateTime(DateTime.Today), Strings.Output_ExampleTitle,
             Profile: SelectedProfileName), Strings.Save_FallbackTitle) + Format.Extension());
 
-    /// <summary>The scan profile's name for <c>{profile}</c>; there are no profiles yet.</summary>
-    private string? SelectedProfileName => null;
-
     /// <summary>Reads the remembered naming choices; called once at start-up.</summary>
     private void LoadNamingSettings()
     {
