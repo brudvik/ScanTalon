@@ -28,6 +28,7 @@ public sealed record PdfExportOptions(
 public sealed record PdfDetails(string? Title = null, string? Author = null, string? Password = null)
 {
     /// <summary>Whether a password is set.</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNullWhen(true, nameof(Password))]
     public bool HasPassword => !string.IsNullOrEmpty(Password);
 
     /// <summary>Hides the password, so it never ends up in a log.</summary>
