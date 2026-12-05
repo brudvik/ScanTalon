@@ -23,3 +23,18 @@ public interface IFileImporter
     /// <exception cref="ScanTalon.Domain.DomainException">The file is not a picture or PDF that can be read.</exception>
     Task<IReadOnlyList<ImportedImage>> ImportAsync(string path, Func<string> newPath, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Cuts the photos (or receipts, cards, …) laid side by side on the glass out of a flatbed scan, each
+/// straightened, so one scan of three holiday photos gives three pictures.
+/// </summary>
+public interface IPhotoCropper
+{
+    /// <summary>Finds the items on the scanned image and writes each as its own image.</summary>
+    /// <param name="imagePath">The scanned image.</param>
+    /// <param name="resolution">Its resolution, recorded in the cut images.</param>
+    /// <param name="newPath">Gives a fresh path in the page store for each image.</param>
+    /// <param name="cancellationToken">Cancels the work; images already written are deleted by the caller.</param>
+    /// <returns>The images, in reading order; empty when no separate items were found.</returns>
+    Task<IReadOnlyList<string>> CropAsync(string imagePath, int resolution, Func<string> newPath, CancellationToken cancellationToken);
+}

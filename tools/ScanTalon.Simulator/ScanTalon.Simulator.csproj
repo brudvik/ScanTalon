@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <!--
     A pretend eSCL network scanner for testing without hardware. It runs as a console program
@@ -14,5 +14,10 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>ScanTalon.Simulator</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The tests use the page renderer directly, for photos on the glass. -->
+    <InternalsVisibleTo Include="ScanTalon.Tests" />
+  </ItemGroup>
 
 </Project>

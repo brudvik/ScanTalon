@@ -40,6 +40,39 @@ internal static class ImageRotator
         return result;
     }
 
+    /// <summary>Cuts a turned rectangle out of the image and straightens it in one step.</summary>
+    /// <param name="bgra">The pixels, 4 bytes each, row by row.</param>
+    /// <param name="width">Width in pixels.</param>
+    /// <param name="height">Height in pixels.</param>
+    /// <param name="area">The rectangle, in pixels of this image.</param>
+    /// <returns>The straightened content of the rectangle and its size.</returns>
+    /// <remarks>
+    /// Each target pixel is looked up along the rectangle's own axes, so cutting and turning cost one
+    /// interpolation, not two, and nothing outside the rectangle is computed.
+    /// </remarks>
+    public static (byte[] Pixels, int Width, int Height) Cut(byte[] bgra, int width, int height, PhotoArea area)
+    {
+        var w = Math.Max(1, (int)Math.Round(area.Width));
+        var h = Math.Max(1, (int)Math.Round(area.Height));
+        var result = new byte[w * h * 4];
+        var radians = area.Degrees * Math.PI / 180;
+        var cos = Math.Cos(radians);
+        var sin = Math.Sin(radians);
+        Parallel.For(0, h, y =>
+        {
+            var v = y + 0.5 - h / 2.0;
+            for (var x = 0; x < w; x++)
+            {
+                var u = x + 0.5 - w / 2.0;
+                // Pixel centres are at +0.5; Sample works in pixel indices.
+                var sx = area.CenterX + u * cos - v * sin - 0.5;
+                var sy = area.CenterY + u * sin + v * cos - 0.5;
+                Sample(bgra, width, height, sx, sy, result, (y * w + x) * 4);
+            }
+        });
+        return (result, w, h);
+    }
+
     /// <summary>Bilinear sample at a fractional source position, written to <paramref name="dst"/> at byte <paramref name="at"/>; outside the image counts as white paper.</summary>
     private static void Sample(byte[] src, int width, int height, double x, double y, byte[] dst, int at)
     {

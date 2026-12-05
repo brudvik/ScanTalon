@@ -275,4 +275,15 @@
   <data name="Msg_Imported_One" xml:space="preserve"><value>1 side ble lagt til sist i dokumentet.</value></data>
   <data name="Msg_Imported_Many" xml:space="preserve"><value>{0} sider ble lagt til sist i dokumentet.</value></data>
   <data name="Error_FileNotSupported" xml:space="preserve"><value>«{0}» er ikke et bilde eller en PDF ScanTalon kan lese.</value></data>
+  <data name="Post_CutOutPhotos" xml:space="preserve"><value>Klipp ut bilder</value></data>
+  <data name="Post_CutOutPhotos_Tooltip" xml:space="preserve"><value>Legg flere bilder (eller kvitteringer, kort) på glasset med litt luft mellom. Etter skanningen blir hvert av dem en egen side, klippet ut og rettet opp.</value></data>
+  <data name="Ribbon_CropPhotos" xml:space="preserve"><value>Klipp ut bilder</value></data>
+  <data name="Menu_CropPhotos" xml:space="preserve"><value>Klipp ut _bilder</value></data>
+  <data name="Page_CropPhotos_Tooltip" xml:space="preserve"><value>Klipp ut bildene på siden som egne sider</value></data>
+  <data name="Busy_CropPhotos" xml:space="preserve"><value>Klipper ut bilder …</value></data>
+  <data name="Msg_PhotosCut_Title" xml:space="preserve"><value>Bilder klippet ut</value></data>
+  <data name="Msg_PhotosCut_One" xml:space="preserve"><value>1 bilde ble funnet og klippet ut.</value></data>
+  <data name="Msg_PhotosCut_Many" xml:space="preserve"><value>{0} bilder ble funnet, klippet ut og rettet opp; hvert er nå en egen side.</value></data>
+  <data name="Msg_NoPhotos_Title" xml:space="preserve"><value>Fant ingen bilder</value></data>
+  <data name="Msg_NoPhotos" xml:space="preserve"><value>Det er ingen separate bilder på denne siden. Legg dem på glasset med litt luft mellom, og lukk lokket.</value></data>
 </root>

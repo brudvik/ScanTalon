@@ -60,6 +60,8 @@
                                                    ToolTip="{loc:Tr Page_MoveDown_Tooltip}" Command="{Binding MoveDownCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="Wand24" Label="{loc:Tr Ribbon_Straighten}"
                                                    ToolTip="{loc:Tr Page_Straighten_Tooltip}" Command="{Binding StraightenPageCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="Crop24" Label="{loc:Tr Ribbon_CropPhotos}"
+                                                   ToolTip="{loc:Tr Page_CropPhotos_Tooltip}" Command="{Binding CropPhotosCommand}" />
                         </StackPanel>
                         <controls:RibbonButton Symbol="Delete24" Label="{loc:Tr Ribbon_Delete}"
                                                ToolTip="{loc:Tr Page_Delete_Tooltip}" Command="{Binding DeletePageCommand}" />

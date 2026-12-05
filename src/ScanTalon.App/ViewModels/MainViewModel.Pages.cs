@@ -29,7 +29,7 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPage), nameof(PageStatusText))]
     [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand),
-        nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand))]
+        nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand), nameof(CropPhotosCommand))]
     public partial PageViewModel? SelectedPage { get; set; }
 
     /// <summary>"No pages", "1 page", "3 pages".</summary>

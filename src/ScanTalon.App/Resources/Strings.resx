@@ -275,4 +275,15 @@
   <data name="Msg_Imported_One" xml:space="preserve"><value>1 page was added to the end of the document.</value></data>
   <data name="Msg_Imported_Many" xml:space="preserve"><value>{0} pages were added to the end of the document.</value></data>
   <data name="Error_FileNotSupported" xml:space="preserve"><value>“{0}” is not a picture or PDF ScanTalon can read.</value></data>
+  <data name="Post_CutOutPhotos" xml:space="preserve"><value>Cut out photos</value></data>
+  <data name="Post_CutOutPhotos_Tooltip" xml:space="preserve"><value>Lay several photos (or receipts, cards) on the glass with a little space between them. After the scan, each becomes its own page, cut out and straightened.</value></data>
+  <data name="Ribbon_CropPhotos" xml:space="preserve"><value>Cut out photos</value></data>
+  <data name="Menu_CropPhotos" xml:space="preserve"><value>Cut out _photos</value></data>
+  <data name="Page_CropPhotos_Tooltip" xml:space="preserve"><value>Cut the photos on the page out as pages of their own</value></data>
+  <data name="Busy_CropPhotos" xml:space="preserve"><value>Cutting out photos …</value></data>
+  <data name="Msg_PhotosCut_Title" xml:space="preserve"><value>Photos cut out</value></data>
+  <data name="Msg_PhotosCut_One" xml:space="preserve"><value>1 photo was found and cut out.</value></data>
+  <data name="Msg_PhotosCut_Many" xml:space="preserve"><value>{0} photos were found, cut out and straightened; each is now its own page.</value></data>
+  <data name="Msg_NoPhotos_Title" xml:space="preserve"><value>No photos found</value></data>
+  <data name="Msg_NoPhotos" xml:space="preserve"><value>There are no separate photos on this page. Lay them on the glass with a little space between them and the lid closed.</value></data>
 </root>

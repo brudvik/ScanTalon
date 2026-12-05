@@ -42,6 +42,19 @@ public sealed class ScanDocument
     /// <param name="page">The page; its image must already be in the page store.</param>
     public void Add(ScannedPage page) => _pages.Add(page);
 
+    /// <summary>Puts <paramref name="pages"/> in the place of the page <paramref name="id"/>, in order.</summary>
+    /// <param name="id">The page to replace.</param>
+    /// <param name="pages">The new pages; their images must already be in the page store.</param>
+    /// <remarks>Used when one scan holds several items (photos cut apart). The old image is the caller's to delete.</remarks>
+    /// <exception cref="DomainException"><see cref="ErrorCode.PageNotFound"/> if the page was deleted meanwhile.</exception>
+    public void Replace(Guid id, IReadOnlyList<ScannedPage> pages)
+    {
+        var index = _pages.IndexOf(Get(id));
+        _pages.RemoveAt(index);
+        _pages.InsertRange(index, pages);
+        _pendingDuplexFronts?.Remove(id);
+    }
+
     /// <summary>Removes a page; also from a pending duplex batch, so no back side is merged in after it.</summary>
     /// <param name="id">The page to remove.</param>
     /// <remarks>The image file is not deleted; that is the caller's job (it owns the page store).</remarks>

@@ -55,6 +55,7 @@
                       InputGestureText="R" Command="{Binding RotateRightCommand}" />
             <MenuItem Header="{loc:Tr Menu_RotateAll}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding RotateAllCommand}" />
             <MenuItem Header="{loc:Tr Menu_Straighten}" Icon="{ui:SymbolIcon Wand24}" Command="{Binding StraightenPageCommand}" />
+            <MenuItem Header="{loc:Tr Menu_CropPhotos}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding CropPhotosCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_MoveUp}" Icon="{ui:SymbolIcon ArrowUp24}" InputGestureText="Ctrl+↑"
                       Command="{Binding MoveUpCommand}" />

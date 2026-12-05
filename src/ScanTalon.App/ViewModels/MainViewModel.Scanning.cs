@@ -48,6 +48,7 @@ public sealed partial class MainViewModel
             var command = new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions(), RotateBacks180);
             var result = await _mediator.Send(command, ct);
             CloseInfo();
+            if (await CutOutPhotosAfterScanAsync(ct)) return; // that message says what happened
 
             // A single page from the glass needs no message: it is right there in the list.
             var summary = PostProcessingSummary(result);

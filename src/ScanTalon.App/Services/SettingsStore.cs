@@ -46,6 +46,9 @@ public sealed class AppSettings
     /// <summary>Remove blank pages when scanning from the feeder. Off by default, so nothing disappears unasked.</summary>
     public bool RemoveBlankPages { get; set; }
 
+    /// <summary>Cut the photos on a glass scan out as separate pages. Off by default.</summary>
+    public bool CutOutPhotos { get; set; }
+
     /// <summary>Recognise text when saving, so the PDF is searchable.</summary>
     public bool SearchablePdf { get; set; } = true;
 

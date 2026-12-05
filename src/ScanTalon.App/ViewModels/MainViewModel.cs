@@ -31,6 +31,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Output.cs</c> – format, image quality and the size estimate.</item>
 ///   <item><c>MainViewModel.Naming.cs</c> – file name pattern and saving without asking.</item>
 ///   <item><c>MainViewModel.Splitting.cs</c> – splitting a stack into several files.</item>
+///   <item><c>MainViewModel.Photos.cs</c> – cutting photos on the glass out as separate pages.</item>
 ///   <item><c>MainViewModel.Import.cs</c> – importing pictures and PDFs, and adding to an existing PDF.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
 ///   <item><c>MainViewModel.Status.cs</c> – the settings summary in the status bar, and the Help menu.</item>
@@ -78,6 +79,7 @@ public sealed partial class MainViewModel : ObservableObject,
         RotateBacks180 = _settings.RotateBacks180;
         Straighten = _settings.Straighten;
         RemoveBlankPages = _settings.RemoveBlankPages;
+        CutOutPhotos = _settings.CutOutPhotos;
         SearchablePdf = _settings.SearchablePdf;
         LoadOutputSettings();
         LoadNamingSettings();
