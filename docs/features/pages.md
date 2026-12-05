@@ -20,10 +20,10 @@ can be undone.
 | **Crop** | Keeps only the part you mark. `Enter` crops, `Esc` leaves the page as it is. |
 | **Erase** | Paints over stamps, fingers and notes with the colour of the paper. |
 | **Punch holes** | Finds holes along the edges and fills them in. |
-| **White paper** | Makes greyish or yellowed paper white, and the text crisper. |
+| **White paper** | Makes greyish or yellowed paper white, and the text crisper. It also lifts uneven shadow, such as the dark band along a book's spine on the glass or the grey edge where the lid did not close, while pictures and logos keep their darkness. |
 | **Black and white** | Crisp black text on white, for the smallest files. |
 | **Straighten** | Levels a crooked page. |
-| **Flatten** | Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine. It follows the text lines, so it needs a page with several lines of text, and Windows must read text in the chosen language. |
+| **Flatten** | Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine, widens the text that is squeezed there and lifts the shadow along the spine. It follows the text lines, so it needs a page with several lines of text, and Windows must read text in the chosen language. |
 | **Turn upright** | Turns the page the way its text runs. |
 | **Cut out photos** | Splits a page with several photos into one page per photo. |
 

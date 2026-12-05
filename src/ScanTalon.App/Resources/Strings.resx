@@ -356,7 +356,7 @@
   <data name="Menu_SelectAll" xml:space="preserve"><value>Select _all pages</value></data>
   <data name="Ribbon_WhitenPaper" xml:space="preserve"><value>White paper</value></data>
   <data name="Ribbon_BlackAndWhite" xml:space="preserve"><value>Black and white</value></data>
-  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Make grey or yellowed paper white and the text darker, keeping colours: easier to read and a smaller file. Works on the selected pages; Undo brings the originals back.</value></data>
+  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Make grey or yellowed paper white and the text darker, and lift the shadow along a book's spine, keeping colours: easier to read and a smaller file. Works on the selected pages; Undo brings the originals back.</value></data>
   <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Make the selected pages pure black and white: crisp text and the smallest files, best for text you will print. Photos lose their tones; Undo brings the originals back.</value></data>
   <data name="Busy_Cleaning" xml:space="preserve"><value>Cleaning up the pages …</value></data>
   <data name="Busy_CleaningPage" xml:space="preserve"><value>Cleaning up page {0} of {1} …</value></data>
@@ -671,10 +671,10 @@
   <data name="Msg_WatchFolder_NoSaveFolder" xml:space="preserve"><value>A scan arrived in the watched folder, but there is no save folder to put it in. Choose one under Save, then turn Bring in scans from a folder off and on again. The file waits in the folder.</value></data>
   <data name="Menu_Flatten" xml:space="preserve"><value>Flatten curved page</value></data>
   <data name="Ribbon_Flatten" xml:space="preserve"><value>Flatten</value></data>
-  <data name="Page_Flatten_Tooltip" xml:space="preserve"><value>Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine. Reads the page's text to find its lines.</value></data>
+  <data name="Page_Flatten_Tooltip" xml:space="preserve"><value>Pulls the lines of a book page or a thick booklet straight where the page bends towards the spine, widens the squeezed text there and lifts the shadow. Reads the page's text to find its lines.</value></data>
   <data name="Busy_Flatten" xml:space="preserve"><value>Flattening the page …</value></data>
   <data name="Msg_PageFlattened_Title" xml:space="preserve"><value>Page flattened</value></data>
-  <data name="Msg_PageFlattened" xml:space="preserve"><value>The lines on the page are straight now.</value></data>
+  <data name="Msg_PageFlattened" xml:space="preserve"><value>The page is flattened: the lines are straight and the shadow at the spine is lifted.</value></data>
   <data name="Msg_PageFlat_Title" xml:space="preserve"><value>The page is flat</value></data>
   <data name="Msg_PageFlat" xml:space="preserve"><value>The lines on this page are straight already. For a page that is crooked as a whole, use Straighten page.</value></data>
   <data name="Msg_FlattenNoText_Title" xml:space="preserve"><value>Not enough text</value></data>

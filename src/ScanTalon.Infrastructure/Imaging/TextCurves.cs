@@ -99,9 +99,13 @@ internal static class TextCurves
         return curves.OrderBy(c => c.Target).ToList();
     }
 
-    /// <summary>The typical bend of the lines, as a share of their letter height: 0 for a flat page.</summary>
+    /// <summary>
+    /// How bent the lines are, as a share of their letter height: 0 for a flat page. The upper quartile, not the
+    /// median: towards the spine the lines far from the middle of the page bend most, and those close to it
+    /// hardly, so half the lines may look straight on a page that clearly needs flattening.
+    /// </summary>
     public static double Bend(IReadOnlyList<TextCurve> curves) =>
-        curves.Count == 0 ? 0 : curves.Select(c => c.Bow() / c.Height).Order().ElementAt(curves.Count / 2);
+        curves.Count == 0 ? 0 : curves.Select(c => c.Bow() / c.Height).Order().ElementAt(curves.Count * 3 / 4);
 
     /// <summary>Least-squares polynomial of <paramref name="degree"/> through the points, x divided by <paramref name="scale"/>.</summary>
     internal static double[] Fit(IReadOnlyList<(double X, double Y)> points, int degree, double scale)

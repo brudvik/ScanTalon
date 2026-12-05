@@ -52,7 +52,12 @@ internal sealed class WindowsPageImageProcessor : IPageImageProcessor
         await Task.Run(() =>
         {
             if (mode == CleanupMode.BlackAndWhite) ImageCleaner.BlackAndWhite(image.Pixels, image.Width, image.Height, resolution);
-            else ImageCleaner.WhitenPaper(image.Pixels);
+            else
+            {
+                // Shadow first (a spine, a fold, uneven light), so the paper is even before its level is set.
+                ShadowLifter.Lift(image.Pixels, image.Width, image.Height);
+                ImageCleaner.WhitenPaper(image.Pixels);
+            }
         }, cancellationToken);
         await WindowsImageCodec.SaveJpegAsync(image, resolution, targetPath, cancellationToken);
     }
