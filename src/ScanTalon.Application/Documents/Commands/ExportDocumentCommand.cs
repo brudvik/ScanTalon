@@ -15,6 +15,7 @@ namespace ScanTalon.Application.Documents.Commands;
 /// </param>
 /// <param name="PageIds">The pages to save, in document order; null saves every page. Used when a stack is split into several files.</param>
 /// <param name="AppendToExisting">Add the pages to the end of the PDF at <paramref name="Path"/> instead of replacing it (PDF only).</param>
+/// <param name="Details">Title, author and password of a PDF; ignored for image formats.</param>
 /// <remarks>
 /// Text recognition runs here, at export, rather than right after scanning: it is slow, and a page
 /// may still be rotated, straightened or deleted before the document is saved. Results are cached
@@ -26,7 +27,8 @@ public sealed record ExportDocumentCommand(
     ImageQuality Quality = ImageQuality.Original,
     string? OcrLanguage = null,
     IReadOnlyList<Guid>? PageIds = null,
-    bool AppendToExisting = false) : IRequest<ExportResult>;
+    bool AppendToExisting = false,
+    PdfDetails? Details = null) : IRequest<ExportResult>;
 
 /// <summary>What an export produced.</summary>
 /// <param name="Files">The files written: one for PDF and TIFF, one per page for JPEG and PNG.</param>
@@ -113,7 +115,7 @@ internal sealed class ExportDocumentHandler(
             pdfPages.Add(new ExportPage(pages[i], text));
         }
 
-        var options = new PdfExportOptions(request.Format == DocumentFormat.PdfA, request.Quality, request.AppendToExisting);
+        var options = new PdfExportOptions(request.Format == DocumentFormat.PdfA, request.Quality, request.AppendToExisting, request.Details);
         await pdfExporter.ExportAsync(pdfPages, request.Path, options, cancellationToken);
         return new ExportResult([request.Path], pages.Count, words);
     }

@@ -75,6 +75,7 @@ public sealed partial class MainViewModel
         var format = Format;
         var quality = Quality;
         var searchable = SearchableLanguage;
+        var details = CurrentPdfDetails();
         // The text is read for the name whenever the pattern needs it and Windows can read text,
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
         var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
@@ -98,7 +99,7 @@ public sealed partial class MainViewModel
             try
             {
                 foreach (var (part, path) in targets)
-                    results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds), ct));
+                    results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds, Details: details), ct));
             }
             catch when (results.Count > 0)
             {

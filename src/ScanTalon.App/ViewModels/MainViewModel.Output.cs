@@ -71,6 +71,9 @@ public sealed partial class MainViewModel
     {
         if (value is not null) _settings.Format = value.Value;
         OnPropertyChanged(nameof(FileNameExample)); // the extension changes
+        OnPropertyChanged(nameof(CanUsePdfPassword));
+        OnPropertyChanged(nameof(HasPdfPassword));
+        OnPropertyChanged(nameof(PdfDetailsSummary));
         _ = UpdateSizeEstimateAsync();
     }
 

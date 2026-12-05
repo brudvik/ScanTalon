@@ -58,8 +58,18 @@ internal sealed class PdfSharpExporter : IPdfExporter
     {
         var appending = options.AppendToExisting && File.Exists(path);
         using var pdf = appending ? OpenForAppend(path) : new PdfDocument();
-        if (!appending) pdf.Info.Title = Path.GetFileNameWithoutExtension(path);
+        var details = options.Details ?? new PdfDetails();
+        if (!appending || !string.IsNullOrWhiteSpace(details.Title))
+            pdf.Info.Title = string.IsNullOrWhiteSpace(details.Title) ? Path.GetFileNameWithoutExtension(path) : details.Title.Trim();
+        if (!string.IsNullOrWhiteSpace(details.Author)) pdf.Info.Author = details.Author.Trim();
         pdf.Info.Creator = "ScanTalon";
+        // PDF/A must open without a password, so there it is left out (the app also hides the field).
+        if (details.HasPassword && !options.PdfA)
+        {
+            pdf.SecuritySettings.UserPassword = details.Password;
+            pdf.SecuritySettings.OwnerPassword = details.Password;
+            pdf.SecurityHandler.SetEncryptionToV5();
+        }
 
         // PDF/A only for a new file: pages added to an existing PDF follow that file's own rules.
         StructureBuilder? structure = null;

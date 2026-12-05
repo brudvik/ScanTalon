@@ -356,4 +356,10 @@
   <data name="Msg_TextSaved_Title" xml:space="preserve"><value>Teksten er lagret</value></data>
   <data name="Msg_NoText_Title" xml:space="preserve"><value>Fant ingen tekst</value></data>
   <data name="Msg_NoText" xml:space="preserve"><value>Windows fant ingen tekst på disse sidene. Er tekstspråket under Etterbehandling riktig?</value></data>
+  <data name="Output_PdfDetails" xml:space="preserve"><value>PDF-detaljer</value></data>
+  <data name="Output_PdfTitle" xml:space="preserve"><value>Tittel</value></data>
+  <data name="Output_PdfTitle_Placeholder" xml:space="preserve"><value>Filnavnet</value></data>
+  <data name="Output_PdfAuthor" xml:space="preserve"><value>Forfatter</value></data>
+  <data name="Output_PdfPassword" xml:space="preserve"><value>Passord</value></data>
+  <data name="Output_PdfPassword_Hint" xml:space="preserve"><value>Kreves for å åpne PDF-en. Lagres ikke noe sted: skriv det ned, for et glemt passord kan ikke hentes tilbake. Ikke mulig for PDF/A.</value></data>
 </root>

@@ -33,6 +33,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Splitting.cs</c> – splitting a stack into several files.</item>
 ///   <item><c>MainViewModel.Undo.cs</c> – undo and redo.</item>
 ///   <item><c>MainViewModel.Cleanup.cs</c> – white paper, black and white, and selecting every page.</item>
+///   <item><c>MainViewModel.PdfDetails.cs</c> – title, author and password of a saved PDF.</item>
 ///   <item><c>MainViewModel.Text.cs</c> – copying the recognised text, or saving it as a .txt file.</item>
 ///   <item><c>MainViewModel.Upright.cs</c> – turning pages whose text is upside down or sideways.</item>
 ///   <item><c>MainViewModel.Recovery.cs</c> – restoring the pages of a run that crashed.</item>
@@ -88,6 +89,7 @@ public sealed partial class MainViewModel : ObservableObject,
         CutOutPhotos = _settings.CutOutPhotos;
         SearchablePdf = _settings.SearchablePdf;
         TurnUpright = _settings.TurnUpright;
+        PdfAuthor = _settings.PdfAuthor;
         LoadOutputSettings();
         LoadNamingSettings();
         LoadSplitSettings();

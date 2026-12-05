@@ -14,7 +14,25 @@ public sealed record ExportPage(ScannedPage Page, RecognizedText? Text);
 /// Add the pages at the end of the PDF that is already at the path, keeping its own pages as they are,
 /// instead of replacing the file.
 /// </param>
-public sealed record PdfExportOptions(bool PdfA = false, ImageQuality Quality = ImageQuality.Original, bool AppendToExisting = false);
+/// <param name="Details">Title, author and password; null for none (the title is then the file name).</param>
+public sealed record PdfExportOptions(
+    bool PdfA = false, ImageQuality Quality = ImageQuality.Original, bool AppendToExisting = false, PdfDetails? Details = null);
+
+/// <summary>What a PDF tells about itself, and who may open it.</summary>
+/// <param name="Title">The title PDF viewers show in the window and in the file's properties; empty uses the file name.</param>
+/// <param name="Author">The author in the file's properties, e.g. the user's or the company's name; empty for none.</param>
+/// <param name="Password">
+/// A password needed to open the file (AES-256 encryption); empty for none. Not allowed in PDF/A, which
+/// must stay readable without one, so it is ignored there.
+/// </param>
+public sealed record PdfDetails(string? Title = null, string? Author = null, string? Password = null)
+{
+    /// <summary>Whether a password is set.</summary>
+    public bool HasPassword => !string.IsNullOrEmpty(Password);
+
+    /// <summary>Hides the password, so it never ends up in a log.</summary>
+    public override string ToString() => $"PdfDetails {{ Title = {Title}, Author = {Author}, Password = {(HasPassword ? "***" : "")} }}";
+}
 
 /// <summary>Writes the document as a PDF file.</summary>
 public interface IPdfExporter
