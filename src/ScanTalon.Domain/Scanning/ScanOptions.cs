@@ -2,8 +2,8 @@ namespace ScanTalon.Domain.Scanning;
 
 /// <summary>What to do with pages after they are scanned.</summary>
 /// <param name="RemoveBlankPages">
-/// Drop blank pages. Only applied to the feeder: a page put on the glass is always wanted. In duplex
-/// mode blank pages are removed only after the backs are merged in, so the front/back pairs do not shift.
+/// Drop blank pages. Only applied to the feeder: a page put on the glass is always wanted. In two-pass
+/// duplex blank pages are removed only after the backs are merged in, so the front/back pairs do not shift.
 /// </param>
 /// <param name="Straighten">Straighten pages that were fed in slightly skewed.</param>
 public sealed record ScanOptions(bool RemoveBlankPages = false, bool Straighten = false)

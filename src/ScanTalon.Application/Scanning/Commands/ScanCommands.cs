@@ -7,11 +7,18 @@ using MediatR;
 
 namespace ScanTalon.Application.Scanning.Commands;
 
-/// <summary>Scans pages and appends them to the document. From the feeder this is every sheet loaded.</summary>
+/// <summary>
+/// Scans pages and appends them to the document. From the feeder this is every sheet loaded, on both
+/// sides when <see cref="ScanSettings.Duplex"/> is set (a feeder that scans two-sided in one pass).
+/// </summary>
 /// <param name="Scanner">The scanner's eSCL root.</param>
-/// <param name="Settings">Source, colour mode, resolution, intent and area.</param>
+/// <param name="Settings">Source, colour mode, resolution, intent, area and one-pass duplex.</param>
 /// <param name="Options">Blank-page removal and straightening; null for none.</param>
-public sealed record ScanPagesCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null) : IRequest<ScanResult>;
+/// <param name="RotateBacks180">
+/// For a one-pass duplex scan: turn every back side (every second page) upside down, for originals
+/// printed to flip on the short edge. Ignored without <see cref="ScanSettings.Duplex"/>.
+/// </param>
+public sealed record ScanPagesCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null, bool RotateBacks180 = false) : IRequest<ScanResult>;
 
 /// <summary>First step of duplex: scans the front sides of the stack in the feeder.</summary>
 /// <param name="Scanner">The scanner's eSCL root.</param>
@@ -63,7 +70,10 @@ internal sealed class ScanCommandHandlers(
     IRequestHandler<ScanDuplexBacksCommand, ScanResult>,
     IRequestHandler<CancelDuplexCommand>
 {
-    /// <summary>Scans single-sided and appends each page to the document as it arrives.</summary>
+    /// <summary>
+    /// Scans in one job and appends each page to the document as it arrives. With one-pass duplex the
+    /// pages already come in reading order (front, back, front, …), so no merging is needed.
+    /// </summary>
     /// <param name="request">Scanner, settings and options.</param>
     /// <param name="cancellationToken">Stops the scan; pages already added stay in the document.</param>
     /// <returns>The number of pages scanned, removed as blank and straightened.</returns>
@@ -78,6 +88,8 @@ internal sealed class ScanCommandHandlers(
         await foreach (var page in ScanToStoreAsync(request.Scanner, request.Settings, cancellationToken))
         {
             count++;
+            // Count delivered pages, not kept ones: the even ones are backs even if a blank page was dropped.
+            if (request.Settings.Duplex && request.RotateBacks180 && count % 2 == 0) page.Rotate(180);
             // Blank pages are only dropped from the feeder; a page on the glass was put there on purpose.
             var result = await ProcessOrDiscardAsync(page, options, allowRemove: fromFeeder, cancellationToken);
             if (result.Removed)

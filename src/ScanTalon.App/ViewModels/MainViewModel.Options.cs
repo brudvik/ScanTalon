@@ -38,7 +38,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The chosen source.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten), nameof(IsDuplexMode), nameof(SettingsSummary))]
+    [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten), nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
     public partial Option<ScanSource>? SelectedSource { get; set; }
 
@@ -67,9 +67,9 @@ public sealed partial class MainViewModel
     /// <summary>True when scanning from the glass.</summary>
     public bool IsPlaten => SelectedSource?.Value == ScanSource.Platen;
 
-    /// <summary>Two-sided scanning in two passes (the feeder itself is single-sided).</summary>
+    /// <summary>Two-sided scanning: in one pass when the feeder can (<see cref="HasDuplexFeeder"/>), otherwise in two.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDuplexMode), nameof(SettingsSummary))]
+    [NotifyPropertyChangedFor(nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
     public partial bool IsDuplex { get; set; }
 
@@ -197,6 +197,7 @@ public sealed partial class MainViewModel
             SelectedColorMode?.Value ?? ColorMode.Color,
             SelectedResolution?.Value ?? 300,
             SelectedIntent?.Value ?? ScanIntent.Document,
-            region.ClampTo(input.MaxWidth, input.MaxHeight));
+            region.ClampTo(input.MaxWidth, input.MaxHeight),
+            Duplex: IsOnePassDuplex);
     }
 }

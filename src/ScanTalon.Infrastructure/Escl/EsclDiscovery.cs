@@ -6,26 +6,29 @@ using Zeroconf;
 namespace ScanTalon.Infrastructure.Escl;
 
 /// <summary>
-/// Finds eSCL scanners on the local network by asking for the <c>_uscan._tcp</c> mDNS (Bonjour) service,
-/// the service type that AirScan and Mopria scanners advertise.
+/// Finds eSCL scanners on the local network by asking for the mDNS (Bonjour) services that AirScan and
+/// Mopria scanners advertise: <c>_uscan._tcp</c> (eSCL over HTTP) and <c>_uscans._tcp</c> (over HTTPS).
 /// </summary>
 /// <remarks>
-/// Only <c>_uscan</c> (eSCL over plain HTTP) is searched for, not <c>_uscans</c> (HTTPS); the client talks
-/// plain HTTP to the scanner on the local network.
+/// Some scanners offer only HTTPS, many only HTTP, and some both. A scanner that offers both is listed
+/// once, with HTTP (see <see cref="PreferOnePerHost"/>).
 /// </remarks>
 internal sealed class EsclDiscovery(ILogger<EsclDiscovery> logger) : IScannerDiscovery
 {
     /// <summary>The DNS-SD service type of eSCL over HTTP, fully qualified as Zeroconf expects it.</summary>
-    private const string Service = "_uscan._tcp.local.";
+    private const string HttpService = "_uscan._tcp.local.";
+
+    /// <summary>The DNS-SD service type of eSCL over HTTPS.</summary>
+    private const string HttpsService = "_uscans._tcp.local.";
 
     /// <summary>
-    /// Sends an mDNS query and turns every answering scanner into a <see cref="ScannerInfo"/> with its
-    /// eSCL base address (IP address, port and the resource path from the TXT record).
+    /// Sends an mDNS query for both services and turns every answer into a <see cref="ScannerInfo"/> with
+    /// its eSCL base address (scheme, IP address, port and the resource path from the TXT record).
     /// </summary>
     /// <param name="timeout">How long to listen for answers per query.</param>
     /// <param name="cancellationToken">Stops the search.</param>
     /// <returns>
-    /// The scanners found, one per base address; an empty list when none answered or the search failed
+    /// The scanners found, one per device; an empty list when none answered or the search failed
     /// (a failure is logged, not thrown, because the user can still type the address).
     /// </returns>
     /// <exception cref="OperationCanceledException">The search was cancelled.</exception>
@@ -33,29 +36,34 @@ internal sealed class EsclDiscovery(ILogger<EsclDiscovery> logger) : IScannerDis
     {
         try
         {
-            // mDNS runs over UDP multicast and the first query is often lost (the test scanner answered
+            // mDNS runs over UDP multicast and the first query is often lost (a real scanner answered
             // only on a retry), so ask more than once before concluding there is no scanner.
-            var hosts = await ZeroconfResolver.ResolveAsync(Service, timeout, retries: 2, retryDelayMilliseconds: 500, cancellationToken: cancellationToken);
+            var hosts = await ZeroconfResolver.ResolveAsync([HttpService, HttpsService], timeout, retries: 2,
+                retryDelayMilliseconds: 500, cancellationToken: cancellationToken);
             var scanners = new List<ScannerInfo>();
             foreach (var host in hosts)
             {
                 // Zeroconf keys the services by full instance name, not by service type,
                 // e.g. "Example MFP 1000 Series [1A2B3C]._uscan._tcp.local.", so match the suffix.
-                var service = host.Services
-                    .FirstOrDefault(s => s.Key.EndsWith(Service, StringComparison.OrdinalIgnoreCase)).Value;
-                if (service is null) continue;
+                foreach (var (key, service) in host.Services)
+                {
+                    var scheme = key.EndsWith(HttpsService, StringComparison.OrdinalIgnoreCase) ? "https"
+                        : key.EndsWith(HttpService, StringComparison.OrdinalIgnoreCase) ? "http"
+                        : null;
+                    if (scheme is null) continue;
 
-                // TXT record keys from the Mopria/AirScan spec: "rs" is the resource path (normally "eSCL"),
-                // "ty" the human-readable make and model. Both are optional, hence the fallbacks.
-                var properties = service.Properties.SelectMany(p => p).ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
-                // An empty value counts as missing; an empty "rs" would give the URI a double slash.
-                var resourcePath = NonEmpty(properties.GetValueOrDefault("rs")) ?? "eSCL";
-                var name = NonEmpty(properties.GetValueOrDefault("ty")) ?? host.DisplayName;
-                var uri = ScannerAddress.Build(host.IPAddress, service.Port, resourcePath);
-                scanners.Add(new ScannerInfo(name, uri));
+                    // TXT record keys from the Mopria/AirScan spec: "rs" is the resource path (normally "eSCL"),
+                    // "ty" the human-readable make and model. Both are optional, hence the fallbacks.
+                    var properties = service.Properties.SelectMany(p => p)
+                        .GroupBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+                        .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);
+                    // An empty value counts as missing; an empty "rs" would give the URI a double slash.
+                    var resourcePath = NonEmpty(properties.GetValueOrDefault("rs")) ?? "eSCL";
+                    var name = NonEmpty(properties.GetValueOrDefault("ty")) ?? host.DisplayName;
+                    scanners.Add(new ScannerInfo(name, ScannerAddress.Build(host.IPAddress, service.Port, resourcePath, scheme)));
+                }
             }
-            // A scanner may answer on several interfaces or in several retries.
-            return scanners.DistinctBy(s => s.BaseUri).ToList();
+            return PreferOnePerHost(scanners);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -63,6 +71,22 @@ internal sealed class EsclDiscovery(ILogger<EsclDiscovery> logger) : IScannerDis
             return [];
         }
     }
+
+    /// <summary>
+    /// Keeps one address per device: HTTP when the device offers both HTTP and HTTPS, otherwise the one it offers.
+    /// </summary>
+    /// <param name="found">Every answer, possibly with the same address several times (several interfaces or retries).</param>
+    /// <returns>One scanner per host, in the order the hosts were first found.</returns>
+    /// <remarks>
+    /// HTTP wins because it is the path most scanners are tested with and it avoids the certificate
+    /// question entirely; on the local network the scan data is no more exposed than with a printer job.
+    /// HTTPS-only scanners still work, through <see cref="LocalCertificatePolicy"/>.
+    /// </remarks>
+    public static IReadOnlyList<ScannerInfo> PreferOnePerHost(IEnumerable<ScannerInfo> found) =>
+        found
+            .GroupBy(s => s.BaseUri.Host, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.FirstOrDefault(s => s.BaseUri.Scheme == Uri.UriSchemeHttp) ?? g.First())
+            .ToList();
 
     /// <summary>The value, or null when it is missing or only whitespace.</summary>
     private static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
@@ -92,6 +116,14 @@ public static class ScannerAddress
         uri = Build(parsed.Host, parsed.Port, path.Length == 0 ? "eSCL" : path, parsed.Scheme);
         return true;
     }
+
+    /// <summary>
+    /// The same scanner over HTTPS on the default port, for an address typed without a scheme that does
+    /// not answer over HTTP: some scanners speak eSCL over HTTPS only.
+    /// </summary>
+    /// <param name="uri">A base address from <see cref="TryParse"/> or <see cref="Build"/>.</param>
+    /// <returns>The base address with scheme https, port 443 and the same resource path.</returns>
+    public static Uri WithHttps(Uri uri) => Build(uri.Host, 443, uri.AbsolutePath, "https");
 
     /// <summary>Builds the base address <c>{scheme}://{host}:{port}/{resourcePath}/</c>.</summary>
     /// <param name="host">Host name or IP address.</param>

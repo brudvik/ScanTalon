@@ -26,23 +26,27 @@ public sealed partial class MainViewModel
 
     private bool CanScanAtAll() => !IsBusy && Capabilities is not null && SelectedSource is not null;
 
-    private bool CanScanSingle() => CanScanAtAll() && !(IsFeeder && IsDuplex);
+    /// <summary>"Scan": anything but a two-pass duplex scan, which has its own two commands.</summary>
+    private bool CanScanSingle() => CanScanAtAll() && !IsDuplexMode;
 
-    private bool CanScanFronts() => CanScanAtAll() && IsFeeder && IsDuplex;
+    private bool CanScanFronts() => CanScanAtAll() && IsDuplexMode;
 
     private bool CanScanBacks() => CanScanFronts() && IsAwaitingBacks;
 
     /// <summary>
-    /// Scans one page from the glass, or every sheet in the feeder. Pages appear in the list as they
-    /// arrive, so the small progress pill is used instead of covering the view.
+    /// Scans one page from the glass, or every sheet in the feeder (both sides at once with a two-sided
+    /// feeder). Pages appear in the list as they arrive, so progress is shown in the status bar only.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanScanSingle))]
     private Task ScanAsync()
     {
-        Func<string> busy = IsFeeder ? () => Strings.Busy_ScanFeeder : () => Strings.Busy_Scan;
+        Func<string> busy = IsOnePassDuplex ? () => Strings.Busy_ScanDuplex
+            : IsFeeder ? () => Strings.Busy_ScanFeeder
+            : () => Strings.Busy_Scan;
         return RunAsync(busy, async ct =>
         {
-            var result = await _mediator.Send(new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions()), ct);
+            var command = new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions(), RotateBacks180);
+            var result = await _mediator.Send(command, ct);
             CloseInfo();
 
             // A single page from the glass needs no message: it is right there in the list.

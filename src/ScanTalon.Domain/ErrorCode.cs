@@ -32,6 +32,9 @@ public enum ErrorCode
     /// <summary>Duplex scanning was asked for from the glass, which cannot turn the paper.</summary>
     DuplexNeedsFeeder,
 
+    /// <summary>A one-pass two-sided scan was asked for, but the scanner's feeder scans one side only.</summary>
+    DuplexNotSupported,
+
     /// <summary>Export was asked for without a file name.</summary>
     SaveLocationMissing,
 

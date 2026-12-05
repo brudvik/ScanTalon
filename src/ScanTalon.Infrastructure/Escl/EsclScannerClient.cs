@@ -10,8 +10,8 @@ using Microsoft.Extensions.Logging;
 namespace ScanTalon.Infrastructure.Escl;
 
 /// <summary>
-/// Talks to a network scanner over eSCL (AirScan/Mopria), the plain HTTP + XML protocol that
-/// most current network scanners speak.
+/// Talks to a network scanner over eSCL (AirScan/Mopria), the HTTP + XML protocol that most current
+/// network scanners speak, over plain HTTP or HTTPS (see <see cref="LocalCertificatePolicy"/>).
 /// </summary>
 /// <remarks>
 /// <para>The protocol flow, relative to the scanner's base address (normally <c>http://host/eSCL/</c>):</para>
@@ -34,7 +34,7 @@ namespace ScanTalon.Infrastructure.Escl;
 /// Idle, so creating a job is retried for up to 30 seconds.</item>
 /// </list>
 /// </remarks>
-internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, ILogger<EsclScannerClient> logger) : IScannerClient
+internal sealed partial class EsclScannerClient(IHttpClientFactory httpClientFactory, ILogger<EsclScannerClient> logger) : IScannerClient
 {
     /// <summary>Name of the <see cref="HttpClient"/> configuration registered in <see cref="DependencyInjection"/>.</summary>
     public const string HttpClientName = "escl";
@@ -93,7 +93,8 @@ internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, IL
     /// <param name="cancellationToken">Cancels the scan; the job is then ended on the scanner.</param>
     /// <returns>The pages, in scan order.</returns>
     /// <exception cref="DomainException">
-    /// The scanner has no such source (<see cref="ErrorCode.NoFeeder"/>, <see cref="ErrorCode.NoPlaten"/>), is busy,
+    /// The scanner has no such source (<see cref="ErrorCode.NoFeeder"/>, <see cref="ErrorCode.NoPlaten"/>), cannot scan
+    /// both sides in one pass (<see cref="ErrorCode.DuplexNotSupported"/>), is busy,
     /// rejected the settings, timed out, stopped (e.g. paper jam) or delivered no page at all
     /// (<see cref="ErrorCode.NoPagesFromFeeder"/>, <see cref="ErrorCode.NoImageReceived"/>).
     /// </exception>
@@ -109,6 +110,9 @@ internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, IL
         var capabilities = await GetCapabilitiesAsync(scanner, cancellationToken);
         var input = capabilities.For(settings.Source)
                     ?? throw new DomainException(settings.Source == ScanSource.Feeder ? ErrorCode.NoFeeder : ErrorCode.NoPlaten);
+        // Asking a one-sided feeder for both sides would be ignored or refused, depending on the scanner.
+        if (settings.Duplex && !input.SupportsDuplex)
+            throw new DomainException(settings.Source == ScanSource.Feeder ? ErrorCode.DuplexNotSupported : ErrorCode.DuplexNeedsFeeder);
         // A region larger than the source (e.g. Letter on an A4-wide feeder) would be rejected or cropped
         // unpredictably by the scanner, so keep it within what the source reports.
         settings = settings with { Region = settings.Region.ClampTo(input.MaxWidth, input.MaxHeight) };
@@ -259,39 +263,4 @@ internal sealed class EsclScannerClient(IHttpClientFactory httpClientFactory, IL
             logger.LogInformation("Could not end scan job {Job}: {Message}", job, ex.Message);
         }
     }
-
-    /// <summary>GETs an XML resource; a non-success status counts as unreachable.</summary>
-    private Task<string> GetStringAsync(Uri uri, CancellationToken cancellationToken) =>
-        CallAsync(uri, http => http.GetStringAsync(uri, cancellationToken), cancellationToken);
-
-    /// <summary>Runs one HTTP call, turning network failures into domain errors the app can show.</summary>
-    /// <param name="uri">The URI called, named in the error.</param>
-    /// <param name="call">The call, given a client from the factory.</param>
-    /// <param name="cancellationToken">The caller's token, to tell its cancellation apart from a timeout.</param>
-    /// <exception cref="DomainException">
-    /// <see cref="ErrorCode.ScannerUnreachable"/> on a connection error;
-    /// <see cref="ErrorCode.ScannerNoAnswer"/> when the HttpClient timeout expired.
-    /// </exception>
-    private async Task<T> CallAsync<T>(Uri uri, Func<HttpClient, Task<T>> call, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await call(Http());
-        }
-        catch (HttpRequestException ex)
-        {
-            throw new DomainException(ErrorCode.ScannerUnreachable, uri.Host, ex.Message);
-        }
-        // HttpClient reports its own timeout as a TaskCanceledException; tell that apart from the caller cancelling.
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new DomainException(ErrorCode.ScannerNoAnswer, uri.Host);
-        }
-    }
-
-    /// <summary>
-    /// Gets an <see cref="HttpClient"/> from the factory per call, as recommended: the factory pools the
-    /// handlers, so this is cheap and DNS changes are picked up.
-    /// </summary>
-    private HttpClient Http() => httpClientFactory.CreateClient(HttpClientName);
 }

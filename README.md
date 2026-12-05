@@ -6,10 +6,12 @@ Built and tested against a current multifunction printer, and it should work wit
 
 ## Features
 
-- Finds scanners on the network automatically (mDNS `_uscan._tcp`), or add one by IP address
+- Finds scanners on the network automatically, over HTTP and HTTPS (mDNS `_uscan._tcp` and `_uscans._tcp`), or add one by
+  IP address. Self-signed scanner certificates are accepted for local addresses only.
 - Glass (up to 1200 dpi) and document feeder (up to 35 sheets, max 300 dpi)
 - **Preview with cropping**: a quick 75 dpi scan of the glass; drag to mark the area
-- **Two-sided with the feeder**: scan the fronts, turn the stack, scan the backs, and the pages are merged in the right order
+- **Two-sided with the feeder**: in one pass when the feeder can scan both sides; otherwise scan the fronts, turn the
+  stack, scan the backs, and the pages are merged in the right order
 - **Multi-page PDF**: rotate, move (also by drag and drop) and delete pages, and save as one PDF.
   The JPEGs are embedded without recompression.
 - **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image

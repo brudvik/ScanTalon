@@ -55,7 +55,7 @@
   <data name="Resolution_Dpi" xml:space="preserve"><value>{0} dpi</value></data>
   <data name="Duplex_Toggle" xml:space="preserve"><value>Tosidig (snu bunken)</value></data>
   <data name="Duplex_BacksUpsideDown" xml:space="preserve"><value>Baksidene blir opp ned</value></data>
-  <data name="Duplex_BacksUpsideDown_Tooltip" xml:space="preserve"><value>Kryss av hvis du snur bunken over kortsiden i stedet for langsiden.</value></data>
+  <data name="Duplex_BacksUpsideDown_Tooltip" xml:space="preserve"><value>Kryss av hvis baksidene kommer opp ned: når du snur bunken over kortsiden, eller originalene er skrevet ut for å vendes på kortsiden.</value></data>
   <data name="Duplex_Pending" xml:space="preserve"><value>{0} forsider venter på baksider</value></data>
   <data name="Duplex_PendingOne" xml:space="preserve"><value>{0} forside venter på baksiden</value></data>
   <data name="Post_Title" xml:space="preserve"><value>Etterbehandling</value></data>
@@ -135,6 +135,7 @@
   <data name="Error_DuplexNotStarted" xml:space="preserve"><value>Ingen tosidig skanning er startet.</value></data>
   <data name="Error_NoBacksScanned" xml:space="preserve"><value>Ingen baksider ble skannet.</value></data>
   <data name="Error_DuplexNeedsFeeder" xml:space="preserve"><value>Tosidig skanning bruker dokumentmateren.</value></data>
+  <data name="Error_DuplexNotSupported" xml:space="preserve"><value>Dokumentmateren på denne skanneren skanner bare én side. Bruk tosidig skanning ved å snu bunken.</value></data>
   <data name="Error_SaveLocationMissing" xml:space="preserve"><value>Velg hvor PDF-en skal lagres.</value></data>
   <data name="Error_DocumentEmpty" xml:space="preserve"><value>Dokumentet har ingen sider ennå.</value></data>
   <data name="Error_NoPlaten" xml:space="preserve"><value>Skanneren har ingen glassplate.</value></data>
@@ -216,4 +217,6 @@
   <data name="About_Version" xml:space="preserve"><value>Versjon {0}</value></data>
   <data name="About_Text" xml:space="preserve"><value>Skanner fra nettverksskannere over eSCL og lagrer sidene som søkbare PDF-er.</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Lukk</value></data>
+  <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Tosidig</value></data>
+  <data name="Busy_ScanDuplex" xml:space="preserve"><value>Skanner begge sider fra dokumentmateren …</value></data>
 </root>

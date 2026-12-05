@@ -88,7 +88,7 @@
                     <!-- Duplex, only for the feeder -->
                     <StackPanel Visibility="{Binding IsFeeder, Converter={StaticResource BoolToVisibility}}">
                         <Separator Margin="0,16,0,8" />
-                        <ui:ToggleSwitch Content="{loc:Tr Duplex_Toggle}" IsChecked="{Binding IsDuplex}" />
+                        <ui:ToggleSwitch Content="{Binding DuplexToggleText}" IsChecked="{Binding IsDuplex}" />
                         <CheckBox Margin="0,8,0,0" Content="{loc:Tr Duplex_BacksUpsideDown}"
                                   ToolTip="{loc:Tr Duplex_BacksUpsideDown_Tooltip}"
                                   IsChecked="{Binding RotateBacks180}"

@@ -28,7 +28,13 @@ public static class DependencyInjection
         // A 600 dpi page can take well over a minute before NextDocument returns its body, so the
         // HttpClient timeout is generous. Waiting while the scanner answers 503 ("not ready yet")
         // is limited separately by the client itself, per page.
-        services.AddHttpClient(EsclScannerClient.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(5));
+        // Scanners on HTTPS (_uscans) present self-signed certificates; LocalCertificatePolicy accepts
+        // those only from hosts on the local network.
+        services.AddHttpClient(EsclScannerClient.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(5))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (request, _, _, errors) => LocalCertificatePolicy.Accept(request.RequestUri, errors)
+            });
 
         services.AddSingleton<IScannerClient, EsclScannerClient>();
         services.AddSingleton<IScannerDiscovery, EsclDiscovery>();

@@ -8,8 +8,9 @@ namespace ScanTalon.Domain.Scanning;
 /// <param name="Resolutions">Supported resolutions in dots per inch.</param>
 /// <param name="ColorModes">Supported colour modes.</param>
 /// <param name="SupportsDuplex">
-/// True when the source can scan both sides in one pass. False for many
-/// feeders, which is why the application scans duplex in two passes (fronts, then the turned stack).
+/// True when the source can scan both sides in one pass (eSCL <c>AdfDuplexInputCaps</c>); the app then
+/// scans two-sided in a single job. False for many feeders, which are scanned two-sided in two passes
+/// instead (fronts, then the turned stack).
 /// </param>
 public sealed record InputCapabilities(
     int MinWidth,

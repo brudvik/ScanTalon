@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
 
     /// <summary>What the connected scanner can do; null until connected. The scan options are built from it.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDuplexFeeder), nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(DuplexToggleText), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
     public partial ScannerCapabilities? Capabilities { get; set; }
 
@@ -113,20 +114,59 @@ public sealed partial class MainViewModel
 
     private bool CanSearch() => !IsBusy;
 
-    /// <summary>Connects to the address the user typed (an IP address, a host name or a full eSCL URL).</summary>
+    /// <summary>
+    /// Connects to the address the user typed (an IP address, a host name or a full eSCL URL). An
+    /// address without a scheme is tried over HTTP first and then over HTTPS, since some scanners
+    /// speak eSCL over HTTPS only.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanSearch))]
-    private void ConnectManual()
+    private async Task ConnectManualAsync()
     {
-        if (!ScannerAddress.TryParse(ManualAddress, out var uri))
+        var typed = ManualAddress;
+        if (!ScannerAddress.TryParse(typed, out var uri))
         {
             ShowWarning(() => Strings.Msg_InvalidAddress_Title, () => Strings.Msg_InvalidAddress);
             return;
         }
 
+        ManualAddress = "";
+        if (!typed.Contains("://", StringComparison.Ordinal))
+        {
+            SetScannerStatus(() => Strings.Status_Connecting);
+            uri = await ReachableAddressAsync(uri);
+        }
+
         var scanner = Scanners.FirstOrDefault(s => s.BaseUri == uri) ?? new ScannerInfo(uri.Host, uri);
         if (!Scanners.Contains(scanner)) Scanners.Add(scanner);
         SelectedScanner = scanner;
-        ManualAddress = "";
+    }
+
+    /// <summary>
+    /// <paramref name="http"/> when the scanner answers there, else its HTTPS address when that answers.
+    /// When neither does, <paramref name="http"/>, so connecting reports the usual error for it.
+    /// </summary>
+    /// <remarks>The capabilities read here are cached by the client, so connecting afterwards costs nothing.</remarks>
+    private async Task<Uri> ReachableAddressAsync(Uri http)
+    {
+        try
+        {
+            await _mediator.Send(new GetScannerCapabilitiesQuery(http));
+            return http;
+        }
+        // Any failure counts: no answer, but also a web page instead of eSCL (port 80 serving the printer's site).
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            var https = ScannerAddress.WithHttps(http);
+            try
+            {
+                await _mediator.Send(new GetScannerCapabilitiesQuery(https));
+                return https;
+            }
+            catch (Exception inner) when (inner is not OperationCanceledException)
+            {
+                return http;
+            }
+        }
     }
 
     /// <summary>True while a timer-driven status request is still waiting for an answer.</summary>

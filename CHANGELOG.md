@@ -26,6 +26,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - The window opens centered on the screen with the size it had last time (also maximised).
 - The scanner list shows name and IP address on separate lines.
 - Repository rules enforced by tests: no file over 300 lines, XML documentation on every type and non-private member, no Norwegian text outside the resource files, and both languages complete (same keys and placeholders, a text for every error code, no missing or unused keys). See `CONTRIBUTING.md`.
+- **HTTPS scanners:** the network search also finds scanners that offer eSCL over HTTPS (`_uscans`). A scanner that offers both is listed once, with HTTP. The self-signed certificates such scanners use are accepted for local addresses only (private and link-local IP addresses, `.local` and single-label names).
+- An address typed without `http://` or `https://` is tried over HTTP first and then over HTTPS.
+- **One-pass two-sided scanning** for feeders that scan both sides at once: the switch then reads "Two-sided" and "Scan" takes both sides in one go, in reading order. "Back sides come out upside down" also applies here, for originals printed to flip on the short edge. Feeders that scan one side keep the two-pass flow.
 
 ### Changed
 

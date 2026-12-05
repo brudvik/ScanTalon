@@ -6,7 +6,10 @@ public enum ScanSource
     /// <summary>The flatbed glass: one page per job.</summary>
     Platen,
 
-    /// <summary>The automatic document feeder: every loaded sheet in one job. Single-sided on many scanners.</summary>
+    /// <summary>
+    /// The automatic document feeder: every loaded sheet in one job. Single-sided on many scanners;
+    /// some scan both sides in one pass (<see cref="InputCapabilities.SupportsDuplex"/>).
+    /// </summary>
     Feeder
 }
 
@@ -104,12 +107,18 @@ public readonly record struct ScanRegion(int X, int Y, int Width, int Height)
 /// <param name="Resolution">Dots per inch, both horizontally and vertically; must be one the source supports.</param>
 /// <param name="Intent">What the scan is for; tunes the scanner's image processing.</param>
 /// <param name="Region">The area to scan, in 1/300 inch.</param>
+/// <param name="Duplex">
+/// Scan both sides of every sheet in one pass (eSCL <c>Duplex</c>). Only for a feeder that reports
+/// <see cref="InputCapabilities.SupportsDuplex"/>; the pages then arrive as front, back, front, back.
+/// Feeders without it are scanned two-sided in two passes instead (see the duplex commands).
+/// </param>
 public sealed record ScanSettings(
     ScanSource Source,
     ColorMode ColorMode,
     int Resolution,
     ScanIntent Intent,
-    ScanRegion Region)
+    ScanRegion Region,
+    bool Duplex = false)
 {
     /// <summary>Settings for a quick colour overview of the whole glass at 75 dpi.</summary>
     /// <param name="fullPlaten">The whole glass (see <see cref="InputCapabilities.FullArea"/>).</param>

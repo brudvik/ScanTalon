@@ -55,7 +55,7 @@
   <data name="Resolution_Dpi" xml:space="preserve"><value>{0} dpi</value></data>
   <data name="Duplex_Toggle" xml:space="preserve"><value>Two-sided (turn the stack)</value></data>
   <data name="Duplex_BacksUpsideDown" xml:space="preserve"><value>Back sides come out upside down</value></data>
-  <data name="Duplex_BacksUpsideDown_Tooltip" xml:space="preserve"><value>Tick this if you turn the stack over its short edge instead of its long edge.</value></data>
+  <data name="Duplex_BacksUpsideDown_Tooltip" xml:space="preserve"><value>Tick this if the back sides come out upside down: when you turn the stack over its short edge, or the originals are printed to flip on the short edge.</value></data>
   <data name="Duplex_Pending" xml:space="preserve"><value>{0} front sides waiting for their backs</value></data>
   <data name="Duplex_PendingOne" xml:space="preserve"><value>{0} front side waiting for its back</value></data>
   <data name="Post_Title" xml:space="preserve"><value>Post-processing</value></data>
@@ -135,6 +135,7 @@
   <data name="Error_DuplexNotStarted" xml:space="preserve"><value>No two-sided scan has been started.</value></data>
   <data name="Error_NoBacksScanned" xml:space="preserve"><value>No back sides were scanned.</value></data>
   <data name="Error_DuplexNeedsFeeder" xml:space="preserve"><value>Two-sided scanning uses the document feeder.</value></data>
+  <data name="Error_DuplexNotSupported" xml:space="preserve"><value>This scanner's document feeder scans one side only. Use two-sided scanning by turning the stack.</value></data>
   <data name="Error_SaveLocationMissing" xml:space="preserve"><value>Choose where to save the PDF.</value></data>
   <data name="Error_DocumentEmpty" xml:space="preserve"><value>The document has no pages yet.</value></data>
   <data name="Error_NoPlaten" xml:space="preserve"><value>The scanner has no flatbed glass.</value></data>
@@ -216,4 +217,6 @@
   <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="About_Text" xml:space="preserve"><value>Scans from network scanners over eSCL and saves the pages as searchable PDFs.</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Two-sided</value></data>
+  <data name="Busy_ScanDuplex" xml:space="preserve"><value>Scanning both sides from the document feeder …</value></data>
 </root>

@@ -195,4 +195,18 @@ public class EsclScannerClientTests
 
         await AssertJobDeleted(fake);
     }
+
+    [Fact]
+    public async Task Duplex_on_a_one_sided_feeder_is_refused_before_any_job_is_created()
+    {
+        // The recorded scanner's feeder is simplex only.
+        var fake = new FakeScanner(_ => Image(1));
+        var client = new EsclScannerClient(fake, NullLogger<EsclScannerClient>.Instance);
+
+        var error = await Assert.ThrowsAsync<DomainException>(() =>
+            Collect(client.ScanAsync(Scanner, Settings(ScanSource.Feeder) with { Duplex = true }, CancellationToken.None)));
+
+        Assert.Equal(ErrorCode.DuplexNotSupported, error.Code);
+        Assert.DoesNotContain(fake.Requests, r => r.StartsWith("POST"));
+    }
 }

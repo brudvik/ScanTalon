@@ -32,7 +32,8 @@ internal static class EsclXml
 
         var platen = root.Element(Scan + "Platen")?.Element(Scan + "PlatenInputCaps");
         var adf = root.Element(Scan + "Adf");
-        var feederSimplex = adf?.Element(Scan + "AdfSimplexInputCaps");
+        // A duplex-only feeder (no simplex caps) is rare, but its duplex caps then describe the feeder.
+        var feederSimplex = adf?.Element(Scan + "AdfSimplexInputCaps") ?? adf?.Element(Scan + "AdfDuplexInputCaps");
         var feederDuplex = adf?.Element(Scan + "AdfDuplexInputCaps");
 
         return new ScannerCapabilities(
@@ -128,6 +129,8 @@ internal static class EsclXml
     /// elements out of place, so do not reorder them. The region is marked <c>MustHonor="false"</c> so a
     /// scanner may adjust it slightly instead of refusing the job. JPEG is requested in both the PWG and the
     /// eSCL format elements because scanners read one or the other.
+    /// <c>Duplex</c> comes last and only for a two-sided feeder scan, so a single-sided job is exactly
+    /// what scanners have always been sent; scanners that know the element read it after the resolutions.
     /// </remarks>
     public static string BuildScanSettings(ScanSettings settings, string version)
     {
@@ -153,7 +156,8 @@ internal static class EsclXml
                 new XElement(Pwg + "InputSource", settings.Source == ScanSource.Feeder ? "Feeder" : "Platen"),
                 new XElement(Scan + "ColorMode", settings.ColorMode == ColorMode.Color ? "RGB24" : "Grayscale8"),
                 new XElement(Scan + "XResolution", Invariant(settings.Resolution)),
-                new XElement(Scan + "YResolution", Invariant(settings.Resolution))));
+                new XElement(Scan + "YResolution", Invariant(settings.Resolution)),
+                settings.Duplex ? new XElement(Scan + "Duplex", "true") : null));
 
         // XDocument.ToString() drops the declaration, so it is written out separately.
         return document.Declaration + Environment.NewLine + document.Root;
