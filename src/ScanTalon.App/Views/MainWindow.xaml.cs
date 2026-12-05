@@ -9,7 +9,7 @@ using Wpf.Ui.Controls;
 namespace ScanTalon.App.Views;
 
 /// <summary>
-/// The main window: applies the theme, restores and remembers its size and position, and asks
+/// The main window: applies the theme, opens centered with the size it had last time, and asks
 /// before closing with unsaved pages. Everything else is in the view model and the three panels.
 /// </summary>
 public partial class MainWindow : FluentWindow
@@ -32,7 +32,7 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         themes.Apply(viewModel.Appearance.SelectedTheme.Value, this);
 
-        RestorePlacement(viewModel.WindowPlacement);
+        RestoreSize(viewModel.WindowPlacement);
         Loaded += async (_, _) => await _viewModel.InitializeAsync();
     }
 
@@ -42,7 +42,7 @@ public partial class MainWindow : FluentWindow
         base.OnClosing(e);
         // RestoreBounds is the normal-state size also while maximized, so un-maximizing next time looks right.
         var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
-        _viewModel.WindowPlacement = new WindowPlacement(bounds.Left, bounds.Top, bounds.Width, bounds.Height, WindowState == WindowState.Maximized);
+        _viewModel.WindowPlacement = new WindowPlacement(bounds.Width, bounds.Height, WindowState == WindowState.Maximized);
         _viewModel.SaveSettings();
         if (_closeConfirmed || !_viewModel.HasUnsavedPages) return;
 
@@ -60,21 +60,18 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    /// <summary>Puts the window back where it was, unless that place is no longer on any screen.</summary>
-    private void RestorePlacement(WindowPlacement? placement)
+    /// <summary>
+    /// Gives the window the size it had last time (shrunk to fit if the screen has become smaller) and
+    /// maximizes it if it was maximized. The position is not restored: the window starts centered
+    /// (WindowStartupLocation in the XAML), which is predictable and never lands on an unplugged monitor.
+    /// </summary>
+    private void RestoreSize(WindowPlacement? placement)
     {
         if (placement is null || placement.Width < MinWidth || placement.Height < MinHeight) return;
 
-        // Only if the title bar would be on a screen that still exists (a monitor may have been unplugged).
-        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
-            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
-        if (!screen.IntersectsWith(new Rect(placement.Left, placement.Top, placement.Width, 40))) return;
-
-        WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = placement.Left;
-        Top = placement.Top;
-        Width = placement.Width;
-        Height = placement.Height;
+        var workArea = SystemParameters.WorkArea;
+        Width = Math.Min(placement.Width, workArea.Width);
+        Height = Math.Min(placement.Height, workArea.Height);
         if (placement.Maximized) WindowState = WindowState.Maximized;
     }
 }

@@ -23,7 +23,7 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Ribbon** under the menu, with large labelled buttons in the groups Scan, Page, Document and View. In two-sided mode the Scan group shows "Front sides" and "Back sides" instead of "Scan". Disabled buttons still show their tooltip.
 - **Status bar** with the scanner and its state, progress with Cancel, front sides waiting for their backs, the settings the next scan will use ("Flatbed glass · A4 · Color · 300 dpi") and "Page 3 of 5".
 - **Brand assets** in `assets/`: the ScanTalon logo, mark and app icon in light and dark variants. The app uses them for the window and title bar icon, the empty view and the About dialog, following the theme.
-- The window remembers its size and position (also maximised).
+- The window opens centered on the screen with the size it had last time (also maximised).
 - The scanner list shows name and IP address on separate lines.
 - Repository rules enforced by tests: no file over 300 lines, XML documentation on every type and non-private member, no Norwegian text outside the resource files, and both languages complete (same keys and placeholders, a text for every error code, no missing or unused keys). See `CONTRIBUTING.md`.
 

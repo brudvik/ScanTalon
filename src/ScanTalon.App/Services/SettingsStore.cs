@@ -60,17 +60,19 @@ public sealed class AppSettings
     /// <summary>Light, dark or following Windows.</summary>
     public AppTheme Theme { get; set; } = AppTheme.System;
 
-    /// <summary>Where the main window was last time.</summary>
+    /// <summary>How large the main window was last time.</summary>
     public WindowPlacement? Window { get; set; }
 }
 
-/// <summary>Where the window was last time, in device-independent pixels.</summary>
-/// <param name="Left">Left edge of the restored (not maximized) window.</param>
-/// <param name="Top">Top edge of the restored window.</param>
-/// <param name="Width">Width of the restored window.</param>
+/// <summary>How large the window was last time, in device-independent pixels.</summary>
+/// <remarks>
+/// Only the size is kept: the window always opens centered on the main screen. Settings files from
+/// earlier versions also hold Left and Top; the JSON reader ignores them.
+/// </remarks>
+/// <param name="Width">Width of the restored (not maximized) window.</param>
 /// <param name="Height">Height of the restored window.</param>
 /// <param name="Maximized">Whether the window was maximized.</param>
-public sealed record WindowPlacement(double Left, double Top, double Width, double Height, bool Maximized);
+public sealed record WindowPlacement(double Width, double Height, bool Maximized);
 
 /// <summary>
 /// Remembers the user's choices in <c>%LOCALAPPDATA%\ScanTalon\settings.json</c>.

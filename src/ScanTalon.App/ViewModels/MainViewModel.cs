@@ -115,7 +115,7 @@ public sealed partial class MainViewModel : ObservableObject,
     /// <summary>True when there are scanned pages that have not been saved as a PDF yet.</summary>
     public bool HasUnsavedPages => Pages.Count > 0 && _changes != _savedChanges;
 
-    /// <summary>Where the window was last time; read and written by the window itself.</summary>
+    /// <summary>How large the window was last time; read and written by the window itself.</summary>
     public WindowPlacement? WindowPlacement
     {
         get => _settings.Window;
