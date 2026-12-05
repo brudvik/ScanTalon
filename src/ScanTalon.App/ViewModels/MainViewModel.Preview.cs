@@ -40,8 +40,8 @@ public sealed partial class MainViewModel
     [NotifyCanExecuteChangedFor(nameof(BackToPreviewCommand))]
     public partial bool ShowPreview { get; set; } = true;
 
-    /// <summary>True when the middle shows a scanned page.</summary>
-    public bool ShowPage => !ShowPreview && SelectedPage is not null;
+    /// <summary>True when the middle shows a scanned page (and not the crop marker on it).</summary>
+    public bool ShowPage => !ShowPreview && SelectedPage is not null && !IsCropping;
 
     private static double ToMillimeters(double units) => units / ScanRegion.UnitsPerInch * 25.4;
 
@@ -69,6 +69,12 @@ public sealed partial class MainViewModel
     private void BackToPreview() => ShowPreview = true;
 
     private bool CanGoBackToPreview() => !ShowPreview;
+
+    /// <summary>Going back to the preview leaves the crop marker: it belongs to the page.</summary>
+    partial void OnShowPreviewChanged(bool value)
+    {
+        if (value) IsCropping = false;
+    }
 
     /// <summary>
     /// Keeps the size choice in step with the marking: marking an area adds and selects "Marked area";

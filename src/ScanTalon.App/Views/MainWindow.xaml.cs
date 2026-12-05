@@ -70,7 +70,9 @@ public partial class MainWindow : FluentWindow
         if (await _dialogs.ConfirmAsync(Strings.Confirm_Exit_Title, message, Strings.Confirm_ExitButton))
         {
             _closeConfirmed = true;
-            Close();
+            // The message box may run its own loop inside this Closing event, and a Close() made while
+            // the window is still closing is ignored: close again once this event is over.
+            await Dispatcher.InvokeAsync(Close, System.Windows.Threading.DispatcherPriority.Background);
         }
         else
         {

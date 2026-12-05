@@ -47,6 +47,9 @@ public enum ErrorCode
     /// <summary>A file to import is not a picture or PDF the app can read. Argument {0}: the file name.</summary>
     FileNotSupported,
 
+    /// <summary>A page was to be cropped to an area off the page or too small to keep (see <see cref="Documents.CropArea.IsValid"/>).</summary>
+    CropAreaInvalid,
+
     // ── Scanner ────────────────────────────────────────────────────────────
 
     /// <summary>The scanner has no flatbed glass (needed for preview and platen scans).</summary>

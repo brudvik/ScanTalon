@@ -377,4 +377,20 @@
   <data name="Msg_PrintFailed_Title" xml:space="preserve"><value>Kunne ikke skrive ut</value></data>
   <data name="Msg_RecentGone_Title" xml:space="preserve"><value>Filen finnes ikke lenger; den er flyttet eller slettet</value></data>
   <data name="Pages_SelectHint" xml:space="preserve"><value>Ctrl- eller Shift-klikk velger flere; høyreklikk for mer</value></data>
+  <data name="Busy_Crop" xml:space="preserve"><value>Beskjærer siden …</value></data>
+  <data name="Busy_ScanToFolder" xml:space="preserve"><value>Skanner til mappen …</value></data>
+  <data name="Ribbon_Crop" xml:space="preserve"><value>Beskjær</value></data>
+  <data name="Menu_Crop" xml:space="preserve"><value>Besk_jær siden …</value></data>
+  <data name="Tip_Crop" xml:space="preserve"><value>Skjær bort det du ikke trenger: kanter, en hullet marg, den tomme halvdelen av en kvittering. Marker delen du vil beholde på siden, og trykk Beskjær eller Enter. Virker på siden som vises; Angre henter originalen tilbake.</value></data>
+  <data name="Crop_Hint" xml:space="preserve"><value>Dra over delen av siden du vil beholde; dra inni markeringen for å flytte den, dobbeltklikk for å begynne på nytt.</value></data>
+  <data name="Crop_Apply" xml:space="preserve"><value>Beskjær</value></data>
+  <data name="Crop_Apply_Tooltip" xml:space="preserve"><value>Behold bare den markerte delen av siden (Enter)</value></data>
+  <data name="Crop_Cancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="Crop_Cancel_Tooltip" xml:space="preserve"><value>La siden være som den er (Esc)</value></data>
+  <data name="Error_CropAreaInvalid" xml:space="preserve"><value>Marker først delen av siden du vil beholde; den må være litt større enn en prikk.</value></data>
+  <data name="Ribbon_ScanToFolder" xml:space="preserve"><value>Skann til mappe</value></data>
+  <data name="Menu_ScanToFolder" xml:space="preserve"><value>Skann til _mappe</value></data>
+  <data name="Tip_ScanToFolder" xml:space="preserve"><value>Skann, navngi og lagre i ett, uten spørsmål: de nye sidene havner rett i mappen under Lagre, med navn etter filnavnmønsteret og i valgt format. Er alt i listen lagret fra før, tømmes listen først.</value></data>
+  <data name="Output_FolderLabel" xml:space="preserve"><value>Mappe for «Lagre uten å spørre» og «Skann til mappe»:</value></data>
+  <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Velg mappen filer lagres i uten å spørre</value></data>
 </root>

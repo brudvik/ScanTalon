@@ -75,6 +75,7 @@ public sealed partial class MainViewModel
         WhitenPaperCommand.NotifyCanExecuteChanged();
         BlackAndWhiteCommand.NotifyCanExecuteChanged();
         SaveSelectedCommand.NotifyCanExecuteChanged();
+        StartCropCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -148,6 +149,7 @@ public sealed partial class MainViewModel
     partial void OnSelectedPageChanged(PageViewModel? value)
     {
         if (value is not null) ShowPreview = false;
+        EndCropForOtherPage();
         OnPageSelectionChanged();
     }
 

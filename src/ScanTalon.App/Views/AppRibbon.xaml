@@ -28,6 +28,9 @@
                         <controls:RibbonButton Symbol="Scan24" IsAccent="True" Label="{loc:Tr Ribbon_Scan}" ToolTip="{loc:Tr Tip_Scan}"
                                                Command="{Binding ScanCommand}"
                                                Visibility="{Binding IsDuplexMode, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <controls:RibbonButton Symbol="FolderArrowRight24" Label="{loc:Tr Ribbon_ScanToFolder}" ToolTip="{loc:Tr Tip_ScanToFolder}"
+                                               Command="{Binding ScanToFolderCommand}"
+                                               Visibility="{Binding IsDuplexMode, Converter={StaticResource InverseBoolToVisibility}}" />
                         <controls:RibbonButton Symbol="DocumentOnePage24" IsAccent="True" Label="{loc:Tr Ribbon_ScanFronts}"
                                                ToolTip="{loc:Tr Tip_ScanFronts}" Command="{Binding ScanFrontsCommand}"
                                                Visibility="{Binding IsDuplexMode, Converter={StaticResource BoolToVisibility}}" />
@@ -68,12 +71,14 @@
                         <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="Wand24" Label="{loc:Tr Ribbon_Straighten}"
                                                    ToolTip="{loc:Tr Page_Straighten_Tooltip}" Command="{Binding StraightenPageCommand}" />
-                            <controls:RibbonButton Size="Small" Symbol="Crop24" Label="{loc:Tr Ribbon_CropPhotos}"
+                            <controls:RibbonButton Size="Small" Symbol="ImageMultiple24" Label="{loc:Tr Ribbon_CropPhotos}"
                                                    ToolTip="{loc:Tr Page_CropPhotos_Tooltip}" Command="{Binding CropPhotosCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="TextDirectionRotate90Right24" Label="{loc:Tr Ribbon_TurnUpright}"
                                                    ToolTip="{loc:Tr Tip_TurnUpright}" Command="{Binding TurnPagesUprightCommand}" />
                         </StackPanel>
                         <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="Crop24" Label="{loc:Tr Ribbon_Crop}"
+                                                   ToolTip="{loc:Tr Tip_Crop}" Command="{Binding StartCropCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="PaintBrush24" Label="{loc:Tr Ribbon_WhitenPaper}"
                                                    ToolTip="{loc:Tr Tip_WhitenPaper}" Command="{Binding WhitenPaperCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="CircleHalfFill24" Label="{loc:Tr Ribbon_BlackAndWhite}"

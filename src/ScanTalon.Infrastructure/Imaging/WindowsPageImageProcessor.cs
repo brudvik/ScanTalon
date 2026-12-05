@@ -1,3 +1,4 @@
+using ScanTalon.Domain.Documents;
 using ScanTalon.Domain.Scanning;
 using ScanTalon.Application.Abstractions;
 
@@ -54,5 +55,14 @@ internal sealed class WindowsPageImageProcessor : IPageImageProcessor
             else ImageCleaner.WhitenPaper(image.Pixels);
         }, cancellationToken);
         await WindowsImageCodec.SaveJpegAsync(image, resolution, targetPath, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The edges are rounded to whole pixels, so the cut is a plain copy without resampling.</remarks>
+    public async Task CropAsync(string sourcePath, string targetPath, CropArea area, int resolution, CancellationToken cancellationToken)
+    {
+        var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
+        var cut = await Task.Run(() => ImageCropper.Crop(image.Pixels, image.Width, image.Height, area), cancellationToken);
+        await WindowsImageCodec.SaveJpegAsync(new WindowsImageCodec.Bgra(cut.Pixels, cut.Width, cut.Height), resolution, targetPath, cancellationToken);
     }
 }

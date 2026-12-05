@@ -38,6 +38,7 @@
         <KeyBinding Key="C" Modifiers="Control+Shift" Command="{Binding CopyTextCommand}" />
         <KeyBinding Key="P" Modifiers="Control" Command="{Binding PrintCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+        <KeyBinding Key="Enter" Command="{Binding ApplyCropCommand}" />
     </ui:FluentWindow.InputBindings>
 
     <Grid>

@@ -1,6 +1,6 @@
 <!--
   Center of the main window. Shows one of: the empty state, the preview of the glass (where an area
-  is marked), or the selected page. Operations that replace the view (preview, saving) dim it with
+  is marked), the selected page, or the selected page with the crop marker. Operations that replace the view (preview, saving) dim it with
   an overlay; while scanning, the pages stay visible as they arrive and progress is in the status bar.
   Data context: MainViewModel (inherited from the window).
 -->
@@ -86,6 +86,30 @@
                     </Image.LayoutTransform>
                 </Image>
             </Border>
+
+            <!-- Crop: the selected page as shown (turned by its rotation) with the marker for the part to keep -->
+            <Grid Margin="16" Visibility="{Binding IsCropping, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <controls:CropSelector Selection="{Binding CropMarking}">
+                    <controls:CropSelector.Source>
+                        <MultiBinding Converter="{StaticResource RotatedImage}">
+                            <Binding Path="SelectedPage.Large" />
+                            <Binding Path="SelectedPage.Rotation" />
+                        </MultiBinding>
+                    </controls:CropSelector.Source>
+                </controls:CropSelector>
+                <DockPanel Grid.Row="1" Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
+                               Content="{loc:Tr Crop_Cancel}" ToolTip="{loc:Tr Crop_Cancel_Tooltip}" Command="{Binding CancelCropCommand}" />
+                    <ui:Button DockPanel.Dock="Right" Appearance="Primary" Icon="{ui:SymbolIcon Crop24}"
+                               Content="{loc:Tr Crop_Apply}" ToolTip="{loc:Tr Crop_Apply_Tooltip}" Command="{Binding ApplyCropCommand}" />
+                    <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                               Text="{loc:Tr Crop_Hint}" />
+                </DockPanel>
+            </Grid>
 
             <!-- Busy overlay for things that replace the view (preview, saving) -->
             <Border CornerRadius="8" Background="#99000000"

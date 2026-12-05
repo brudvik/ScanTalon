@@ -79,7 +79,8 @@
                       InputGestureText="R" Command="{Binding RotateRightCommand}" />
             <MenuItem Header="{loc:Tr Menu_RotateAll}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding RotateAllCommand}" />
             <MenuItem Header="{loc:Tr Menu_Straighten}" Icon="{ui:SymbolIcon Wand24}" Command="{Binding StraightenPageCommand}" />
-            <MenuItem Header="{loc:Tr Menu_CropPhotos}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding CropPhotosCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Crop}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding StartCropCommand}" />
+            <MenuItem Header="{loc:Tr Menu_CropPhotos}" Icon="{ui:SymbolIcon ImageMultiple24}" Command="{Binding CropPhotosCommand}" />
             <MenuItem Header="{loc:Tr Menu_TurnUpright}" Icon="{ui:SymbolIcon TextDirectionRotate90Right24}" Command="{Binding TurnPagesUprightCommand}" />
             <MenuItem Header="{loc:Tr Menu_WhitenPaper}" Icon="{ui:SymbolIcon PaintBrush24}" Command="{Binding WhitenPaperCommand}" />
             <MenuItem Header="{loc:Tr Menu_BlackAndWhite}" Icon="{ui:SymbolIcon CircleHalfFill24}" Command="{Binding BlackAndWhiteCommand}" />
@@ -99,6 +100,7 @@
                       Command="{Binding PreviewCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanNow}" Icon="{ui:SymbolIcon Scan24}" InputGestureText="F5"
                       Command="{Binding ScanCommand}" />
+            <MenuItem Header="{loc:Tr Menu_ScanToFolder}" Icon="{ui:SymbolIcon FolderArrowRight24}" Command="{Binding ScanToFolderCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_ScanFronts}" Icon="{ui:SymbolIcon DocumentOnePage24}" Command="{Binding ScanFrontsCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />

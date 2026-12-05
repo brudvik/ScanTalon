@@ -99,14 +99,24 @@ public sealed partial class MainViewModel
     /// <summary>Not while the backs are being scanned: the merge at the end would then find no batch and discard them.</summary>
     private bool CanCancelDuplex() => IsAwaitingBacks && !IsBusy;
 
-    /// <summary>Cancels what is running. The scanner job is ended in the background, so this returns at once.</summary>
-    [RelayCommand(CanExecute = nameof(IsBusy))]
+    /// <summary>
+    /// Cancels what is running (Esc). The scanner job is ended in the background, so this returns at
+    /// once. When nothing runs, Esc leaves the crop marker instead.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel()
     {
+        if (!IsBusy)
+        {
+            IsCropping = false;
+            return;
+        }
         if (_cts is null || _cts.IsCancellationRequested) return;
         SetBusyText(() => Strings.Busy_Cancelling);
         _cts.Cancel();
     }
+
+    private bool CanCancel() => IsBusy || IsCropping;
 
     /// <summary>Shows "Scanning … – 3 pages so far …" while pages come in.</summary>
     public void Receive(ScanProgressMessage message)

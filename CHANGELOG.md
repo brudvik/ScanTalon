@@ -31,11 +31,15 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Add to existing PDF …** in the File menu adds the document's pages to the end of a PDF that is already saved, searchable when "Searchable PDF" is on.
 - **Split a stack into several files** when saving: at separator sheets (File → "Print separator sheet …" gives an A4 sheet with a QR code that only ScanTalon writes, so QR codes on invoices do not count) or at blank pages. The separators, and the blank back of a separator sheet, are left out; each file gets its own suggested name. Blank page removal is held back while splitting at blank pages.
 - **Save without asking:** Save (`Ctrl+S`) can put the file straight into a chosen folder with the suggested name, numbered "(2)" when the name is taken. "Save as …" still asks.
+- **Crop a page:** Page → Crop (also in the Edit menu and the page list's right-click menu) shows the page with a marker; drag over the part to keep and press Crop or Enter (Esc leaves it). Works on rotated pages too, keeps every pixel of the kept part, and can be undone.
+- **Scan to folder:** one button that scans, names and saves without questions. The new pages go straight into the save folder (now always shown in the Save card) with the file name pattern, format and splitting chosen. When everything in the list is saved already, the list is cleared first, so it shows just the new batch; unsaved pages are kept and left out of the file.
 - Scanners that report their resolutions as a range instead of a list now offer the usual steps inside the range (75–1200 dpi), instead of only 75, 150 and 300 dpi.
 
 ### Changed
 
 - "Save PDF" is now "Save", and saves in the chosen format. "Open PDF" opens the file saved last, whatever its format.
+- Pages edited while a scan runs are now undone together with the scan, in one step. Before, undo restored the list as it was at the edit, which also dropped the pages scanned after it.
+- "Cut out photos" has its own icon, so it is not confused with the new "Crop".
 
 ## [0.2.0] - 2026-12-05
 

@@ -25,6 +25,7 @@
             <conv:NullToVisibilityConverter x:Key="NotNullToCollapsed" Invert="True" />
             <conv:InverseBoolConverter x:Key="InverseBool" />
             <conv:ScannerConnectionConverter x:Key="ScannerConnection" />
+            <conv:RotatedImageConverter x:Key="RotatedImage" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

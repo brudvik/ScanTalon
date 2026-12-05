@@ -64,13 +64,31 @@ public sealed partial class MainViewModel
 
     private bool CanSaveSelected() => HasSeveralSelected && !IsBusy;
 
-    /// <summary>
-    /// Plans the file(s) and their names (reading the first page's text when the name pattern uses it),
-    /// asks where to save unless saving without asking, and writes them.
-    /// </summary>
+    /// <summary>Asks where to save unless saving without asking, and writes the file(s) as the busy operation.</summary>
     /// <param name="alwaysAsk">Show the save dialog even when saving without asking is on.</param>
     /// <param name="only">Save only these pages, unsplit; null saves the whole document.</param>
-    private async Task SaveDocumentAsync(bool alwaysAsk, IReadOnlyList<Guid>? only = null)
+    private Task SaveDocumentAsync(bool alwaysAsk, IReadOnlyList<Guid>? only = null) =>
+        RunAsync(SaveBusyText(), ct => WriteDocumentAsync(
+            only, only is null ? Split : SplitMode.None, alwaysAsk ? null : AutoSaveFolder, marksSaved: only is null, ct));
+
+    /// <summary>What saving starts with: suggesting a name, reading the text, or just saving.</summary>
+    private Func<string> SaveBusyText() =>
+        FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? () => Strings.Busy_SuggestingName
+        : SearchableLanguage is not null ? () => Strings.Busy_ReadingText
+        : () => Strings.Busy_SavePdf;
+
+    /// <summary>
+    /// Plans the file(s) and their names (reading the first page's text when the name pattern uses it),
+    /// asks where to save unless a folder is given, and writes them. Runs inside a busy operation.
+    /// </summary>
+    /// <param name="only">The pages to save; null saves every page.</param>
+    /// <param name="split">Whether and where to split the pages into several files.</param>
+    /// <param name="folder">Save into this folder without asking; null asks.</param>
+    /// <param name="marksSaved">The file(s) hold the whole document, so it no longer counts as unsaved.</param>
+    /// <param name="ct">Cancels the save; files of a split stack written so far are removed again.</param>
+    /// <returns>False when the user cancelled a dialog or there was nothing to save.</returns>
+    private async Task<bool> WriteDocumentAsync(
+        IReadOnlyList<Guid>? only, SplitMode split, string? folder, bool marksSaved, CancellationToken ct)
     {
         var format = Format;
         var quality = Quality;
@@ -79,39 +97,33 @@ public sealed partial class MainViewModel
         // The text is read for the name whenever the pattern needs it and Windows can read text,
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
         var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
-        Func<string> busy = naming is not null ? () => Strings.Busy_SuggestingName
-            : searchable is not null ? () => Strings.Busy_ReadingText
-            : () => Strings.Busy_SavePdf;
 
-        await RunAsync(busy, async ct =>
+        // Changes that arrive while the file is written are not in it, so remember where it started.
+        var snapshot = _changes;
+        var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only), ct);
+        if (plan.Parts.Count == 0) return false;
+
+        var targets = AskTargets(plan, format, folder);
+        if (targets is null) return false; // the user cancelled the dialog
+
+        SetBusyText(searchable is not null ? () => Strings.Busy_ReadingText : () => Strings.Busy_SavePdf);
+        var results = new List<ExportResult>(targets.Count);
+        try
         {
-            // Changes that arrive while the file is written are not in it, so remember where it started.
-            var snapshot = _changes;
-            var plan = await _mediator.Send(new PlanSaveQuery(
-                FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, only is null ? Split : SplitMode.None, only), ct);
-            if (plan.Parts.Count == 0) return;
+            foreach (var (part, path) in targets)
+                results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds, Details: details), ct));
+        }
+        catch when (results.Count > 0)
+        {
+            // Half a split stack is worse than none: remove the files of this save, then report.
+            foreach (var file in results.SelectMany(r => r.Files)) TryDeleteFile(file);
+            throw;
+        }
 
-            var targets = AskTargets(plan, format, alwaysAsk ? null : AutoSaveFolder);
-            if (targets is null) return; // the user cancelled the dialog
-
-            SetBusyText(searchable is not null ? () => Strings.Busy_ReadingText : () => Strings.Busy_SavePdf);
-            var results = new List<ExportResult>(targets.Count);
-            try
-            {
-                foreach (var (part, path) in targets)
-                    results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds, Details: details), ct));
-            }
-            catch when (results.Count > 0)
-            {
-                // Half a split stack is worse than none: remove the files of this save, then report.
-                foreach (var file in results.SelectMany(r => r.Files)) TryDeleteFile(file);
-                throw;
-            }
-
-            _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
-            if (only is null) _savedChanges = snapshot;
-            ShowSaved(results, searchable is not null);
-        });
+        _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
+        if (marksSaved) _savedChanges = snapshot;
+        ShowSaved(results, searchable is not null);
+        return true;
     }
 
     /// <summary>
