@@ -27,6 +27,7 @@ public static class DependencyInjection
         // Caches that live for the session: recognized text per page, and measured compression ratios.
         services.AddSingleton<PageTextReader>();
         services.AddSingleton<Documents.Queries.SizeMeasurements>();
+        services.AddTransient<Documents.StackSplitter>();
         // The clock, so file names with today's date can be tested with a fixed one.
         services.TryAddSingleton(TimeProvider.System);
         services.AddMediatR(cfg =>

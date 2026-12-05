@@ -28,6 +28,14 @@
             <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{Binding SizeEstimate}"
                        Visibility="{Binding HasSizeEstimate, Converter={StaticResource BoolToVisibility}}" />
 
+            <!-- Split the stack into several files -->
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_Split}" />
+            <ComboBox ItemsSource="{Binding SplitModes}" SelectedItem="{Binding SelectedSplitMode}" ItemTemplate="{StaticResource OptionTemplate}"
+                      ToolTip="{loc:Tr Output_Split_Tooltip}" />
+            <ui:Button Margin="0,8,0,0" Content="{loc:Tr Output_PrintSeparator}" Icon="{ui:SymbolIcon Print24}"
+                       Command="{Binding PrintSeparatorSheetCommand}"
+                       Visibility="{Binding IsSplittingAtSheets, Converter={StaticResource BoolToVisibility}}" />
+
             <!-- File name pattern, with an example of the result -->
             <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_FileName}" />
             <ui:TextBox Text="{Binding FileNamePattern, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:Tr Output_FileName_Tooltip}"

@@ -14,7 +14,9 @@ namespace ScanTalon.Application.Documents.Queries;
 /// <param name="FallbackTitle">The title to use when none is found, in the user's language ("Scan").</param>
 /// <param name="OcrLanguage">Language to read the text in for <c>{title}</c> and <c>{docdate}</c>; null to not read it.</param>
 /// <param name="Profile">The scan profile's name, for <c>{profile}</c>.</param>
-public sealed record PlanSaveQuery(string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null) : IRequest<SavePlan>;
+/// <param name="Split">Whether to split the stack into several files, and where.</param>
+public sealed record PlanSaveQuery(string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null, SplitMode Split = SplitMode.None)
+    : IRequest<SavePlan>;
 
 /// <summary>One file (or, for JPEG and PNG, one set of files) to write.</summary>
 /// <param name="PageIds">The pages, in document order.</param>
@@ -31,7 +33,7 @@ public sealed record SavePlan(IReadOnlyList<SavePart> Parts);
 /// kind and date. The text is cached (see <see cref="PageTextReader"/>), so making the PDF searchable
 /// afterwards does not read that page again.
 /// </remarks>
-internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader textReader, IPublisher publisher, TimeProvider clock)
+internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader textReader, StackSplitter splitter, IPublisher publisher, TimeProvider clock)
     : IRequestHandler<PlanSaveQuery, SavePlan>
 {
     /// <summary>Splits the pages into files and names each.</summary>
@@ -44,7 +46,7 @@ internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader t
         lock (session.Lock) pages = session.Document.Pages.ToList();
         if (pages.Count == 0) return new SavePlan([]);
 
-        IReadOnlyList<IReadOnlyList<ScannedPage>> groups = [pages];
+        var groups = await splitter.SplitAsync(pages, request.Split, cancellationToken);
         var now = clock.GetLocalNow().DateTime;
         var readText = request.OcrLanguage is not null && FileNameTemplate.NeedsText(request.Pattern);
 

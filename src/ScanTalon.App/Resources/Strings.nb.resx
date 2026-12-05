@@ -254,4 +254,15 @@
   <data name="Dialog_ChooseFolder_Title" xml:space="preserve"><value>Velg mappen det skal lagres i</value></data>
   <data name="Save_FallbackTitle" xml:space="preserve"><value>Skann</value></data>
   <data name="Busy_SuggestingName" xml:space="preserve"><value>Leser teksten for å foreslå et navn …</value></data>
+  <data name="Output_Split" xml:space="preserve"><value>Del opp i flere filer</value></data>
+  <data name="Output_Split_Tooltip" xml:space="preserve"><value>Skann en hel bunke på én gang og få én fil per dokument. Med skilleark legger du et utskrevet ark mellom dokumentene. Med blanke sider legger du et tomt ark mellom dem (skann ensidig, for tosidige dokumenter har blanke baksider). Skillearkene tas ikke med.</value></data>
+  <data name="Split_None" xml:space="preserve"><value>Nei, én fil</value></data>
+  <data name="Split_BlankPages" xml:space="preserve"><value>Ved blanke sider</value></data>
+  <data name="Split_SeparatorSheets" xml:space="preserve"><value>Ved skilleark</value></data>
+  <data name="Output_PrintSeparator" xml:space="preserve"><value>Skriv ut skilleark …</value></data>
+  <data name="Menu_PrintSeparator" xml:space="preserve"><value>Skriv ut skilleark …</value></data>
+  <data name="Separator_FileName" xml:space="preserve"><value>ScanTalon skilleark</value></data>
+  <data name="Separator_Title" xml:space="preserve"><value>Skilleark</value></data>
+  <data name="Separator_Instructions" xml:space="preserve"><value>Legg dette arket foran hvert nye dokument i bunken. ScanTalon begynner en ny fil ved arket og tar ikke med selve arket. Velg «Del opp i flere filer: Ved skilleark» før du lagrer. Arket kan brukes om igjen.</value></data>
+  <data name="Busy_FindingSeparators" xml:space="preserve"><value>Ser etter skilleark: side {0} av {1} …</value></data>
 </root>

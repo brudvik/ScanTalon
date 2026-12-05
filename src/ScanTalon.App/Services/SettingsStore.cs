@@ -58,6 +58,9 @@ public sealed class AppSettings
     /// <summary>How much page images are compressed when saving. As scanned by default: nothing is lost unasked.</summary>
     public ImageQuality Quality { get; set; } = ImageQuality.Original;
 
+    /// <summary>Whether, and where, a scanned stack is split into several files when saved.</summary>
+    public SplitMode Split { get; set; }
+
     /// <summary>The file name pattern, e.g. <c>{docdate} {title}</c>; null uses the default.</summary>
     public string? FileNamePattern { get; set; }
 

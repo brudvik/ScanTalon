@@ -1,3 +1,4 @@
+using ScanTalon.Domain.Documents;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ScanTalon.App.Localization;
@@ -85,7 +86,8 @@ public sealed partial class MainViewModel
     /// horizon in a photo is not a scanning error.
     /// </remarks>
     private ScanOptions CurrentScanOptions() => new(
-        RemoveBlankPages: RemoveBlankPages && IsFeeder,
+        // When the stack is split at blank pages, those pages are the separators and must be kept.
+        RemoveBlankPages: RemoveBlankPages && IsFeeder && Split != SplitMode.BlankPages,
         Straighten: Straighten && SelectedIntent?.Value != ScanIntent.Photo);
 
     /// <summary>"2 blank pages removed, 1 page straightened.", or null when post-processing did nothing.</summary>

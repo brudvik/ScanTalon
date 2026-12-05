@@ -30,6 +30,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Document.cs</c> – new document and saving.</item>
 ///   <item><c>MainViewModel.Output.cs</c> – format, image quality and the size estimate.</item>
 ///   <item><c>MainViewModel.Naming.cs</c> – file name pattern and saving without asking.</item>
+///   <item><c>MainViewModel.Splitting.cs</c> – splitting a stack into several files.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
 ///   <item><c>MainViewModel.Status.cs</c> – the settings summary in the status bar, and the Help menu.</item>
 /// </list>
@@ -79,6 +80,7 @@ public sealed partial class MainViewModel : ObservableObject,
         SearchablePdf = _settings.SearchablePdf;
         LoadOutputSettings();
         LoadNamingSettings();
+        LoadSplitSettings();
 
         WeakReferenceMessenger.Default.RegisterAll(this);
         // Both live as long as the app, so this subscription cannot leak.

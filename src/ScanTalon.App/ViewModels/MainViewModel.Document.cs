@@ -75,7 +75,7 @@ public sealed partial class MainViewModel
         {
             // Changes that arrive while the file is written are not in it, so remember where it started.
             var snapshot = _changes;
-            var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName), ct);
+            var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, Split), ct);
             if (plan.Parts.Count == 0) return;
 
             var targets = AskTargets(plan, format, alwaysAsk ? null : AutoSaveFolder);
@@ -153,6 +153,7 @@ public sealed partial class MainViewModel
     public void Receive(ExportProgressMessage message)
     {
         if (!IsBusy || _cts?.IsCancellationRequested == true) return;
-        SetBusyText(() => Text.Format(Strings.Busy_ReadingTextPage, message.Page, message.PageCount));
+        var text = message.Stage == ExportStage.FindingSeparators ? Strings.Busy_FindingSeparators : Strings.Busy_ReadingTextPage;
+        SetBusyText(() => Text.Format(text, message.Page, message.PageCount));
     }
 }

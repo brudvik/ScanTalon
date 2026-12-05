@@ -41,8 +41,7 @@ internal sealed class PdfSharpExporter : IPdfExporter
 
     static PdfSharpExporter()
     {
-        // The PDFsharp Core build has no fonts of its own; use the ones Windows has.
-        GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+        PdfFonts.EnsureReady();
     }
 
     /// <summary>Writes the pages to a PDF file on a background thread.</summary>

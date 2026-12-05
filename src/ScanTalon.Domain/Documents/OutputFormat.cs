@@ -60,3 +60,22 @@ public static class DocumentFormats
         _ => ".pdf"
     };
 }
+
+/// <summary>Whether, and where, a scanned stack is split into several files when it is saved.</summary>
+public enum SplitMode
+{
+    /// <summary>The whole document goes into one file.</summary>
+    None,
+
+    /// <summary>
+    /// A blank page starts a new file, and is left out. Meant for one-sided scanning: two-sided
+    /// documents have blank backs, which would split them too.
+    /// </summary>
+    BlankPages,
+
+    /// <summary>
+    /// A separator sheet printed from the app (it carries a QR code) starts a new file, and is left out,
+    /// together with its blank back when scanned two-sided.
+    /// </summary>
+    SeparatorSheets
+}

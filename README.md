@@ -18,6 +18,7 @@ Built and tested against a current multifunction printer, and it should work wit
   The JPEGs are embedded without recompression.
 - **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image
 - **PDF/A, JPEG, PNG and TIFF** as well as PDF, with a choice of image quality and an estimate of the file size
+- **Split a stack into several files** at printed separator sheets or blank pages, scanning it all in one go
 - **Suggested file names** such as "2026-11-20 Faktura Acme AS.pdf", from the kind of document, the sender and the date read from the page, and saving straight into a folder without asking
 - **Straightens crooked pages** automatically or per page, and **removes blank pages** from the feeder
 - **English and Norwegian**, following the Windows language or chosen in the app; **light, dark or system theme**
@@ -78,7 +79,7 @@ src/
   ScanTalon.Domain          Document and pages (ScanDocument), scan settings, duplex merge, error codes
   ScanTalon.Application     CQRS with MediatR: commands, queries, notifications, logging pipeline
   ScanTalon.Infrastructure  eSCL client and mDNS discovery, WIA client (Windows scanners), page store on disk, PDF (PDFsharp),
-                            image analysis (blank page, skew, rotation), OCR (Windows.Media.Ocr)
+                            image analysis (blank page, skew, rotation), OCR (Windows.Media.Ocr), separator sheets (ZXing)
   ScanTalon.App             WPF + WPF-UI (Fluent/Mica), MVVM with CommunityToolkit.Mvvm, localization
 tools/
   ScanTalon.Simulator       A pretend eSCL scanner (ASP.NET Core) with profiles for real scanners' behaviour
@@ -145,6 +146,7 @@ Scanner quirks that are handled (seen on real hardware):
 - **MediatR 12.5.0** (Apache 2.0). Version 13+ has a commercial licence, so 12.5 is pinned.
 - **PDFsharp 6.2.4** (MIT). Version 6.5+ is AGPL with a licence check, so 6.2.4 is pinned.
 - **WPF-UI** (MIT), **CommunityToolkit.Mvvm** (MIT), **Zeroconf** (MIT)
+- **ZXing.Net 0.16.11** (Apache 2.0) to print and read the QR code on separator sheets
 - Tests only: **PdfPig** (Apache 2.0) to read the PDFs' text layer, **Microsoft.CodeAnalysis.CSharp** (MIT)
   for the documentation rule
 
