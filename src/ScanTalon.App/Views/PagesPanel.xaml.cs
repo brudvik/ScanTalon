@@ -27,6 +27,9 @@ public partial class PagesPanel : UserControl
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
+    /// <summary>Click, Ctrl/Shift-click or Ctrl+A changed which pages are selected: the commands follow.</summary>
+    private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e) => ViewModel?.OnPageSelectionChanged();
+
     /// <summary>Ctrl+Up/Down move the selected page.</summary>
     private void PageList_PreviewKeyDown(object sender, KeyEventArgs e)
     {

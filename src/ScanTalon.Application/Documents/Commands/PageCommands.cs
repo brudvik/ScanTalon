@@ -3,18 +3,18 @@ using MediatR;
 
 namespace ScanTalon.Application.Documents.Commands;
 
-/// <summary>Turns one page by a multiple of 90°.</summary>
-/// <param name="PageId">The page to turn.</param>
+/// <summary>Turns some pages by a multiple of 90°: the page or pages selected in the list.</summary>
+/// <param name="PageIds">The pages to turn; one undo step for all of them.</param>
 /// <param name="Degrees">Clockwise degrees; negative turns counter-clockwise. Must be a multiple of 90.</param>
-public sealed record RotatePageCommand(Guid PageId, int Degrees) : IRequest, IChangesDocument;
+public sealed record RotatePagesCommand(IReadOnlyList<Guid> PageIds, int Degrees) : IRequest, IChangesDocument;
 
 /// <summary>Turns every page by a multiple of 90°, e.g. for a stack that was fed sideways or upside down.</summary>
 /// <param name="Degrees">Clockwise degrees; negative turns counter-clockwise. Must be a multiple of 90.</param>
 public sealed record RotateAllPagesCommand(int Degrees) : IRequest, IChangesDocument;
 
-/// <summary>Removes one page from the document and deletes its image.</summary>
-/// <param name="PageId">The page to delete.</param>
-public sealed record DeletePageCommand(Guid PageId) : IRequest, IChangesDocument;
+/// <summary>Removes some pages from the document and deletes their images (once no undo step needs them).</summary>
+/// <param name="PageIds">The pages to delete; one undo step for all of them.</param>
+public sealed record DeletePagesCommand(IReadOnlyList<Guid> PageIds) : IRequest, IChangesDocument;
 
 /// <summary>Moves one page to a new position (drag and drop in the page list).</summary>
 /// <param name="PageId">The page to move.</param>
@@ -30,25 +30,26 @@ public sealed record ClearDocumentCommand : IRequest, IChangesDocument;
 /// other users of the document (see <see cref="IDocumentSession"/>).
 /// </remarks>
 internal sealed class PageCommandHandlers(IDocumentSession session, DocumentHistory history, IPublisher publisher) :
-    IRequestHandler<RotatePageCommand>,
+    IRequestHandler<RotatePagesCommand>,
     IRequestHandler<RotateAllPagesCommand>,
-    IRequestHandler<DeletePageCommand>,
+    IRequestHandler<DeletePagesCommand>,
     IRequestHandler<MovePageCommand>,
     IRequestHandler<ClearDocumentCommand>
 {
-    /// <summary>Turns the page. Only the stored rotation changes; the image file is untouched, so this is lossless.</summary>
-    /// <param name="request">The page and the angle.</param>
+    /// <summary>Turns the pages. Only the stored rotation changes; the image files are untouched, so this is lossless.</summary>
+    /// <param name="request">The pages and the angle.</param>
     /// <param name="cancellationToken">Cancels publishing the change notification.</param>
     /// <exception cref="ScanTalon.Domain.DomainException">
     /// <see cref="ScanTalon.Domain.ErrorCode.PageNotFound"/> or <see cref="ScanTalon.Domain.ErrorCode.RotationNotRightAngle"/>.
     /// </exception>
-    public Task Handle(RotatePageCommand request, CancellationToken cancellationToken)
+    public Task Handle(RotatePagesCommand request, CancellationToken cancellationToken)
     {
-        lock (session.Lock) session.Document.Rotate(request.PageId, request.Degrees);
+        lock (session.Lock)
+            foreach (var id in request.PageIds) session.Document.Rotate(id, request.Degrees);
         return Changed(cancellationToken);
     }
 
-    /// <summary>Turns every page; lossless like <see cref="Handle(RotatePageCommand, CancellationToken)"/>.</summary>
+    /// <summary>Turns every page; lossless like <see cref="Handle(RotatePagesCommand, CancellationToken)"/>.</summary>
     /// <param name="request">The angle.</param>
     /// <param name="cancellationToken">Cancels publishing the change notification.</param>
     /// <exception cref="ScanTalon.Domain.DomainException"><see cref="ScanTalon.Domain.ErrorCode.RotationNotRightAngle"/>.</exception>
@@ -58,19 +59,20 @@ internal sealed class PageCommandHandlers(IDocumentSession session, DocumentHist
         return Changed(cancellationToken);
     }
 
-    /// <summary>Removes the page from the document, then deletes its image file.</summary>
-    /// <param name="request">The page.</param>
+    /// <summary>Removes the pages from the document, then releases their image files.</summary>
+    /// <param name="request">The pages.</param>
     /// <param name="cancellationToken">Cancels publishing the change notification.</param>
-    /// <exception cref="ScanTalon.Domain.DomainException"><see cref="ScanTalon.Domain.ErrorCode.PageNotFound"/> if it was already deleted.</exception>
-    public Task Handle(DeletePageCommand request, CancellationToken cancellationToken)
+    /// <exception cref="ScanTalon.Domain.DomainException"><see cref="ScanTalon.Domain.ErrorCode.PageNotFound"/> if one was already deleted; none is then removed.</exception>
+    public Task Handle(DeletePagesCommand request, CancellationToken cancellationToken)
     {
-        string path;
+        List<string> paths;
         lock (session.Lock)
         {
-            path = session.Document.Get(request.PageId).ImagePath;
-            session.Document.Remove(request.PageId);
+            // Look every page up first, so a missing one throws before anything is removed.
+            paths = request.PageIds.Select(id => session.Document.Get(id).ImagePath).ToList();
+            foreach (var id in request.PageIds) session.Document.Remove(id);
         }
-        history.Release(path);
+        foreach (var path in paths) history.Release(path);
         return Changed(cancellationToken);
     }
 

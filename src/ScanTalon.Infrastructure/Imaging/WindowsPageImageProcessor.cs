@@ -1,3 +1,4 @@
+using ScanTalon.Domain.Scanning;
 using ScanTalon.Application.Abstractions;
 
 namespace ScanTalon.Infrastructure.Imaging;
@@ -41,5 +42,17 @@ internal sealed class WindowsPageImageProcessor : IPageImageProcessor
         var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
         var rotated = await Task.Run(() => ImageRotator.Rotate(image.Pixels, image.Width, image.Height, degrees), cancellationToken);
         await WindowsImageCodec.SaveJpegAsync(image with { Pixels = rotated }, resolution, targetPath, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task CleanAsync(string sourcePath, string targetPath, CleanupMode mode, int resolution, CancellationToken cancellationToken)
+    {
+        var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
+        await Task.Run(() =>
+        {
+            if (mode == CleanupMode.BlackAndWhite) ImageCleaner.BlackAndWhite(image.Pixels, image.Width, image.Height, resolution);
+            else ImageCleaner.WhitenPaper(image.Pixels);
+        }, cancellationToken);
+        await WindowsImageCodec.SaveJpegAsync(image, resolution, targetPath, cancellationToken);
     }
 }

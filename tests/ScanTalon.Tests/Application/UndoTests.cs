@@ -107,6 +107,36 @@ public class UndoTests
         Assert.False(_history.Undo());
     }
 
+    [Fact]
+    public async Task Deleting_several_pages_is_one_step_and_nothing_is_removed_when_one_is_missing()
+    {
+        var a = Add("a.jpg");
+        var b = Add("b.jpg");
+        var c = Add("c.jpg");
+        var handlers = new ScanTalon.Application.Documents.Commands.PageCommandHandlers(_session, _history, new NoPublisher());
+
+        await Assert.ThrowsAsync<ScanTalon.Domain.DomainException>(() =>
+            handlers.Handle(new ScanTalon.Application.Documents.Commands.DeletePagesCommand([a.Id, Guid.NewGuid()]), CancellationToken.None));
+        Assert.Equal(3, Images.Count());
+
+        var begun = _history.Begin();
+        await handlers.Handle(new ScanTalon.Application.Documents.Commands.DeletePagesCommand([a.Id, c.Id]), CancellationToken.None);
+        _history.Finish(begun);
+        Assert.Equal(["b.jpg"], Images);
+
+        _history.Undo();
+        Assert.Equal(["a.jpg", "b.jpg", "c.jpg"], Images);
+    }
+
+    /// <summary>A publisher that drops every notification.</summary>
+    private sealed class NoPublisher : MediatR.IPublisher
+    {
+        public Task Publish(object notification, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
+            where TNotification : MediatR.INotification => Task.CompletedTask;
+    }
+
     /// <summary>A page store that only records what was deleted.</summary>
     private sealed class RecordingStore : IPageStore
     {

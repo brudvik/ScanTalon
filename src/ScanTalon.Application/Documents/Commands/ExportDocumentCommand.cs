@@ -48,7 +48,10 @@ public enum ExportStage
     FindingSeparators,
 
     /// <summary>Reading a page to see which way up it is (see <see cref="TurnUprightCommand"/>).</summary>
-    TurningUpright
+    TurningUpright,
+
+    /// <summary>Cleaning up a page (see <see cref="CleanPagesCommand"/>).</summary>
+    Cleaning
 }
 
 /// <summary>Published per page while a save does slow work (text recognition, looking for separator sheets).</summary>

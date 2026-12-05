@@ -42,7 +42,7 @@
                     </StackPanel>
                 </HeaderedContentControl>
 
-                <!-- Page: the selected page (rotate all works on every page) -->
+                <!-- Page: the selected page or pages (rotate all and turn upright work on every page) -->
                 <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupPage}">
                     <StackPanel Orientation="Horizontal">
                         <StackPanel Style="{StaticResource RibbonStack}">
@@ -72,6 +72,12 @@
                                                    ToolTip="{loc:Tr Page_CropPhotos_Tooltip}" Command="{Binding CropPhotosCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="TextDirectionRotate90Right24" Label="{loc:Tr Ribbon_TurnUpright}"
                                                    ToolTip="{loc:Tr Tip_TurnUpright}" Command="{Binding TurnPagesUprightCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="PaintBrush24" Label="{loc:Tr Ribbon_WhitenPaper}"
+                                                   ToolTip="{loc:Tr Tip_WhitenPaper}" Command="{Binding WhitenPaperCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="CircleHalfFill24" Label="{loc:Tr Ribbon_BlackAndWhite}"
+                                                   ToolTip="{loc:Tr Tip_BlackAndWhite}" Command="{Binding BlackAndWhiteCommand}" />
                         </StackPanel>
                         <controls:RibbonButton Symbol="Delete24" Label="{loc:Tr Ribbon_Delete}"
                                                ToolTip="{loc:Tr Page_Delete_Tooltip}" Command="{Binding DeletePageCommand}" />

@@ -333,4 +333,18 @@
   <data name="Msg_TurnedUpright_Title" xml:space="preserve"><value>Sider snudd</value></data>
   <data name="Msg_TurnedUpright_One" xml:space="preserve"><value>1 side ble snudd så teksten leses riktig vei.</value></data>
   <data name="Msg_TurnedUpright_Many" xml:space="preserve"><value>{0} sider ble snudd så teksten leses riktig vei.</value></data>
+  <data name="Menu_WhitenPaper" xml:space="preserve"><value>_Hvitt papir</value></data>
+  <data name="Menu_BlackAndWhite" xml:space="preserve"><value>S_vart-hvitt</value></data>
+  <data name="Menu_SaveSelected" xml:space="preserve"><value>Lagre _valgte sider som …</value></data>
+  <data name="Menu_SelectAll" xml:space="preserve"><value>Velg _alle sider</value></data>
+  <data name="Ribbon_WhitenPaper" xml:space="preserve"><value>Hvitt papir</value></data>
+  <data name="Ribbon_BlackAndWhite" xml:space="preserve"><value>Svart-hvitt</value></data>
+  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Gjør grått eller gulnet papir hvitt og teksten mørkere, og beholder fargene. Lettere å lese og mindre fil. Virker på de valgte sidene; Angre henter originalen tilbake.</value></data>
+  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Gjør de valgte sidene rent svart-hvite: skarp tekst og minst mulig fil, best for tekst som skal skrives ut. Bilder mister gråtonene; Angre henter originalen tilbake.</value></data>
+  <data name="Busy_Cleaning" xml:space="preserve"><value>Renser sidene …</value></data>
+  <data name="Busy_CleaningPage" xml:space="preserve"><value>Renser side {0} av {1} …</value></data>
+  <data name="Msg_Cleaned_Title" xml:space="preserve"><value>Sidene er renset</value></data>
+  <data name="Msg_Cleaned_One" xml:space="preserve"><value>1 side ble renset. Angre (Ctrl+Z) henter originalen tilbake.</value></data>
+  <data name="Msg_Cleaned_Many" xml:space="preserve"><value>{0} sider ble renset. Angre (Ctrl+Z) henter originalene tilbake.</value></data>
+  <data name="Status_SelectedOf" xml:space="preserve"><value>{0} av {1} sider valgt</value></data>
 </root>

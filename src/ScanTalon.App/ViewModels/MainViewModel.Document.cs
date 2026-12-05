@@ -56,11 +56,21 @@ public sealed partial class MainViewModel
     private Task SaveAsAsync() => SaveDocumentAsync(alwaysAsk: true);
 
     /// <summary>
+    /// Saves only the pages selected in the list, as one file and always asking where. The document
+    /// still counts as unsaved: most of it is not in the file.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanSaveSelected))]
+    private Task SaveSelectedAsync() => SaveDocumentAsync(alwaysAsk: true, SelectedPageIds);
+
+    private bool CanSaveSelected() => HasSeveralSelected && !IsBusy;
+
+    /// <summary>
     /// Plans the file(s) and their names (reading the first page's text when the name pattern uses it),
     /// asks where to save unless saving without asking, and writes them.
     /// </summary>
     /// <param name="alwaysAsk">Show the save dialog even when saving without asking is on.</param>
-    private async Task SaveDocumentAsync(bool alwaysAsk)
+    /// <param name="only">Save only these pages, unsplit; null saves the whole document.</param>
+    private async Task SaveDocumentAsync(bool alwaysAsk, IReadOnlyList<Guid>? only = null)
     {
         var format = Format;
         var quality = Quality;
@@ -76,7 +86,8 @@ public sealed partial class MainViewModel
         {
             // Changes that arrive while the file is written are not in it, so remember where it started.
             var snapshot = _changes;
-            var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, Split), ct);
+            var plan = await _mediator.Send(new PlanSaveQuery(
+                FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, only is null ? Split : SplitMode.None, only), ct);
             if (plan.Parts.Count == 0) return;
 
             var targets = AskTargets(plan, format, alwaysAsk ? null : AutoSaveFolder);
@@ -97,7 +108,7 @@ public sealed partial class MainViewModel
             }
 
             _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
-            _savedChanges = snapshot;
+            if (only is null) _savedChanges = snapshot;
             ShowSaved(results, searchable is not null);
         });
     }
@@ -185,6 +196,7 @@ public sealed partial class MainViewModel
         {
             ExportStage.FindingSeparators => Strings.Busy_FindingSeparators,
             ExportStage.TurningUpright => Strings.Busy_TurningUprightPage,
+            ExportStage.Cleaning => Strings.Busy_CleaningPage,
             _ => Strings.Busy_ReadingTextPage
         };
         SetBusyText(() => Text.Format(text, message.Page, message.PageCount));

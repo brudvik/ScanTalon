@@ -68,6 +68,13 @@ public sealed partial class PageViewModel : ObservableObject
     [ObservableProperty]
     public partial int Rotation { get; set; }
 
+    /// <summary>
+    /// Selected in the page list (Ctrl/Shift-click selects several). Bound to the list item, so the
+    /// selection survives when the list is refreshed and a page gets a new view model.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; }
+
     partial void OnThumbnailChanged(BitmapImage? value) => OnPropertyChanged(nameof(Large));
 
     private async Task LoadThumbnailAsync() => Thumbnail = await Task.Run(() => Load(ImagePath, ThumbnailWidth));

@@ -28,8 +28,7 @@ public sealed partial class MainViewModel
     /// <summary>The page selected in the list, shown large in the middle.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPage), nameof(PageStatusText))]
-    [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand),
-        nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand), nameof(CropPhotosCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand), nameof(CropPhotosCommand))]
     public partial PageViewModel? SelectedPage { get; set; }
 
     /// <summary>"No pages", "1 page", "3 pages".</summary>
@@ -39,11 +38,44 @@ public sealed partial class MainViewModel
     public bool HasPages => Pages.Count > 0;
 
     /// <summary>"Page 3 of 5" in the status bar, or the page count ("5 pages") when no page is selected.</summary>
-    public string PageStatusText => SelectedPage is null
-        ? PagesHeader
+    public string PageStatusText => SelectedPage is null ? PagesHeader
+        : HasSeveralSelected ? Text.Format(Strings.Status_SelectedOf, SelectedCount, Pages.Count)
         : Text.Format(Strings.Status_PageOf, SelectedPage.Number, Pages.Count);
 
     private bool HasSelectedPage() => SelectedPage is not null;
+
+    /// <summary>
+    /// The pages the page commands work on, in document order: every page selected in the list, or
+    /// the page shown when the list has no selection of its own yet.
+    /// </summary>
+    public IReadOnlyList<Guid> SelectedPageIds
+    {
+        get
+        {
+            var selected = Pages.Where(p => p.IsSelected).Select(p => p.Id).ToList();
+            return selected.Count > 0 || SelectedPage is null ? selected : [SelectedPage.Id];
+        }
+    }
+
+    /// <summary>The number of selected pages, for the status bar and the "selected pages" commands.</summary>
+    public int SelectedCount => SelectedPageIds.Count;
+
+    /// <summary>True when more than one page is selected.</summary>
+    public bool HasSeveralSelected => SelectedCount > 1;
+
+    /// <summary>The list's selection changed (click, Ctrl/Shift-click, Ctrl+A): update the commands that use it.</summary>
+    public void OnPageSelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedCount));
+        OnPropertyChanged(nameof(HasSeveralSelected));
+        OnPropertyChanged(nameof(PageStatusText));
+        RotateLeftCommand.NotifyCanExecuteChanged();
+        RotateRightCommand.NotifyCanExecuteChanged();
+        DeletePageCommand.NotifyCanExecuteChanged();
+        WhitenPaperCommand.NotifyCanExecuteChanged();
+        BlackAndWhiteCommand.NotifyCanExecuteChanged();
+        SaveSelectedCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>
     /// Pages can be edited while a scan runs (they arrive one by one), but not while an operation
@@ -51,13 +83,16 @@ public sealed partial class MainViewModel
     /// </summary>
     private bool CanEditPage() => HasSelectedPage() && !IsBusyBlocking;
 
-    /// <summary>Turns the selected page a quarter turn counter-clockwise.</summary>
-    [RelayCommand(CanExecute = nameof(CanEditPage))]
-    private Task RotateLeftAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, -90));
+    /// <summary>Like <see cref="CanEditPage"/>, for the commands that work on every selected page.</summary>
+    private bool CanEditSelected() => SelectedPageIds.Count > 0 && !IsBusyBlocking;
 
-    /// <summary>Turns the selected page a quarter turn clockwise.</summary>
-    [RelayCommand(CanExecute = nameof(CanEditPage))]
-    private Task RotateRightAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, 90));
+    /// <summary>Turns the selected pages a quarter turn counter-clockwise.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private Task RotateLeftAsync() => _mediator.Send(new RotatePagesCommand(SelectedPageIds, -90));
+
+    /// <summary>Turns the selected pages a quarter turn clockwise.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private Task RotateRightAsync() => _mediator.Send(new RotatePagesCommand(SelectedPageIds, 90));
 
     /// <summary>Turns every page a quarter turn clockwise (for a stack fed in sideways).</summary>
     [RelayCommand(CanExecute = nameof(CanEditAllPages))]
@@ -76,13 +111,13 @@ public sealed partial class MainViewModel
 
     private bool CanEditAllPages() => HasPages && !IsBusyBlocking;
 
-    /// <summary>Deletes the selected page and selects its neighbour, so Delete can be pressed repeatedly.</summary>
-    [RelayCommand(CanExecute = nameof(CanEditPage))]
+    /// <summary>Deletes the selected pages and selects the next page, so Delete can be pressed repeatedly.</summary>
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
     private async Task DeletePageAsync()
     {
-        var page = SelectedPage!;
-        var index = Pages.IndexOf(page);
-        await _mediator.Send(new DeletePageCommand(page.Id));
+        var ids = SelectedPageIds;
+        var index = Pages.ToList().FindIndex(p => p.Id == ids[0]);
+        await _mediator.Send(new DeletePagesCommand(ids));
         // The change notification refreshes the list only later (it is posted to the dispatcher), so
         // refresh now: otherwise the "neighbour" picked below would be the deleted page itself.
         await RefreshDocumentAsync();
@@ -113,6 +148,7 @@ public sealed partial class MainViewModel
     partial void OnSelectedPageChanged(PageViewModel? value)
     {
         if (value is not null) ShowPreview = false;
+        OnPageSelectionChanged();
     }
 
     /// <summary>The document changed in the application layer (scan, rotate, delete, …): mirror it.</summary>
@@ -144,7 +180,7 @@ public sealed partial class MainViewModel
             {
                 // Replacing the item clears the list's selection, so restore it.
                 var wasSelected = SelectedPage == vm;
-                var replacement = new PageViewModel(dto.Id, dto.ImagePath);
+                var replacement = new PageViewModel(dto.Id, dto.ImagePath) { IsSelected = vm.IsSelected };
                 Pages[Pages.IndexOf(vm)] = replacement;
                 vm = replacement;
                 if (wasSelected) SelectedPage = vm;
@@ -174,7 +210,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(PagesHeader));
         OnPropertyChanged(nameof(HasPages));
         OnPropertyChanged(nameof(ShowPage));
-        OnPropertyChanged(nameof(PageStatusText)); // the number changes when pages move
+        OnPageSelectionChanged(); // also the status text: the number changes when pages move
         SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();
         AppendToPdfCommand.NotifyCanExecuteChanged();
@@ -182,6 +218,7 @@ public sealed partial class MainViewModel
         TurnPagesUprightCommand.NotifyCanExecuteChanged();
         _ = UpdateSizeEstimateAsync();
         RotateAllCommand.NotifyCanExecuteChanged();
+        SelectAllPagesCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
     }
 }

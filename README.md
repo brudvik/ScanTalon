@@ -18,6 +18,8 @@ Built and tested against a current multifunction printer, and it should work wit
   The JPEGs are embedded without recompression.
 - **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image
 - **PDF/A, JPEG, PNG and TIFF** as well as PDF, with a choice of image quality and an estimate of the file size
+- **Select several pages** and rotate, delete, clean up or save only those
+- **Clean up pages:** white paper, or crisp black and white
 - **Turn pages upright** by reading which way the text runs
 - **Undo and redo** of every change to the pages, and **restoring unsaved pages** after a crash
 - **Scan profiles** for documents, receipts and photos, and your own

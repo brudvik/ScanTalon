@@ -15,7 +15,10 @@ namespace ScanTalon.Application.Documents.Queries;
 /// <param name="OcrLanguage">Language to read the text in for <c>{title}</c> and <c>{docdate}</c>; null to not read it.</param>
 /// <param name="Profile">The scan profile's name, for <c>{profile}</c>.</param>
 /// <param name="Split">Whether to split the stack into several files, and where.</param>
-public sealed record PlanSaveQuery(string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null, SplitMode Split = SplitMode.None)
+/// <param name="PageIds">Only these pages (the pages selected in the list); null for every page.</param>
+public sealed record PlanSaveQuery(
+    string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null, SplitMode Split = SplitMode.None,
+    IReadOnlyList<Guid>? PageIds = null)
     : IRequest<SavePlan>;
 
 /// <summary>One file (or, for JPEG and PNG, one set of files) to write.</summary>
@@ -43,7 +46,8 @@ internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader t
     public async Task<SavePlan> Handle(PlanSaveQuery request, CancellationToken cancellationToken)
     {
         List<ScannedPage> pages;
-        lock (session.Lock) pages = session.Document.Pages.ToList();
+        lock (session.Lock)
+            pages = session.Document.Pages.Where(p => request.PageIds is null || request.PageIds.Contains(p.Id)).ToList();
         if (pages.Count == 0) return new SavePlan([]);
 
         var groups = await splitter.SplitAsync(pages, request.Split, cancellationToken);

@@ -333,4 +333,18 @@
   <data name="Msg_TurnedUpright_Title" xml:space="preserve"><value>Pages turned</value></data>
   <data name="Msg_TurnedUpright_One" xml:space="preserve"><value>1 page was turned so its text reads upright.</value></data>
   <data name="Msg_TurnedUpright_Many" xml:space="preserve"><value>{0} pages were turned so their text reads upright.</value></data>
+  <data name="Menu_WhitenPaper" xml:space="preserve"><value>_White paper</value></data>
+  <data name="Menu_BlackAndWhite" xml:space="preserve"><value>_Black and white</value></data>
+  <data name="Menu_SaveSelected" xml:space="preserve"><value>Save _selected pages as …</value></data>
+  <data name="Menu_SelectAll" xml:space="preserve"><value>Select _all pages</value></data>
+  <data name="Ribbon_WhitenPaper" xml:space="preserve"><value>White paper</value></data>
+  <data name="Ribbon_BlackAndWhite" xml:space="preserve"><value>Black and white</value></data>
+  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Makes grey or yellowed paper white and the text darker, keeping colours. Sharper to read and a smaller file. Works on the selected pages; Undo brings the original back.</value></data>
+  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Turns the selected pages into pure black and white: crisp text and the smallest files, best for text you will print. Photos lose their tones; Undo brings the original back.</value></data>
+  <data name="Busy_Cleaning" xml:space="preserve"><value>Cleaning up the pages …</value></data>
+  <data name="Busy_CleaningPage" xml:space="preserve"><value>Cleaning up page {0} of {1} …</value></data>
+  <data name="Msg_Cleaned_Title" xml:space="preserve"><value>Pages cleaned up</value></data>
+  <data name="Msg_Cleaned_One" xml:space="preserve"><value>1 page was cleaned up. Undo (Ctrl+Z) brings the original back.</value></data>
+  <data name="Msg_Cleaned_Many" xml:space="preserve"><value>{0} pages were cleaned up. Undo (Ctrl+Z) brings the originals back.</value></data>
+  <data name="Status_SelectedOf" xml:space="preserve"><value>{0} of {1} pages selected</value></data>
 </root>

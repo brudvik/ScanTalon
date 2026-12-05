@@ -33,3 +33,19 @@ public sealed record ScanOptions(bool RemoveBlankPages = false, bool Straighten 
     public static bool WorthStraightening(double skewDegrees) =>
         Math.Abs(skewDegrees) is >= MinStraightenDegrees and <= MaxStraightenDegrees;
 }
+
+/// <summary>How a page is cleaned up (see the "Clean up" commands).</summary>
+public enum CleanupMode
+{
+    /// <summary>
+    /// The paper is made white and the ink dark, keeping colours: grey or yellowed paper, faint pencil and
+    /// show-through become crisp, and the file is smaller because white compresses well.
+    /// </summary>
+    WhitenPaper,
+
+    /// <summary>
+    /// Only black and white, decided by the surroundings of each point, so text on shaded or uneven paper
+    /// stays readable. Best for text documents meant to be printed or faxed; photos lose their tones.
+    /// </summary>
+    BlackAndWhite
+}

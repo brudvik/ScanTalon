@@ -114,6 +114,14 @@ public interface IPageImageProcessor
     /// by a few degrees, and a page that changed size would no longer match the paper format.
     /// </remarks>
     Task RotateAsync(string sourcePath, string targetPath, double degrees, int resolution, CancellationToken cancellationToken);
+
+    /// <summary>Writes a cleaned-up copy of the image: white paper, or only black and white.</summary>
+    /// <param name="sourcePath">The image; left untouched.</param>
+    /// <param name="targetPath">Where to write the cleaned JPEG.</param>
+    /// <param name="mode">How to clean it up.</param>
+    /// <param name="resolution">Dots per inch, recorded in the new file and used to size the neighbourhood for black and white.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    Task CleanAsync(string sourcePath, string targetPath, ScanTalon.Domain.Scanning.CleanupMode mode, int resolution, CancellationToken cancellationToken);
 }
 
 /// <summary>A recognized word. Coordinates are pixels in the page as shown (after the page's rotation).</summary>

@@ -24,12 +24,30 @@
         <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}" Margin="4,0,0,8" Text="{Binding PagesHeader}" />
 
         <ListBox x:Name="PageList" Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                 SelectionMode="Extended" SelectionChanged="PageList_SelectionChanged"
                  Background="Transparent" BorderThickness="0" AllowDrop="True"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  PreviewMouseLeftButtonDown="PageList_PreviewMouseLeftButtonDown"
                  PreviewMouseMove="PageList_PreviewMouseMove"
                  PreviewKeyDown="PageList_PreviewKeyDown"
                  Drop="PageList_Drop">
+            <!-- The commands for the selected pages, at the mouse; Ctrl/Shift-click selects several -->
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="{loc:Tr Menu_RotateLeft}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}"
+                              InputGestureText="Shift+R" Command="{Binding RotateLeftCommand}" />
+                    <MenuItem Header="{loc:Tr Menu_RotateRight}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}"
+                              InputGestureText="R" Command="{Binding RotateRightCommand}" />
+                    <Separator />
+                    <MenuItem Header="{loc:Tr Menu_WhitenPaper}" Icon="{ui:SymbolIcon PaintBrush24}" Command="{Binding WhitenPaperCommand}" />
+                    <MenuItem Header="{loc:Tr Menu_BlackAndWhite}" Icon="{ui:SymbolIcon CircleHalfFill24}" Command="{Binding BlackAndWhiteCommand}" />
+                    <Separator />
+                    <MenuItem Header="{loc:Tr Menu_SaveSelected}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveSelectedCommand}" />
+                    <Separator />
+                    <MenuItem Header="{loc:Tr Menu_Delete}" Icon="{ui:SymbolIcon Delete24}" InputGestureText="Del"
+                              Command="{Binding DeletePageCommand}" />
+                </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.InputBindings>
                 <KeyBinding Key="Delete" Command="{Binding DeletePageCommand}" />
                 <KeyBinding Key="R" Command="{Binding RotateRightCommand}" />
@@ -38,6 +56,7 @@
             <ListBox.ItemContainerStyle>
                 <!-- Selected page: an accent frame instead of a filled block, so the thumbnail stays readable -->
                 <Style TargetType="ListBoxItem">
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                     <Setter Property="Cursor" Value="Hand" />
                     <Setter Property="Template">
