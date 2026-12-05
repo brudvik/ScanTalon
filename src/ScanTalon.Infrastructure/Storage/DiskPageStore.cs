@@ -17,13 +17,17 @@ namespace ScanTalon.Infrastructure.Storage;
 /// On start, every other subfolder whose lock file can be opened belongs to an instance that has
 /// ended (or crashed) and is deleted; a folder whose lock file is held belongs to a second window
 /// that is still running and is left alone. Without this, starting the app twice would delete the
-/// first window's pages.
+/// first window's pages. A stale folder with a recovery journal (see <see cref="SessionJournal"/>) is
+/// kept until the user has chosen to restore or discard its pages.
 /// </para>
 /// </remarks>
 internal sealed class DiskPageStore : IPageStore, IDisposable
 {
     /// <summary>Name of the file that marks a folder as in use while its instance runs.</summary>
     private const string LockFileName = "instance.lock";
+
+    /// <summary>Name of the list of pages written for recovery after a crash.</summary>
+    internal const string JournalFileName = "journal.json";
 
     /// <summary>This instance's folder; nothing outside it is ever deleted by <see cref="Delete"/>.</summary>
     private readonly string _folder;
@@ -55,8 +59,14 @@ internal sealed class DiskPageStore : IPageStore, IDisposable
             bufferSize: 1, FileOptions.DeleteOnClose);
     }
 
-    /// <summary>The folder this instance writes to (for tests).</summary>
+    /// <summary>The folder this instance writes to.</summary>
     internal string Folder => _folder;
+
+    /// <summary>The folder holding every instance's folder.</summary>
+    internal string Root => Path.GetDirectoryName(_folder)!;
+
+    /// <summary>Whether <paramref name="folder"/> belongs to a running instance (its own included).</summary>
+    internal static bool IsLive(string folder) => IsInUse(folder);
 
     /// <summary>Writes the image bytes to a new file in the store.</summary>
     /// <param name="image">The image, as received from the scanner (JPEG).</param>
@@ -86,6 +96,8 @@ internal sealed class DiskPageStore : IPageStore, IDisposable
     public void Dispose()
     {
         _lock.Dispose();
+        // The journal goes first: if an image is locked and the folder stays, it must not be offered for recovery.
+        TryDelete(Path.Combine(_folder, JournalFileName));
         try
         {
             Directory.Delete(_folder, recursive: true);
@@ -104,7 +116,7 @@ internal sealed class DiskPageStore : IPageStore, IDisposable
 
         foreach (var folder in Directory.EnumerateDirectories(root))
         {
-            if (IsInUse(folder)) continue;
+            if (IsInUse(folder) || File.Exists(Path.Combine(folder, JournalFileName))) continue;
             try
             {
                 Directory.Delete(folder, recursive: true);

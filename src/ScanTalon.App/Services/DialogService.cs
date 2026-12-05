@@ -9,6 +9,19 @@ using WpfUiMessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 
 namespace ScanTalon.App.Services;
 
+/// <summary>What the user chose in <see cref="IDialogService.ChooseAsync"/>.</summary>
+public enum Choice
+{
+    /// <summary>Closed the dialog without choosing.</summary>
+    None,
+
+    /// <summary>The recommended action.</summary>
+    Primary,
+
+    /// <summary>The other action.</summary>
+    Secondary
+}
+
 /// <summary>
 /// Dialogs and shell actions the view models need, behind an interface so view models never
 /// create windows themselves (and could be tested without a UI).
@@ -29,6 +42,14 @@ public interface IDialogService
     /// <param name="multiple">Whether several files may be picked.</param>
     /// <returns>The chosen files (empty when the user cancelled).</returns>
     IReadOnlyList<string> AskOpenFiles(string title, string filter, string? folder, bool multiple = true);
+
+    /// <summary>Asks the user to choose between two actions, or neither.</summary>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="message">The question.</param>
+    /// <param name="primary">The label of the recommended action.</param>
+    /// <param name="secondary">The label of the other action.</param>
+    /// <returns><see cref="Choice.Primary"/>, <see cref="Choice.Secondary"/>, or <see cref="Choice.None"/> when closed.</returns>
+    Task<Choice> ChooseAsync(string title, string message, string primary, string secondary);
 
     /// <summary>Asks the user to type a short text, such as a name.</summary>
     /// <param name="title">The dialog's title.</param>
@@ -128,6 +149,26 @@ internal sealed class DialogService : IDialogService
             CloseButtonText = Strings.Common_Cancel
         };
         return await box.ShowDialogAsync() == WpfUiMessageBoxResult.Primary;
+    }
+
+    /// <inheritdoc />
+    public async Task<Choice> ChooseAsync(string title, string message, string primary, string secondary)
+    {
+        var box = new WpfUiMessageBox
+        {
+            Title = title,
+            Content = message,
+            PrimaryButtonText = primary,
+            SecondaryButtonText = secondary,
+            IsSecondaryButtonEnabled = true,
+            CloseButtonText = Strings.Common_NotNow
+        };
+        return await box.ShowDialogAsync() switch
+        {
+            WpfUiMessageBoxResult.Primary => Choice.Primary,
+            WpfUiMessageBoxResult.Secondary => Choice.Secondary,
+            _ => Choice.None
+        };
     }
 
     /// <inheritdoc />

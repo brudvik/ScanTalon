@@ -314,4 +314,11 @@
   <data name="Ribbon_Redo" xml:space="preserve"><value>Redo</value></data>
   <data name="Tip_Undo" xml:space="preserve"><value>Undo the last change to the pages (Ctrl+Z)</value></data>
   <data name="Tip_Redo" xml:space="preserve"><value>Do the undone change again (Ctrl+Y)</value></data>
+  <data name="Common_NotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Restore unsaved pages?</value></data>
+  <data name="Recovery_Message" xml:space="preserve"><value>ScanTalon was closed unexpectedly last time ({1}). {0} that were not saved can be restored. “Not now” keeps them for the next start.</value></data>
+  <data name="Recovery_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Recovery_Discard" xml:space="preserve"><value>Delete them</value></data>
+  <data name="Recovery_Done_Title" xml:space="preserve"><value>Pages restored</value></data>
+  <data name="Recovery_Done" xml:space="preserve"><value>{0} were added to the document.</value></data>
 </root>

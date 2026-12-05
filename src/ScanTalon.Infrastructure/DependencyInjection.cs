@@ -44,7 +44,10 @@ public static class DependencyInjection
         services.AddSingleton<EsclDiscovery>();
         services.AddSingleton<Wia.WiaDiscovery>();
         services.AddSingleton<IScannerDiscovery, CombinedScannerDiscovery>();
-        services.AddSingleton<IPageStore, DiskPageStore>();
+        // One store per run; the journal works in its folder.
+        services.AddSingleton<DiskPageStore>();
+        services.AddSingleton<IPageStore>(sp => sp.GetRequiredService<DiskPageStore>());
+        services.AddSingleton<ISessionJournal, SessionJournal>();
         services.AddSingleton<IPdfExporter, PdfSharpExporter>();
         services.AddSingleton<IImageExporter, Imaging.ImageFileExporter>();
         services.AddSingleton<ISeparatorSheets, Separators.QrSeparatorSheets>();

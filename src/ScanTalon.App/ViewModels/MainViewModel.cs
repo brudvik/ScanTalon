@@ -32,6 +32,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Naming.cs</c> – file name pattern and saving without asking.</item>
 ///   <item><c>MainViewModel.Splitting.cs</c> – splitting a stack into several files.</item>
 ///   <item><c>MainViewModel.Undo.cs</c> – undo and redo.</item>
+///   <item><c>MainViewModel.Recovery.cs</c> – restoring the pages of a run that crashed.</item>
 ///   <item><c>MainViewModel.Profiles.cs</c> – scan profiles ("Document", "Receipt", "Photo" and the user's own).</item>
 ///   <item><c>MainViewModel.Photos.cs</c> – cutting photos on the glass out as separate pages.</item>
 ///   <item><c>MainViewModel.Import.cs</c> – importing pictures and PDFs, and adding to an existing PDF.</item>
@@ -106,6 +107,7 @@ public sealed partial class MainViewModel : ObservableObject,
     public async Task InitializeAsync()
     {
         await RefreshDocumentAsync();
+        await OfferRecoveryAsync();
         await LoadOcrLanguagesAsync();
 
         // A network scanner is remembered by its eSCL address, a Windows scanner by its wia: address.
