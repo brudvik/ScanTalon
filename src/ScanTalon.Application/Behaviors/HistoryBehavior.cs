@@ -22,14 +22,14 @@ internal sealed class HistoryBehavior<TRequest, TResponse>(DocumentHistory histo
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         if (request is not IChangesDocument) return await next();
-        var begun = history.Begin();
+        history.Begin();
         try
         {
             return await next();
         }
         finally
         {
-            history.Finish(begun);
+            history.Finish();
         }
     }
 }

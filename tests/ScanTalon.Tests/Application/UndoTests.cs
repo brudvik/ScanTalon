@@ -26,9 +26,9 @@ public class UndoTests
     /// <summary>Runs a change the way the pipeline does.</summary>
     private void Change(Action change)
     {
-        var begun = _history.Begin();
+        _history.Begin();
         change();
-        _history.Finish(begun);
+        _history.Finish();
     }
 
     private IEnumerable<string> Images => _session.Document.Pages.Select(p => p.ImagePath);
@@ -119,13 +119,33 @@ public class UndoTests
             handlers.Handle(new ScanTalon.Application.Documents.Commands.DeletePagesCommand([a.Id, Guid.NewGuid()]), CancellationToken.None));
         Assert.Equal(3, Images.Count());
 
-        var begun = _history.Begin();
+        _history.Begin();
         await handlers.Handle(new ScanTalon.Application.Documents.Commands.DeletePagesCommand([a.Id, c.Id]), CancellationToken.None);
-        _history.Finish(begun);
+        _history.Finish();
         Assert.Equal(["b.jpg"], Images);
 
         _history.Undo();
         Assert.Equal(["a.jpg", "b.jpg", "c.jpg"], Images);
+    }
+
+    [Fact]
+    public void An_edit_during_a_scan_is_undone_together_with_the_scan()
+    {
+        var a = Add("a.jpg");
+        _history.Begin(); // the scan starts
+        _session.Document.Add(new ScannedPage(Guid.NewGuid(), "b.jpg", 300));
+        Change(() => _session.Document.Rotate(a.Id, 90)); // the user turns a page meanwhile
+        Assert.False(_history.Undo()); // not while the scan runs
+        _session.Document.Add(new ScannedPage(Guid.NewGuid(), "c.jpg", 300));
+        _history.Finish(); // the scan ends
+
+        Assert.True(_history.Undo());
+        Assert.Equal(["a.jpg"], Images);
+        Assert.Equal(0, _session.Document.Get(a.Id).Rotation);
+
+        Assert.True(_history.Redo());
+        Assert.Equal(["a.jpg", "b.jpg", "c.jpg"], Images);
+        Assert.Equal(90, _session.Document.Get(a.Id).Rotation);
     }
 
     /// <summary>A publisher that drops every notification.</summary>

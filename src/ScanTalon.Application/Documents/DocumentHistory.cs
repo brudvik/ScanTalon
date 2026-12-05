@@ -21,6 +21,11 @@ public interface IChangesDocument;
 /// are only deleted once no kept state uses them any more. Not available while a duplex scan waits
 /// for its backs: undoing then would break the pairing of fronts and backs.
 /// </para>
+/// <para>
+/// Pages can be edited while a scan runs. Those edits are folded into the scan's step: one undo then
+/// takes back the scan together with them, instead of a separate step for the edit that would bring back
+/// only the pages scanned before it and drop the ones that came after.
+/// </para>
 /// </remarks>
 internal sealed class DocumentHistory(IDocumentSession session, IPageStore store)
 {
@@ -34,6 +39,12 @@ internal sealed class DocumentHistory(IDocumentSession session, IPageStore store
     private readonly Stack<IReadOnlyList<PageState>> _redo = new();
     private readonly HashSet<string> _released = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Changes begun and not yet finished; more than one while pages are edited during a scan.</summary>
+    private int _running;
+
+    /// <summary>The pages before the first of the running changes; null when none runs.</summary>
+    private IReadOnlyList<PageState>? _begun;
+
     /// <summary>True when there is a change to undo.</summary>
     public bool CanUndo
     {
@@ -46,28 +57,33 @@ internal sealed class DocumentHistory(IDocumentSession session, IPageStore store
         get { lock (session.Lock) return _redo.Count > 0 && !session.Document.IsAwaitingDuplexBacks; }
     }
 
-    /// <summary>Remembers the pages before a change; <see cref="Finish"/> forgets them again if nothing changed.</summary>
-    /// <returns>The state, to pass to <see cref="Finish"/>.</returns>
-    public object Begin()
+    /// <summary>
+    /// Remembers the pages before a change; <see cref="Finish"/> forgets them again if nothing changed.
+    /// A change that begins while another is still running (a page turned during a scan) becomes part
+    /// of the running one rather than a step of its own.
+    /// </summary>
+    public void Begin()
     {
         lock (session.Lock)
         {
-            var state = Capture();
-            _undo.AddLast(state);
-            return state;
+            if (_running++ > 0) return;
+            _begun = Capture();
+            _undo.AddLast(_begun);
         }
     }
 
     /// <summary>
-    /// Ends a change started with <see cref="Begin"/>: drops the state when the pages are as they were,
-    /// otherwise forgets the redo states (a new change starts a new branch) and the oldest state beyond <see cref="Depth"/>.
+    /// Ends a change started with <see cref="Begin"/>. When the last running change ends, its state is
+    /// dropped if the pages are as they were; otherwise the redo states are forgotten (a new change
+    /// starts a new branch), and so is the oldest state beyond <see cref="Depth"/>.
     /// </summary>
-    /// <param name="begun">What <see cref="Begin"/> returned.</param>
-    public void Finish(object begun)
+    public void Finish()
     {
         lock (session.Lock)
         {
-            var state = (IReadOnlyList<PageState>)begun;
+            if (_running == 0 || --_running > 0) return;
+            var state = _begun!;
+            _begun = null;
             if (state.SequenceEqual(Capture()))
             {
                 _undo.Remove(state);
@@ -102,7 +118,8 @@ internal sealed class DocumentHistory(IDocumentSession session, IPageStore store
     {
         lock (session.Lock)
         {
-            if (session.Document.IsAwaitingDuplexBacks) return false;
+            // Not halfway through a change: the scan would go on adding pages to the restored ones.
+            if (session.Document.IsAwaitingDuplexBacks || _running > 0) return false;
             if (fromUndo ? _undo.Count == 0 : _redo.Count == 0) return false;
 
             var current = Capture();
