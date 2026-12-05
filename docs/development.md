@@ -20,14 +20,41 @@ dotnet run --project src/ScanTalon.App
 dotnet test
 ```
 
-To make one `ScanTalon.exe` that runs on any 64-bit Windows 10 2004 or later without installing .NET:
+To make the installer and the portable zip, which run on any 64-bit Windows 10 2004 or later without
+installing .NET:
 
 ```powershell
+dotnet tool restore     # once: the Velopack CLI (vpk), pinned in dotnet-tools.json
 tools/publish.ps1
 ```
 
-The exe is written to `artifacts/ScanTalon-<version>-win-x64/` with `LICENSE.txt` and
-`THIRD-PARTY-NOTICES.txt` beside it, and the zip of that folder to `releases/` (ignored by git).
+The app is published self-contained to `artifacts/ScanTalon-<version>-win-x64/` with `LICENSE.txt` and
+`THIRD-PARTY-NOTICES.txt` beside it. [Velopack](https://velopack.io) packs that folder into
+`releases/<version>/` (ignored by git):
+
+| File | What it is |
+|---|---|
+| `ScanTalon-Setup.exe` | Installs for the current user, without administrator rights, to `%LOCALAPPDATA%\ScanTalonApp`, with shortcuts on the desktop and in the Start menu and an entry under Settings → Apps |
+| `ScanTalon-Portable.zip` | The same app to unpack and run from any folder |
+| `ScanTalonApp-<version>-full.nupkg`, `-delta.nupkg` | What installed copies download to update; the delta holds only what changed |
+| `releases.win.json` | The list of versions with their SHA-256, read by the app when it looks for updates |
+
+The Velopack app id is `ScanTalonApp`, not `ScanTalon`: uninstalling deletes the install folder, and
+`%LOCALAPPDATA%\ScanTalon` holds the settings and the log, which are kept.
+
+### Updates
+
+An installed ScanTalon looks for a new version in the GitHub releases a minute after start and then once a
+day (`UpdateService`), downloads it in the background and offers "Restart now". A downloaded version is
+also put in place at the next start. Help → Check for updates looks at once, and the automatic looks can be
+turned off there. Velopack runs first in `Program.Main`, before WPF, so the installer, the updater and the
+uninstaller can start ScanTalon with their own arguments. Before uninstalling, ScanTalon removes its start
+with Windows entry and its notification registration.
+
+To try an update before publishing it, install the older version's `ScanTalon-Setup.exe`, pack the newer
+one with `tools/publish.ps1`, and start the installed app with the environment variable
+`SCANTALON_UPDATE_SOURCE` set to the newer version's `releases/<version>` folder. Help → Check for updates
+then offers it as if it came from GitHub.
 
 ### Releasing
 
@@ -35,17 +62,20 @@ The version is set in one place, `<Version>` in `Directory.Build.props`. The app
 assembly and shows it in the title bar, the About dialog and the local API's `/status`. A release:
 
 ```powershell
-tools/publish.ps1 -Version 0.4.0            # set the version, date the changelog, commit, test, build and zip
-tools/publish.ps1 -Release                  # tag v0.4.0, push, and create the GitHub release with the zip
+tools/publish.ps1 -Version 0.4.0            # set the version, date the changelog, commit, test, build and pack
+tools/publish.ps1 -Release                  # tag v0.4.0, push, and create the GitHub release with the files
 tools/publish.ps1 -Version 0.4.0 -Release   # both in one go
 ```
 
 `-Version` turns the `[Unreleased]` section of `CHANGELOG.md` into the version's section, dated today,
 and commits it with `Directory.Build.props` as "Release 0.4.0". `-Release` needs a clean working tree and
 the [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`). It runs the tests, tags the commit,
-pushes the branch and the tag, and creates the release with the zip attached and the changelog section as
-its notes. A version with a pre-release part (`0.4.0-beta.1`) becomes a pre-release. An existing release
-is never replaced.
+fetches the previous release's package (so the update can be a delta), pushes the branch and the tag, and
+creates the release with the changelog section as its notes. `vpk upload` then adds the Velopack files,
+and the installer and the portable zip get the steady names `ScanTalon-Setup.exe` and
+`ScanTalon-Portable.zip`, so `releases/latest/download/ScanTalon-Setup.exe` always gives the newest. A
+version with a pre-release part (`0.4.0-beta.1`) becomes a pre-release, which installed copies do not
+update to. An existing release is never replaced.
 
 The author's name, contact address and links shown in the About dialog are also set in
 `Directory.Build.props` (`Authors`, `RepositoryUrl` and the `AssemblyMetadata` items).
@@ -156,6 +186,7 @@ to the exe and in the zip.
 - **PDFsharp 6.2.4** (MIT). Version 6.5+ is AGPL with a licence check, so 6.2.4 is pinned.
 - **WPF-UI** (MIT), **CommunityToolkit.Mvvm** (MIT), **Zeroconf** (MIT)
 - **ZXing.Net 0.16.11** (Apache 2.0) to print and read the QR code on separator sheets
+- **Velopack 1.2.161** (MIT) to install and update; the `vpk` tool of the same version packs the releases
 - Tests only: **PdfPig** (Apache 2.0) to read the PDFs' text layer, **Microsoft.CodeAnalysis.CSharp** (MIT)
   for the documentation rule
 

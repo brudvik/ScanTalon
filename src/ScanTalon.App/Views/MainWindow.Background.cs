@@ -30,6 +30,7 @@ public partial class MainWindow
         ContentRendered += async (_, _) => await StartAsync();
         _viewModel.KeepRunningChanged += (_, _) => UpdateTray();
         _viewModel.WindowWanted += (_, _) => ShowFromTray();
+        _viewModel.RestartForUpdateRequested += async (_, _) => await RestartForUpdateAsync();
         System.Windows.Application.Current.SessionEnding += (_, _) => _quitting = true;
         UpdateTray();
     }
@@ -58,6 +59,22 @@ public partial class MainWindow
         _quitting = true;
         if (!IsVisible) ShowFromTray(); // the question about unsaved pages needs the window
         Close();
+    }
+
+    /// <summary>
+    /// "Restart now" after a new version was downloaded: asks first when pages are not saved, then lets
+    /// Velopack put the new version in place once ScanTalon has closed, and closes it for real (also when
+    /// it would otherwise keep running by the clock). Velopack starts the new version.
+    /// </summary>
+    private async Task RestartForUpdateAsync()
+    {
+        if (!IsVisible) ShowFromTray();
+        if (_viewModel.HasUnsavedPages &&
+            !await _dialogs.ConfirmAsync(Strings.Confirm_Exit_Title, Localization.Text.Format(Strings.Confirm_Exit, _viewModel.PagesHeader), Strings.Confirm_ExitButton))
+            return;
+        _closeConfirmed = true;
+        _viewModel.ApplyUpdateAfterExit();
+        Quit();
     }
 
     /// <summary>The work at start-up, once: the shortcut, then the scanner and the rest (see <see cref="ViewModels.MainViewModel.InitializeAsync"/>).</summary>

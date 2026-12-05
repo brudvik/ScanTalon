@@ -71,10 +71,51 @@ function Assert-GitHubCli {
     if ($LASTEXITCODE -ne 0) { throw "The GitHub CLI is not signed in: run gh auth login." }
 }
 
+# The Velopack app id. It names the install folder (%LOCALAPPDATA%\ScanTalonApp), which uninstalling deletes,
+# so it must not be "ScanTalon": that folder holds the settings and the log, which are kept.
+$script:PackId = "ScanTalonApp"
+
+# The names the downloads get on GitHub, the same in every release, so ".../releases/latest/download/
+# ScanTalon-Setup.exe" always gives the newest. Velopack finds updates by its own files, not by these.
+$script:SetupName = "ScanTalon-Setup.exe"
+$script:PortableName = "ScanTalon-Portable.zip"
+
+function Get-RepositoryUrl([string]$Root) {
+    [xml]$props = Get-Content (Join-Path $Root "Directory.Build.props")
+    return [string]$props.Project.PropertyGroup.RepositoryUrl
+}
+
+# Fetches the newest release's full package from GitHub into $Dir, so vpk pack can make a delta package
+# (only what changed) next to the full one. The first Velopack release has nothing to fetch, which is fine.
+function Get-PreviousRelease([string]$Root, [string]$Dir) {
+    $ErrorActionPreference = "Continue"
+    $token = gh auth token 2>$null
+    dotnet vpk download github --repoUrl (Get-RepositoryUrl $Root) --token $token --outputDir $Dir
+    if ($LASTEXITCODE -ne 0) { Write-Host "No earlier Velopack release to make a delta package from; the full package is used." }
+}
+
+# Packs the published app folder into Setup.exe, a portable zip and the update packages, in $Dir, and
+# copies Setup and the zip to the names they get on GitHub.
+function New-VelopackRelease([string]$Root, [string]$Version, [string]$PackDir, [string]$Dir, [string]$Runtime) {
+    $ErrorActionPreference = "Continue"
+    [xml]$props = Get-Content (Join-Path $Root "Directory.Build.props")
+    $notes = Join-Path $Dir "release-notes.md"
+    $notesArg = @()
+    try { [IO.File]::WriteAllText($notes, (Get-ChangelogNotes $Root $Version)); $notesArg = @("--releaseNotes", $notes) } catch { }
+    dotnet vpk pack --packId $script:PackId --packVersion $Version --packDir $PackDir --mainExe ScanTalon.exe `
+        --packTitle ScanTalon --packAuthors ([string]$props.Project.PropertyGroup.Authors) `
+        --icon (Join-Path $Root "assets\icon\scantalon.ico") --aumid "ScanTalon.App" `
+        --runtime $Runtime --outputDir $Dir @notesArg
+    if ($LASTEXITCODE -ne 0) { throw "vpk pack failed with exit code $LASTEXITCODE." }
+    Copy-Item (Get-ChildItem $Dir -Filter "*-Setup.exe" | Select-Object -First 1).FullName (Join-Path $Dir $script:SetupName) -Force
+    Copy-Item (Get-ChildItem $Dir -Filter "*-Portable.zip" | Select-Object -First 1).FullName (Join-Path $Dir $script:PortableName) -Force
+}
+
 # Tags the current commit v<version> (or keeps that tag when it is already there), pushes the commit and
-# the tag, and creates the GitHub release with the zip and the changelog notes. An existing release, or
-# the tag on another commit, stops it: a published version is never replaced.
-function Publish-GitHubRelease([string]$Root, [string]$Version, [string]$Zip) {
+# the tag, creates the GitHub release with the changelog notes, and lets vpk upload the installer, the
+# portable zip and the update packages into it. An existing release, or the tag on another commit, stops
+# it: a published version is never replaced.
+function Publish-GitHubRelease([string]$Root, [string]$Version, [string]$Dir) {
     # gh and git write progress and "not found" to stderr. Under the caller's "Stop", Windows PowerShell 5.1
     # turns any stderr line into an error, so this function relies on the exit codes instead.
     $ErrorActionPreference = "Continue"
@@ -96,15 +137,27 @@ function Publish-GitHubRelease([string]$Root, [string]$Version, [string]$Zip) {
     git -C $Root push origin $tag
     if ($LASTEXITCODE -ne 0) { throw "Could not push the tag $tag." }
 
-    $notesFile = Join-Path ([IO.Path]::GetTempPath()) "ScanTalon-$Version-notes.md"
-    [IO.File]::WriteAllText($notesFile, (Get-ChangelogNotes $Root $Version))
-    try {
-        $prerelease = @()
-        if ($Version.Contains("-")) { $prerelease = @("--prerelease") }
-        gh release create $tag $Zip --verify-tag --title "ScanTalon $Version" --notes-file $notesFile @prerelease
-        if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE." }
-    }
-    finally {
-        Remove-Item $notesFile -ErrorAction SilentlyContinue
+    $prerelease = @()
+    if ($Version.Contains("-")) { $prerelease = @("--prerelease") }
+    gh release create $tag --verify-tag --title "ScanTalon $Version" --notes-file (Join-Path $Dir "release-notes.md") @prerelease
+    if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE." }
+
+    $repo = Get-RepositoryUrl $Root
+    $token = gh auth token
+    dotnet vpk upload github --repoUrl $repo --token $token --outputDir $Dir --merge --tag $tag --releaseName "ScanTalon $Version"
+    if ($LASTEXITCODE -ne 0) { throw "vpk upload failed with exit code $LASTEXITCODE; the release $tag exists without all its files." }
+
+    # Velopack names the downloads after the app id; give them the steady names (see $SetupName).
+    $slug = ([Uri]$repo).AbsolutePath.Trim('/')
+    $assets = gh api "repos/$slug/releases/tags/$tag" --jq '.assets[] | "\(.id) \(.name)"'
+    foreach ($line in $assets) {
+        $id, $name = $line -split ' ', 2
+        $new = $null
+        if ($name -like "*-Setup.exe") { $new = $script:SetupName }
+        elseif ($name -like "*-Portable.zip") { $new = $script:PortableName }
+        if ($new -and $name -ne $new) {
+            gh api -X PATCH "repos/$slug/releases/assets/$id" -f "name=$new" | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Could not rename $name to $new." }
+        }
     }
 }

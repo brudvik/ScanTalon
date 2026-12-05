@@ -158,6 +158,11 @@
         <MenuItem Header="{loc:Tr Menu_Help}">
             <MenuItem Header="{loc:Tr Menu_LogFolder}" Icon="{ui:SymbolIcon DocumentText24}" Command="{Binding OpenLogFolderCommand}" />
             <Separator />
+            <MenuItem Header="{loc:Tr Menu_CheckUpdates}" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding CheckForUpdatesNowCommand}" />
+            <!-- Only an installed ScanTalon can update itself; a build run from its folder cannot. -->
+            <MenuItem Header="{loc:Tr Menu_AutoUpdates}" IsCheckable="True" IsChecked="{Binding CheckForUpdates}"
+                      IsEnabled="{Binding CanUpdate}" ToolTip="{loc:Tr Menu_AutoUpdates_Tooltip}" />
+            <Separator />
             <MenuItem Header="{loc:Tr Menu_Setup}" Icon="{ui:SymbolIcon Lightbulb24}" Command="{Binding ShowSetupCommand}" />
             <MenuItem Header="{loc:Tr Menu_About}" Icon="{ui:SymbolIcon Info24}" Command="{Binding AboutCommand}" />
         </MenuItem>

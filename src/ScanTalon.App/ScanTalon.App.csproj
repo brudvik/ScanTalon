@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
@@ -21,6 +22,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>ScanTalon</AssemblyName>
+    <!-- Program.Main lets Velopack (installing and updating) run before WPF starts. -->
+    <StartupObject>ScanTalon.App.Program</StartupObject>
     <ApplicationIcon>..\..\assets\icon\scantalon.ico</ApplicationIcon>
     <!-- English is the built-in fallback; Norwegian comes as a satellite assembly (nb\ScanTalon.resources.dll). -->
     <NeutralLanguage>en</NeutralLanguage>
@@ -46,12 +49,7 @@
       build time (no Visual Studio designer needed), so C# refers to texts as Strings.Key and a missing
       key is a compile error. XAML uses {loc:Tr Key} instead, which follows language changes live.
     -->
-    <EmbeddedResource Update="Resources\Strings.resx"
-                      StronglyTypedLanguage="C#"
-                      StronglyTypedNamespace="ScanTalon.App.Resources"
-                      StronglyTypedClassName="Strings"
-                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs"
-                      Generator="" />
+    <EmbeddedResource Update="Resources\Strings.resx" StronglyTypedLanguage="C#" StronglyTypedNamespace="ScanTalon.App.Resources" StronglyTypedClassName="Strings" StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs" Generator="" />
   </ItemGroup>
 
   <!--

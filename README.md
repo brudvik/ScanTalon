@@ -86,8 +86,11 @@ dark or system theme.
 
 Requires 64-bit **Windows 10 2004** or later.
 
-- **Download:** get the zip from [Releases](https://github.com/brudvik/ScanTalon/releases), unpack it and
-  run `ScanTalon.exe`. It needs no installed .NET.
+- **Install:** download
+  [ScanTalon-Setup.exe](https://github.com/brudvik/ScanTalon/releases/latest/download/ScanTalon-Setup.exe)
+  from the newest release and run it. It installs for your user only, needs no administrator rights and no
+  installed .NET, and keeps ScanTalon up to date by itself. Prefer no installation? Take
+  `ScanTalon-Portable.zip` from the same [release](https://github.com/brudvik/ScanTalon/releases/latest).
 - **From source:** with the .NET 10 SDK, `dotnet run --project src/ScanTalon.App`.
 - **No scanner at hand?** Start the [scanner simulator](docs/development.md#testing-without-a-scanner) and add
   `127.0.0.1:8090` with *Add by address*.

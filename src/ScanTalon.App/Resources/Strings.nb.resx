@@ -221,6 +221,18 @@
   <data name="About_Licence" xml:space="preserve"><value>Lisens</value></data>
   <data name="About_License_Link" xml:space="preserve"><value>Åpen kildekode, MIT-lisens</value></data>
   <data name="About_ThirdParty" xml:space="preserve"><value>Tredjepartslisenser</value></data>
+  <data name="Menu_CheckUpdates" xml:space="preserve"><value>Se etter _oppdateringer</value></data>
+  <data name="Menu_AutoUpdates" xml:space="preserve"><value>Se etter nye versjoner selv</value></data>
+  <data name="Menu_AutoUpdates_Tooltip" xml:space="preserve"><value>Ser på GitHub litt etter oppstart og deretter én gang i døgnet, og laster ned en ny versjon i bakgrunnen. Ingenting om deg eller datamaskinen sendes.</value></data>
+  <data name="Update_Ready_Title" xml:space="preserve"><value>Ny versjon klar</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>ScanTalon {0} er lastet ned. Start på nytt for å ta den i bruk, ellers brukes den neste gang ScanTalon starter.</value></data>
+  <data name="Update_RestartNow" xml:space="preserve"><value>Start på nytt nå</value></data>
+  <data name="Update_UpToDate_Title" xml:space="preserve"><value>ScanTalon er oppdatert</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Versjon {0} er den nyeste.</value></data>
+  <data name="Update_NotInstalled_Title" xml:space="preserve"><value>Oppdateringer krever installert ScanTalon</value></data>
+  <data name="Update_NotInstalled" xml:space="preserve"><value>Denne ScanTalon kjører fra en byggemappe og kan ikke oppdatere seg selv. Installer den med Setup fra releasene på GitHub.</value></data>
+  <data name="Update_Failed_Title" xml:space="preserve"><value>Kunne ikke se etter ny versjon</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Fikk ikke kontakt med GitHub. ScanTalon prøver igjen senere.</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Lukk</value></data>
   <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Tosidig</value></data>
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Skanner begge sider fra dokumentmateren …</value></data>

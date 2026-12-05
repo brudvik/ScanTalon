@@ -57,6 +57,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<IMailService, MailService>();
         builder.Services.AddSingleton<IPrintService, PrintService>();
         builder.Services.AddSingleton<Toasts>();
+        builder.Services.AddSingleton<UpdateService>();
         builder.Services.AddSingleton<AppearanceViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();

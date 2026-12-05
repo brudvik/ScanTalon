@@ -221,6 +221,18 @@
   <data name="About_Licence" xml:space="preserve"><value>Licence</value></data>
   <data name="About_License_Link" xml:space="preserve"><value>Open source, MIT License</value></data>
   <data name="About_ThirdParty" xml:space="preserve"><value>Third-party licences</value></data>
+  <data name="Menu_CheckUpdates" xml:space="preserve"><value>Check for _updates</value></data>
+  <data name="Menu_AutoUpdates" xml:space="preserve"><value>Look for new versions by itself</value></data>
+  <data name="Menu_AutoUpdates_Tooltip" xml:space="preserve"><value>Looks on GitHub shortly after start and then once a day, and downloads a new version in the background. Nothing about you or your computer is sent.</value></data>
+  <data name="Update_Ready_Title" xml:space="preserve"><value>New version ready</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>ScanTalon {0} is downloaded. Restart to use it, or it is used the next time ScanTalon starts.</value></data>
+  <data name="Update_RestartNow" xml:space="preserve"><value>Restart now</value></data>
+  <data name="Update_UpToDate_Title" xml:space="preserve"><value>ScanTalon is up to date</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Version {0} is the newest.</value></data>
+  <data name="Update_NotInstalled_Title" xml:space="preserve"><value>Updates need the installed ScanTalon</value></data>
+  <data name="Update_NotInstalled" xml:space="preserve"><value>This ScanTalon runs from a build folder, so it cannot update itself. Install it with Setup from the releases on GitHub.</value></data>
+  <data name="Update_Failed_Title" xml:space="preserve"><value>Could not look for a new version</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>GitHub could not be reached. ScanTalon tries again later.</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Two-sided</value></data>
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Scanning both sides from the document feeder …</value></data>

@@ -37,6 +37,18 @@
 While cropping, `Enter` crops and `Esc` leaves the page as it is. In the page list, `R` / `Shift+R` rotate,
 `Ctrl+↑` / `Ctrl+↓` move and `Delete` deletes.
 
+## Installing and updating
+
+`ScanTalon-Setup.exe` installs ScanTalon for your Windows user, without administrator rights, with
+shortcuts on the desktop and in the Start menu. It is removed under Settings → Apps; the settings stay, so
+a reinstall carries on where it left off.
+
+ScanTalon looks for a new version on GitHub shortly after it starts and then once a day, and downloads it
+in the background. When it is ready, a message offers **Restart now**; otherwise the new version is used
+the next time ScanTalon starts. **Help → Check for updates** looks at once, and **Help → Look for new
+versions by itself** turns the automatic looks off. Only GitHub is contacted, and nothing about you or your
+computer is sent.
+
 ## About
 
 **Help → About ScanTalon** shows the version (also in the title bar), who made ScanTalon with a contact

@@ -112,6 +112,9 @@ public sealed class AppSettings
     /// <summary>The profiles offered as entries of their own on the scanner's panel, by profile key.</summary>
     public List<string> PanelProfiles { get; set; } = [];
 
+    /// <summary>Look for new versions on GitHub by itself (see <see cref="UpdateService"/>).</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
     /// <summary>Closing the window keeps ScanTalon running in the notification area.</summary>
     public bool KeepRunning { get; set; }
 

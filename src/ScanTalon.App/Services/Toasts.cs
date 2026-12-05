@@ -40,7 +40,7 @@ public enum ToastAction
 public sealed class Toasts(ILogger<Toasts> logger)
 {
     /// <summary>The name Windows knows ScanTalon's notifications by.</summary>
-    private const string AppId = "ScanTalon.App";
+    internal const string AppId = "ScanTalon.App";
 
     private bool _registered;
 

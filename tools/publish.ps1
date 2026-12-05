@@ -1,17 +1,18 @@
 <#
 .SYNOPSIS
-    Builds ScanTalon as one self-contained ScanTalon.exe for 64-bit Windows, zips it, and can publish it
-    as a release on GitHub.
+    Builds ScanTalon's installer (Setup.exe), a portable zip and the update packages with Velopack, and
+    can publish them as a release on GitHub.
 
 .DESCRIPTION
-    The program is published self-contained (the .NET runtime is inside the file, so nothing needs to be
-    installed first) and as a single file: the Norwegian satellite assembly and the native libraries are
-    bundled too, and unpacked to a temporary folder the first time the program starts.
+    The program is published self-contained (the .NET runtime comes along, so nothing needs to be
+    installed first) to artifacts\ScanTalon-<version>-<runtime>\, together with LICENSE.txt and
+    THIRD-PARTY-NOTICES.txt (the licences of ScanTalon and of the components it includes ask for their
+    notices to go with every copy).
 
-    The exe is written to artifacts\ScanTalon-<version>-<runtime>\, together with LICENSE.txt and
-    THIRD-PARTY-NOTICES.txt (the licences of ScanTalon and of the components inside the exe ask for
-    their notices to go with every copy). The zip of that folder is written to
-    releases\ScanTalon-<version>-<runtime>.zip.
+    Velopack (the vpk tool, pinned in dotnet-tools.json) packs that folder into releases\<version>\:
+    ScanTalon-Setup.exe installs per user without administrator rights, ScanTalon-Portable.zip runs from
+    any folder, and the .nupkg packages and releases.win.json are what installed copies download when
+    they update themselves from the GitHub releases.
 
     The version lives in Directory.Build.props, and the app shows it in its title bar and About dialog.
     A release in one go:
@@ -19,9 +20,10 @@
         tools\publish.ps1 -Version 0.4.0 -Release
 
     sets the version, turns [Unreleased] in CHANGELOG.md into the 0.4.0 section, commits "Release 0.4.0",
-    runs the tests, builds and zips, tags v0.4.0, pushes the commit and the tag, and creates the GitHub
-    release with the zip and the changelog section as its notes. Without -Release it stops after the zip,
-    so the result can be tried first; running again with only -Release then publishes that commit.
+    runs the tests, builds and packs, tags v0.4.0, pushes the commit and the tag, and creates the GitHub
+    release with the changelog section as its notes and the installer, the portable zip and the update
+    packages attached. Without -Release it stops after packing, so Setup can be tried first; running again
+    with only -Release then publishes that commit.
 
 .PARAMETER Version
     A new version such as 0.4.0 (or 0.4.0-beta.1, published as a pre-release). Sets it in
@@ -76,7 +78,8 @@ if (($Version -or $Release) -and -not $SkipTests) {
     if ($LASTEXITCODE -ne 0) { throw "The tests failed; nothing was published." }
 }
 
-# 3. The exe, with the licences next to it.
+# 3. The app folder, with the licences next to it. Not a single file: Velopack installs the folder, and
+#    the app starts faster when nothing has to be unpacked first.
 $name = "ScanTalon-$projectVersion-$Runtime"
 $out = Join-Path $root "artifacts\$name"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
@@ -87,31 +90,28 @@ dotnet publish "$root\src\ScanTalon.App\ScanTalon.App.csproj" `
     --self-contained true `
     --output $out `
     -p:Version=$projectVersion `
-    -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true `
-    -p:EnableCompressionInSingleFile=true `
     -p:DebugType=none
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
 
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $out "LICENSE.txt") -Force
 Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.txt") (Join-Path $out "THIRD-PARTY-NOTICES.txt") -Force
 
-# 4. The zip, in releases\ (ignored by git).
-$releases = Join-Path $root "releases"
-New-Item -ItemType Directory -Force $releases | Out-Null
-$zip = Join-Path $releases "$name.zip"
-if (Test-Path $zip) { Remove-Item -Force $zip }
-Compress-Archive -Path "$out\*" -DestinationPath $zip
+# 4. Setup.exe, the portable zip and the update packages, in releases\<version> (ignored by git). For a
+#    release, the previous version's package is fetched first so the update can be a small delta.
+$releaseDir = Join-Path $root "releases\$projectVersion"
+if (Test-Path $releaseDir) { Remove-Item -Recurse -Force $releaseDir }
+New-Item -ItemType Directory -Force $releaseDir | Out-Null
+if ($Release) { Get-PreviousRelease $root $releaseDir }
+New-VelopackRelease $root $projectVersion $out $releaseDir $Runtime
 
-$exe = Get-Item "$out\ScanTalon.exe"
-Write-Host ("Published {0} ({1:N1} MB)" -f $exe.FullName, ($exe.Length / 1MB))
-Write-Host "Zip: $zip"
+Write-Host "Setup:    $(Join-Path $releaseDir 'ScanTalon-Setup.exe')"
+Write-Host "Portable: $(Join-Path $releaseDir 'ScanTalon-Portable.zip')"
 
 # 5. The GitHub release.
 if ($Release) {
-    Publish-GitHubRelease $root $projectVersion $zip
+    Publish-GitHubRelease $root $projectVersion $releaseDir
     Write-Host "Released v$projectVersion on GitHub."
 }
 elseif ($Version) {
-    Write-Host "Committed 'Release $projectVersion'. Try the zip, then run tools\publish.ps1 -Release to publish it."
+    Write-Host "Committed 'Release $projectVersion'. Try Setup, then run tools\publish.ps1 -Release to publish it."
 }

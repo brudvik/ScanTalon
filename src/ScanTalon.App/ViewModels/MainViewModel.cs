@@ -76,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly ScanTalon.Application.Documents.Actions.SaveActionQueue _saveActionQueue;
     private readonly ScanTalon.Application.Documents.Actions.SaveActionLog _saveActionLog;
     private readonly ILogger<MainViewModel> _logger;
+    private readonly UpdateService _updates;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
     private readonly AppSettings _settings;
@@ -94,8 +95,10 @@ public sealed partial class MainViewModel : ObservableObject,
         ScanTalon.Application.Documents.Actions.SaveActionQueue saveActionQueue,
         ScanTalon.Application.Documents.Actions.SaveActionLog saveActionLog,
         AppearanceViewModel appearance,
+        UpdateService updates,
         ILogger<MainViewModel> logger)
     {
+        _updates = updates;
         _mediator = mediator;
         _settingsStore = settingsStore;
         _dialogs = dialogs;
@@ -152,6 +155,7 @@ public sealed partial class MainViewModel : ObservableObject,
         await LoadOcrLanguagesAsync();
         // Not awaited: what waited from the last run is handed on while the network is searched for scanners.
         _ = StartActionQueueAsync();
+        StartUpdateChecks();
 
         // A network scanner is remembered by its eSCL address, a Windows scanner by its wia: address.
         if (WiaAddress.TryParse(_settings.ScannerAddress, out var saved) || ScannerAddress.TryParse(_settings.ScannerAddress, out saved))
