@@ -23,6 +23,12 @@ namespace ScanTalon.Infrastructure.SaveActions;
 /// A status outside 200–299 counts as a failure, reported with the status and the start of the answer,
 /// which is where servers say what was wrong.
 /// </para>
+/// <para>
+/// A failure that may pass is reported as <see cref="ErrorCode.SaveActionUnavailable"/>, so the call
+/// waits in the queue and is made again later: no connection, no answer in time, or a server that says it
+/// is busy or down (408, 429, 5xx). Any other answer means the server refused (a wrong token, a wrong
+/// address), and trying again would only fail the same way.
+/// </para>
 /// </remarks>
 internal sealed class HttpAction(IHttpClientFactory httpFactory)
 {
@@ -57,16 +63,18 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             var status = $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}";
             if (!response.IsSuccessStatusCode)
-                throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"{status}{(body.Length > 0 ? ": " + Shorten(body) : "")}");
+                throw new DomainException(MayPass((int)response.StatusCode) ? ErrorCode.SaveActionUnavailable : ErrorCode.SaveActionFailed,
+                    action.Name, $"{status}{(body.Length > 0 ? ": " + Shorten(body) : "")}");
             return status;
         }
         catch (HttpRequestException ex)
         {
-            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, ex.Message);
+            // No answer at all: no network, the server is off, or its name is not known right now.
+            throw new DomainException(ErrorCode.SaveActionUnavailable, action.Name, ex.Message);
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"{address.Host} did not answer in time ({ex.Message})");
+            throw new DomainException(ErrorCode.SaveActionUnavailable, action.Name, $"{address.Host} did not answer in time ({ex.Message})");
         }
         catch (IOException ex)
         {
@@ -77,6 +85,9 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
             foreach (var stream in streams) stream.Dispose();
         }
     }
+
+    /// <summary>Whether a refusal with <paramref name="status"/> may pass: the server is busy, down or behind a gateway that is.</summary>
+    internal static bool MayPass(int status) => status is 408 or 429 or >= 500;
 
     /// <summary>The form with the files and the extra fields.</summary>
     private static MultipartFormDataContent Upload(SaveAction action, SavedDocument saved, IReadOnlyDictionary<string, string> values, List<Stream> streams)

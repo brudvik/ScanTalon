@@ -566,4 +566,20 @@
   <data name="Output_EditSaveActions" xml:space="preserve"><value>Sett opp …</value></data>
   <data name="Output_SaveActions_Tooltip" xml:space="preserve"><value>Send lagrede dokumenter videre til et program, en nettadresse eller en mappe</value></data>
   <data name="Menu_SaveActions" xml:space="preserve"><value>Etter lagring …</value></data>
+  <data name="Queue_Waiting" xml:space="preserve"><value>{0} venter på å bli sendt videre. Prøves igjen automatisk, i opptil ett døgn.</value></data>
+  <data name="Queue_TryNow" xml:space="preserve"><value>Prøv nå</value></data>
+  <data name="Queue_Discard" xml:space="preserve"><value>Forkast</value></data>
+  <data name="Queue_Discard_Title" xml:space="preserve"><value>Slutte å prøve?</value></data>
+  <data name="Queue_Discard_Message" xml:space="preserve"><value>{0} som venter, blir ikke sendt videre. De lagrede filene blir liggende der de er.</value></data>
+  <data name="Queue_Queued_Title" xml:space="preserve"><value>Lagret, sendes videre senere</value></data>
+  <data name="Queue_Queued" xml:space="preserve"><value>«{0}» kunne ikke nås akkurat nå ({1}). ScanTalon prøver igjen automatisk, i opptil ett døgn.</value></data>
+  <data name="Queue_StillWaiting_Title" xml:space="preserve"><value>Venter fortsatt</value></data>
+  <data name="Queue_StillWaiting" xml:space="preserve"><value>{0} kunne fortsatt ikke nås. ScanTalon fortsetter å prøve.</value></data>
+  <data name="Queue_Sent" xml:space="preserve"><value>{0} som ventet, er sendt videre.</value></data>
+  <data name="Queue_GaveUp_Title" xml:space="preserve"><value>Ga opp å sende videre</value></data>
+  <data name="Queue_GaveUp" xml:space="preserve"><value>«{0}» fikk ikke {1}: {2}</value></data>
+  <data name="Queue_GaveUp_TooOld" xml:space="preserve"><value>ingen svar på et døgn ({0}).</value></data>
+  <data name="Queue_GaveUp_ActionGone" xml:space="preserve"><value>handlingen ble fjernet eller slått av.</value></data>
+  <data name="Queue_GaveUp_FileGone" xml:space="preserve"><value>filen ble flyttet eller slettet.</value></data>
+  <data name="Error_SaveActionUnavailable" xml:space="preserve"><value>«{0}» kunne ikke nås: {1}. Selve filen er lagret.</value></data>
 </root>

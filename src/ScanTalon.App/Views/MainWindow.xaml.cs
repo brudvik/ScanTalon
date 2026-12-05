@@ -35,6 +35,7 @@ public partial class MainWindow : FluentWindow
         _toasts = toasts;
         toasts.Activated += OnToastActivated;
         viewModel.HandsFreeScanFinished += (_, _) => ReportHandsFreeScan();
+        viewModel.SaveActionsGivenUp += (_, _) => ReportInBackground();
         DataContext = viewModel;
 
         InitializeComponent();
@@ -75,6 +76,13 @@ public partial class MainWindow : FluentWindow
         GlobalShortcut.DrawAttention(this);
         _toasts.Show(_viewModel.InfoTitle, _viewModel.InfoMessage, _viewModel.HasLastSavedFile ? _viewModel.LastSavedFile : null,
             Strings.Info_OpenPdf, Strings.Info_ShowInFolder);
+    }
+
+    /// <summary>Something the user should know happened while the window was out of sight: say it with a Windows notification.</summary>
+    private void ReportInBackground()
+    {
+        if (IsActive) return;
+        _toasts.Show(_viewModel.InfoTitle, _viewModel.InfoMessage, null, Strings.Info_OpenPdf, Strings.Info_ShowInFolder);
     }
 
     /// <summary>A notification was clicked: open the file, show it in Explorer, or bring the window forward.</summary>

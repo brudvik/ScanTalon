@@ -10,6 +10,11 @@ namespace ScanTalon.Infrastructure.SaveActions;
 /// program that picks files up by itself. The folder may hold placeholders (<c>D:\Sync\{sender}</c>);
 /// a file that is there already is not replaced: the copy gets a number, "(2)".
 /// </summary>
+/// <remarks>
+/// When the folder's drive or network share cannot be reached (a NAS that is off, a VPN that is down, a
+/// USB disk that is out), the copy is reported as <see cref="ErrorCode.SaveActionUnavailable"/> and made
+/// again later; other failures, such as no access, are reported at once.
+/// </remarks>
 internal sealed class CopyAction
 {
     /// <summary>Copies the files.</summary>
@@ -29,10 +34,24 @@ internal sealed class CopyAction
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, ex.Message);
+            throw new DomainException(RootIsGone(folder) ? ErrorCode.SaveActionUnavailable : ErrorCode.SaveActionFailed, action.Name, ex.Message);
         }
         return $"Copied to {folder}";
     }, cancellationToken);
+
+    /// <summary>Whether the drive or share the folder is on cannot be reached now.</summary>
+    private static bool RootIsGone(string folder)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(folder));
+            return !string.IsNullOrEmpty(root) && !Directory.Exists(root);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException)
+        {
+            return false;
+        }
+    }
 
     private static string FreeName(string folder, string name)
     {

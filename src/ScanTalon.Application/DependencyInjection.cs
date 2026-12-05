@@ -26,6 +26,8 @@ public static class DependencyInjection
         services.AddSingleton<Scanning.PagePostProcessor>();
         // Caches that live for the session: recognized text per page, and measured compression ratios.
         services.AddSingleton<PageTextReader>();
+        // The actions after saving that wait to be tried again; one queue, kept on disk.
+        services.AddSingleton<Documents.Actions.SaveActionQueue>();
         services.AddSingleton<DocumentHistory>();
         services.AddSingleton<Documents.Queries.SizeMeasurements>();
         services.AddTransient<Documents.StackSplitter>();

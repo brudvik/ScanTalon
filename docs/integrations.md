@@ -122,6 +122,25 @@ This copies the file to another folder: a cloud folder, a network share, or the 
 picks up files by itself. The folder may use placeholders, for example `D:\OneDrive\Bills\{sender}`. An
 existing file is never replaced; the copy gets a number, "(2)".
 
+## When the receiver cannot be reached
+
+If a web address or a folder cannot be reached right now, the document waits in a queue and is handed
+on later by itself. That covers no network, a server that is off, busy or down (HTTP 408, 429 and 5xx),
+and a network share or disk that is gone. Your receiver can answer 503 to say "try again later".
+
+- It is tried again after 1, 5 and 15 minutes, then every hour, and at once when the network comes back.
+- The queue is kept on disk (`%LOCALAPPDATA%\ScanTalon\action-queue.json`, without any tokens), so it
+  survives closing ScanTalon or restarting Windows. What is waiting is tried as soon as ScanTalon starts.
+- **After a day without an answer, ScanTalon gives up** and tells you, with **Try again**. It also gives up
+  at once if the receiver answers but refuses (401, 404 and the like), if the action was removed or turned
+  off, or if the saved file was moved.
+- The Save card shows what is waiting, with **Try now** and **Discard**.
+
+An action is tried again as it is set up at that moment, so a corrected address or token applies.
+Programs are not queued: a program that fails is reported at once. Use a webhook or a folder when the
+receiver may be away. Because a call can be made again, a receiver that must never get the same document
+twice can recognise it by the file path in the JSON.
+
 ## Conditions and order
 
 Each action can be limited to documents whose kind or sender contains a text (for example "Faktura"), or

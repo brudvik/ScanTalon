@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
         if (_lastSaved is null) return Strings.Actions_TestNoFile;
         try
         {
-            var outcome = (await _mediator.Send(new RunSaveActionsCommand([action], _lastSaved, IgnoreConditions: true))).Single();
+            var outcome = (await _mediator.Send(new RunSaveActionsCommand([action], _lastSaved, IgnoreConditions: true, QueueUnavailable: false))).Single();
             return Text.Format(outcome.Succeeded ? Strings.Actions_TestOk : Strings.Actions_TestFailed, outcome.Detail, System.IO.Path.GetFileName(_lastSaved.Files[0]));
         }
         catch (Exception ex)
@@ -68,7 +68,8 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// After a save: runs the actions that apply to each file written, and reports those that failed with
-    /// "Try again". The save itself stands either way.
+    /// "Try again". Those that could not reach their receiver wait in the queue and are tried again by
+    /// themselves, which a calmer message says. The save itself stands either way.
     /// </summary>
     /// <param name="saved">Each part of the save with its files, the details read from it (with the user's corrections when it is the whole document).</param>
     private async Task RunSaveActionsAsync(IReadOnlyList<SavedDocument> saved)
@@ -83,7 +84,16 @@ public sealed partial class MainViewModel
             foreach (var outcome in await _mediator.Send(new RunSaveActionsCommand(actions, document)))
                 if (!outcome.Succeeded) failed.Add((document, outcome));
         }
-        if (failed.Count == 0) return;
+        if (failed.Any(f => f.Outcome.Queued)) await RefreshWaitingActionsAsync();
+        var waiting = failed.FirstOrDefault(f => f.Outcome.Queued).Outcome;
+        failed.RemoveAll(f => f.Outcome.Queued);
+        if (failed.Count == 0)
+        {
+            if (waiting is not null)
+                ShowMessage(() => Strings.Queue_Queued_Title, () => Text.Format(Strings.Queue_Queued, waiting.Action.Name, waiting.Detail),
+                    Wpf.Ui.Controls.InfoBarSeverity.Informational, new MessageAction(() => Strings.Queue_TryNow, RetryWaitingActionsNowAsync));
+            return;
+        }
 
         var (_, first) = failed[0];
         ShowMessage(() => Strings.Actions_Failed_Title,
@@ -93,7 +103,7 @@ public sealed partial class MainViewModel
             {
                 var still = 0;
                 foreach (var (document, outcome) in failed)
-                    if (!(await _mediator.Send(new RunSaveActionsCommand([outcome.Action], document, IgnoreConditions: true), ct)).All(o => o.Succeeded))
+                    if (!(await _mediator.Send(new RunSaveActionsCommand([outcome.Action], document, IgnoreConditions: true, QueueUnavailable: false), ct)).All(o => o.Succeeded))
                         still++;
                 if (still == 0) ShowSuccess(() => Strings.Actions_Retried_Title, () => Strings.Actions_Retried);
                 else ShowWarning(() => Strings.Actions_Failed_Title, () => Text.Format(Strings.Actions_StillFailing, still));

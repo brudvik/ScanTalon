@@ -89,6 +89,14 @@
                 <TextBlock VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding SaveActionsSummary}"
                            ToolTip="{Binding SaveActionsSummary}" />
             </DockPanel>
+            <!-- Actions waiting for a receiver that could not be reached -->
+            <StackPanel Margin="0,6,0,0" Visibility="{Binding HasWaitingActions, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding WaitingActionsText}" />
+                <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
+                    <ui:Button Content="{loc:Tr Queue_TryNow}" Command="{Binding RetryWaitingActionsNowCommand}" />
+                    <ui:Button Margin="8,0,0,0" Content="{loc:Tr Queue_Discard}" Command="{Binding DiscardWaitingActionsCommand}" />
+                </StackPanel>
+            </StackPanel>
         </StackPanel>
     </ui:Card>
 </UserControl>

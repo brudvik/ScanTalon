@@ -14,3 +14,13 @@ public interface ISaveActionRunner
     /// <exception cref="Domain.DomainException"><see cref="Domain.ErrorCode.SaveActionFailed"/> with what went wrong.</exception>
     Task<string> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken);
 }
+
+/// <summary>Keeps the actions waiting to be tried again (see <see cref="SaveActionQueue"/>) between runs of ScanTalon.</summary>
+public interface ISaveActionQueueStore
+{
+    /// <summary>The waiting actions; none when nothing was kept or the file cannot be read.</summary>
+    IReadOnlyList<QueuedSaveAction> Load();
+
+    /// <summary>Replaces what is kept with <paramref name="items"/>.</summary>
+    void Save(IReadOnlyList<QueuedSaveAction> items);
+}

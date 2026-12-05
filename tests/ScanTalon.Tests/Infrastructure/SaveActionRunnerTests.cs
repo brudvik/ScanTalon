@@ -103,6 +103,28 @@ public sealed class SaveActionRunnerTests : IDisposable
         Assert.Equal("HTTP 401 Unauthorized: {\"detail\":\"Invalid token.\"}", ex.Arguments[1]);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, ErrorCode.SaveActionUnavailable)]
+    [InlineData(HttpStatusCode.TooManyRequests, ErrorCode.SaveActionUnavailable)]
+    [InlineData(HttpStatusCode.BadGateway, ErrorCode.SaveActionUnavailable)]
+    [InlineData(HttpStatusCode.Unauthorized, ErrorCode.SaveActionFailed)]
+    [InlineData(HttpStatusCode.NotFound, ErrorCode.SaveActionFailed)]
+    public async Task A_busy_server_may_pass_but_a_refusal_does_not(HttpStatusCode status, ErrorCode expected)
+    {
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            new HttpAction(new Factory(new Capture(status))).RunAsync(new SaveAction("Hook", SaveActionKind.Http, "https://hooks.local/x"), Saved(), CancellationToken.None));
+        Assert.Equal(expected, ex.Code);
+    }
+
+    [Fact]
+    public async Task A_server_that_cannot_be_reached_may_pass()
+    {
+        // Nothing listens on port 9 of this computer: the connection is refused at once.
+        var ex = await Assert.ThrowsAsync<DomainException>(() =>
+            new HttpAction(new Factory(new HttpClientHandler())).RunAsync(new SaveAction("Hook", SaveActionKind.Http, "http://127.0.0.1:9/"), Saved(), CancellationToken.None));
+        Assert.Equal(ErrorCode.SaveActionUnavailable, ex.Code);
+    }
+
     [Fact]
     public async Task A_copy_goes_into_a_folder_named_from_the_document_and_never_replaces_a_file()
     {

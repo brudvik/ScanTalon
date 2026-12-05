@@ -566,4 +566,20 @@
   <data name="Output_EditSaveActions" xml:space="preserve"><value>Set up …</value></data>
   <data name="Output_SaveActions_Tooltip" xml:space="preserve"><value>Hand saved documents on to a program, a web address or a folder</value></data>
   <data name="Menu_SaveActions" xml:space="preserve"><value>After saving …</value></data>
+  <data name="Queue_Waiting" xml:space="preserve"><value>{0} waiting to be handed on. Tried again by itself, for up to a day.</value></data>
+  <data name="Queue_TryNow" xml:space="preserve"><value>Try now</value></data>
+  <data name="Queue_Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Queue_Discard_Title" xml:space="preserve"><value>Stop trying?</value></data>
+  <data name="Queue_Discard_Message" xml:space="preserve"><value>{0} waiting will not be handed on. The saved files stay where they are.</value></data>
+  <data name="Queue_Queued_Title" xml:space="preserve"><value>Saved; handed on later</value></data>
+  <data name="Queue_Queued" xml:space="preserve"><value>"{0}" could not be reached right now ({1}). ScanTalon tries again by itself, for up to a day.</value></data>
+  <data name="Queue_StillWaiting_Title" xml:space="preserve"><value>Still waiting</value></data>
+  <data name="Queue_StillWaiting" xml:space="preserve"><value>{0} still could not be reached. ScanTalon keeps trying.</value></data>
+  <data name="Queue_Sent" xml:space="preserve"><value>{0} waiting was handed on.</value></data>
+  <data name="Queue_GaveUp_Title" xml:space="preserve"><value>Gave up handing on</value></data>
+  <data name="Queue_GaveUp" xml:space="preserve"><value>"{0}" did not get {1}: {2}</value></data>
+  <data name="Queue_GaveUp_TooOld" xml:space="preserve"><value>no answer for a day ({0}).</value></data>
+  <data name="Queue_GaveUp_ActionGone" xml:space="preserve"><value>the action was removed or turned off.</value></data>
+  <data name="Queue_GaveUp_FileGone" xml:space="preserve"><value>the file was moved or deleted.</value></data>
+  <data name="Error_SaveActionUnavailable" xml:space="preserve"><value>"{0}" could not be reached: {1}. The file itself is saved.</value></data>
 </root>

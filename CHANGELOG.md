@@ -7,6 +7,10 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Queue for actions after saving:** a document whose web address or folder cannot be reached (no network, a server that is down or busy, a network share that is gone) waits and is handed on later by itself. It is tried again after 1, 5 and 15 minutes, then every hour, and at once when the network comes back. The queue is kept on disk without any tokens, so it survives a restart, and it is tried as soon as ScanTalon starts. After a day without an answer, or when the receiver refuses, ScanTalon gives up and says so, with "Try again" (and a Windows notification when the window is out of sight). The Save card shows what is waiting, with "Try now" and "Discard".
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

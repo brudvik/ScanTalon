@@ -73,6 +73,7 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly IMailService _mail;
     private readonly IPrintService _printer;
     private readonly ScanTalon.Application.Abstractions.IScannerPanel _scannerPanel;
+    private readonly ScanTalon.Application.Documents.Actions.SaveActionQueue _saveActionQueue;
     private readonly ILogger<MainViewModel> _logger;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
@@ -89,6 +90,7 @@ public sealed partial class MainViewModel : ObservableObject,
         IMailService mail,
         IPrintService printer,
         ScanTalon.Application.Abstractions.IScannerPanel scannerPanel,
+        ScanTalon.Application.Documents.Actions.SaveActionQueue saveActionQueue,
         AppearanceViewModel appearance,
         ILogger<MainViewModel> logger)
     {
@@ -98,6 +100,7 @@ public sealed partial class MainViewModel : ObservableObject,
         _mail = mail;
         _printer = printer;
         _scannerPanel = scannerPanel;
+        _saveActionQueue = saveActionQueue;
         _logger = logger;
         _settings = settingsStore.Settings;
         Appearance = appearance;
@@ -142,6 +145,8 @@ public sealed partial class MainViewModel : ObservableObject,
         await RefreshDocumentAsync();
         await OfferRecoveryAsync();
         await LoadOcrLanguagesAsync();
+        // Not awaited: what waited from the last run is handed on while the network is searched for scanners.
+        _ = StartActionQueueAsync();
 
         // A network scanner is remembered by its eSCL address, a Windows scanner by its wia: address.
         if (WiaAddress.TryParse(_settings.ScannerAddress, out var saved) || ScannerAddress.TryParse(_settings.ScannerAddress, out saved))

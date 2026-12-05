@@ -115,6 +115,13 @@ public enum ErrorCode
     /// </summary>
     SaveActionFailed,
 
+    /// <summary>
+    /// The receiver of an action after saving could not be reached for now (no network, a server that is
+    /// down or busy, a network folder that is gone), so trying again later may work. Arguments as for
+    /// <see cref="SaveActionFailed"/>.
+    /// </summary>
+    SaveActionUnavailable,
+
     // ── Text recognition ───────────────────────────────────────────────────
 
     /// <summary>The Windows OCR language pack is not installed. Argument {0}: the language tag.</summary>
