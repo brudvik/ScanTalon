@@ -64,7 +64,7 @@
   <data name="Post_RemoveBlank" xml:space="preserve"><value>Remove blank pages</value></data>
   <data name="Post_RemoveBlank_Tooltip" xml:space="preserve"><value>Removes empty pages when scanning from the feeder, such as blank back sides in two-sided scanning.</value></data>
   <data name="Post_Searchable" xml:space="preserve"><value>Searchable PDF (text recognition)</value></data>
-  <data name="Post_Searchable_Tooltip" xml:space="preserve"><value>Reads the text when the PDF is saved, so you can search it and copy text.</value></data>
+  <data name="Post_Searchable_Tooltip" xml:space="preserve"><value>Reads the text when the PDF is saved, so you can search it and copy text. Only for PDF.</value></data>
   <data name="Post_OcrLanguage" xml:space="preserve"><value>Text recognition language</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Common_CancelEsc" xml:space="preserve"><value>Cancel (Esc)</value></data>
@@ -83,7 +83,7 @@
   <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Move up (Ctrl+↑)</value></data>
   <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Move down (Ctrl+↓)</value></data>
   <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Delete page (Delete)</value></data>
-  <data name="Info_OpenPdf" xml:space="preserve"><value>Open PDF</value></data>
+  <data name="Info_OpenPdf" xml:space="preserve"><value>Open</value></data>
   <data name="Info_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
   <data name="Busy_Preview" xml:space="preserve"><value>Making a preview …</value></data>
   <data name="Busy_Scan" xml:space="preserve"><value>Scanning …</value></data>
@@ -91,7 +91,7 @@
   <data name="Busy_ScanFronts" xml:space="preserve"><value>Scanning the front sides …</value></data>
   <data name="Busy_ScanBacks" xml:space="preserve"><value>Scanning the back sides …</value></data>
   <data name="Busy_Straighten" xml:space="preserve"><value>Straightening the page …</value></data>
-  <data name="Busy_SavePdf" xml:space="preserve"><value>Saving PDF …</value></data>
+  <data name="Busy_SavePdf" xml:space="preserve"><value>Saving …</value></data>
   <data name="Busy_ReadingText" xml:space="preserve"><value>Reading the text …</value></data>
   <data name="Busy_ReadingTextPage" xml:space="preserve"><value>Reading the text – page {0} of {1} …</value></data>
   <data name="Busy_Progress" xml:space="preserve"><value>{0} – {1} so far …</value></data>
@@ -112,7 +112,7 @@
   <data name="Msg_PageStraight" xml:space="preserve"><value>No skew found to correct.</value></data>
   <data name="Msg_PageStraightened_Title" xml:space="preserve"><value>Straightened</value></data>
   <data name="Msg_PageStraightened" xml:space="preserve"><value>The page was turned {0:0.0}°.</value></data>
-  <data name="Msg_PdfSaved_Title" xml:space="preserve"><value>PDF saved</value></data>
+  <data name="Msg_PdfSaved_Title" xml:space="preserve"><value>Saved</value></data>
   <data name="Msg_PdfSaved" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="Pdf_Searchable" xml:space="preserve"><value>{0}, searchable</value></data>
   <data name="Pdf_NoTextFound" xml:space="preserve"><value>{0}, no text found</value></data>
@@ -126,9 +126,8 @@
   <data name="Confirm_Exit_Title" xml:space="preserve"><value>Quit?</value></data>
   <data name="Confirm_Exit" xml:space="preserve"><value>The document has {0} that are not saved as PDF.</value></data>
   <data name="Confirm_ExitButton" xml:space="preserve"><value>Quit without saving</value></data>
-  <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Save as PDF</value></data>
-  <data name="Dialog_PdfFilter" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
-  <data name="Save_SuggestedName" xml:space="preserve"><value>Scan {0:yyyy-MM-dd HHmm}.pdf</value></data>
+  <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Save the scanned document</value></data>
+  <data name="Save_SuggestedName" xml:space="preserve"><value>Scan {0:yyyy-MM-dd HHmm}</value></data>
   <data name="Error_PageNotFound" xml:space="preserve"><value>The page no longer exists.</value></data>
   <data name="Error_RotationNotRightAngle" xml:space="preserve"><value>Pages can only be rotated in steps of 90°.</value></data>
   <data name="Error_ScanFrontsFirst" xml:space="preserve"><value>Scan the front sides first.</value></data>
@@ -136,7 +135,7 @@
   <data name="Error_NoBacksScanned" xml:space="preserve"><value>No back sides were scanned.</value></data>
   <data name="Error_DuplexNeedsFeeder" xml:space="preserve"><value>Two-sided scanning uses the document feeder.</value></data>
   <data name="Error_DuplexNotSupported" xml:space="preserve"><value>This scanner's document feeder scans one side only. Use two-sided scanning by turning the stack.</value></data>
-  <data name="Error_SaveLocationMissing" xml:space="preserve"><value>Choose where to save the PDF.</value></data>
+  <data name="Error_SaveLocationMissing" xml:space="preserve"><value>Choose where to save the document.</value></data>
   <data name="Error_DocumentEmpty" xml:space="preserve"><value>The document has no pages yet.</value></data>
   <data name="Error_NoPlaten" xml:space="preserve"><value>The scanner has no flatbed glass.</value></data>
   <data name="Error_NoFeeder" xml:space="preserve"><value>The scanner has no document feeder.</value></data>
@@ -147,6 +146,7 @@
   <data name="Error_ScannerBusy" xml:space="preserve"><value>The scanner is busy with another job. Try again in a moment.</value></data>
   <data name="Error_SettingsNotSupported" xml:space="preserve"><value>The scanner can't scan with these settings. Try another resolution, size or colour mode.</value></data>
   <data name="Msg_ScannerNotFound" xml:space="preserve"><value>No scanner answered at {0}, over HTTP or HTTPS. Check the address and that the scanner is switched on.</value></data>
+  <data name="Error_PdfCannotBeOpened" xml:space="preserve"><value>“{0}” can’t be opened. It may be password protected or damaged.</value></data>
   <data name="Error_SettingsRejected" xml:space="preserve"><value>The scanner refused the settings (HTTP {0}). Try another resolution or size.</value></data>
   <data name="Error_ScannerTimedOut" xml:space="preserve"><value>The scanner did not answer in time.</value></data>
   <data name="Error_ScannerStopped" xml:space="preserve"><value>The scanner stopped. Check whether the paper has jammed.</value></data>
@@ -160,8 +160,8 @@
   <data name="Menu_View" xml:space="preserve"><value>_View</value></data>
   <data name="Menu_Help" xml:space="preserve"><value>_Help</value></data>
   <data name="Menu_New" xml:space="preserve"><value>_New document</value></data>
-  <data name="Menu_SavePdf" xml:space="preserve"><value>_Save as PDF …</value></data>
-  <data name="Menu_OpenPdf" xml:space="preserve"><value>_Open saved PDF</value></data>
+  <data name="Menu_SavePdf" xml:space="preserve"><value>_Save</value></data>
+  <data name="Menu_OpenPdf" xml:space="preserve"><value>_Open saved file</value></data>
   <data name="Menu_ShowInFolder" xml:space="preserve"><value>Show saved PDF in _folder</value></data>
   <data name="Menu_Exit" xml:space="preserve"><value>E_xit</value></data>
   <data name="Menu_RotateLeft" xml:space="preserve"><value>Rotate _left</value></data>
@@ -199,7 +199,7 @@
   <data name="Ribbon_MoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="Ribbon_MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="Ribbon_Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Ribbon_SavePdf" xml:space="preserve"><value>Save PDF</value></data>
+  <data name="Ribbon_SavePdf" xml:space="preserve"><value>Save</value></data>
   <data name="Ribbon_BackToPreview" xml:space="preserve"><value>Back to preview</value></data>
   <data name="Ribbon_New" xml:space="preserve"><value>New</value></data>
   <data name="Tip_Preview" xml:space="preserve"><value>Scan the glass quickly at low resolution, so you can mark an area (F6)</value></data>
@@ -208,9 +208,9 @@
   <data name="Tip_ScanBacks" xml:space="preserve"><value>Step 2: turn the stack over and scan the back sides</value></data>
   <data name="Tip_CancelDuplex" xml:space="preserve"><value>Stop waiting for back sides; the front sides stay as single-sided pages</value></data>
   <data name="Tip_RotateAll" xml:space="preserve"><value>Rotate every page clockwise, for a stack fed in sideways</value></data>
-  <data name="Tip_SavePdf" xml:space="preserve"><value>Save the pages as a PDF (Ctrl+S)</value></data>
+  <data name="Tip_SavePdf" xml:space="preserve"><value>Save the pages in the chosen format (Ctrl+S)</value></data>
   <data name="Tip_New" xml:space="preserve"><value>Start a new, empty document (Ctrl+N)</value></data>
-  <data name="Tip_OpenPdf" xml:space="preserve"><value>Open the PDF you saved last</value></data>
+  <data name="Tip_OpenPdf" xml:space="preserve"><value>Open the file you saved last</value></data>
   <data name="Tip_ShowInFolder" xml:space="preserve"><value>Show the PDF you saved last in File Explorer</value></data>
   <data name="Tip_BackToPreview" xml:space="preserve"><value>Show the preview of the glass again</value></data>
   <data name="Status_PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
@@ -223,4 +223,26 @@
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Scanning both sides from the document feeder …</value></data>
   <data name="Scanner_ViaWindows" xml:space="preserve"><value>Windows scanner driver</value></data>
   <data name="Error_ScannerDisconnected" xml:space="preserve"><value>The scanner is not available. Check that it is switched on and connected to this PC.</value></data>
+  <data name="Menu_SaveAs" xml:space="preserve"><value>Save _as …</value></data>
+  <data name="Dialog_Filter_Pdf" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
+  <data name="Dialog_Filter_Jpeg" xml:space="preserve"><value>JPEG image (*.jpg)|*.jpg</value></data>
+  <data name="Dialog_Filter_Png" xml:space="preserve"><value>PNG image (*.png)|*.png</value></data>
+  <data name="Dialog_Filter_Tiff" xml:space="preserve"><value>TIFF image (*.tif)|*.tif</value></data>
+  <data name="Output_Title" xml:space="preserve"><value>Save</value></data>
+  <data name="Output_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Output_Quality" xml:space="preserve"><value>Image quality</value></data>
+  <data name="Format_Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Format_PdfA" xml:space="preserve"><value>PDF/A (for archiving)</value></data>
+  <data name="Format_Jpeg" xml:space="preserve"><value>JPEG (one file per page)</value></data>
+  <data name="Format_Png" xml:space="preserve"><value>PNG (one file per page)</value></data>
+  <data name="Format_Tiff" xml:space="preserve"><value>TIFF (all pages in one file)</value></data>
+  <data name="Quality_Original" xml:space="preserve"><value>As scanned</value></data>
+  <data name="Quality_Balanced" xml:space="preserve"><value>Smaller file</value></data>
+  <data name="Quality_Small" xml:space="preserve"><value>Smallest (150 dpi, for e-mail)</value></data>
+  <data name="Output_Quality_Tooltip" xml:space="preserve"><value>“As scanned” keeps the images exactly as the scanner sent them. “Smaller file” compresses them harder, which is hardly visible on text. “Smallest” also lowers the resolution to 150 dpi.</value></data>
+  <data name="Output_Estimate" xml:space="preserve"><value>About {0}</value></data>
+  <data name="Output_EstimateFiles" xml:space="preserve"><value>About {0} in {1} files</value></data>
+  <data name="Size_KB" xml:space="preserve"><value>{0:0} kB</value></data>
+  <data name="Size_MB" xml:space="preserve"><value>{0:0.0} MB</value></data>
+  <data name="Msg_FilesSaved" xml:space="preserve"><value>{0} files ({1}) in {2}</value></data>
 </root>

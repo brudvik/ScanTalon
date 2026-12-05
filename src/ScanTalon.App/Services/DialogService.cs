@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using ScanTalon.App.Resources;
 using ScanTalon.App.Views;
+using ScanTalon.Domain.Documents;
 using Microsoft.Win32;
 using WpfUiMessageBox = Wpf.Ui.Controls.MessageBox;
 using WpfUiMessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
@@ -14,11 +15,12 @@ namespace ScanTalon.App.Services;
 /// </summary>
 public interface IDialogService
 {
-    /// <summary>Asks where to save a PDF.</summary>
+    /// <summary>Asks where to save the document.</summary>
     /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
-    /// <param name="suggestedName">File name to suggest.</param>
+    /// <param name="suggestedName">File name to suggest, with the format's extension.</param>
+    /// <param name="format">The format, which decides the file type filter.</param>
     /// <returns>The chosen path, or null when the user cancelled.</returns>
-    string? AskSavePdfPath(string? folder, string suggestedName);
+    string? AskSavePath(string? folder, string suggestedName, DocumentFormat format);
 
     /// <summary>Asks the user to confirm something that cannot be undone.</summary>
     /// <param name="title">Dialog title.</param>
@@ -44,13 +46,19 @@ public interface IDialogService
 internal sealed class DialogService : IDialogService
 {
     /// <inheritdoc />
-    public string? AskSavePdfPath(string? folder, string suggestedName)
+    public string? AskSavePath(string? folder, string suggestedName, DocumentFormat format)
     {
         var dialog = new SaveFileDialog
         {
             Title = Strings.Dialog_SavePdf_Title,
-            Filter = Strings.Dialog_PdfFilter,
-            DefaultExt = ".pdf",
+            Filter = format switch
+            {
+                DocumentFormat.Jpeg => Strings.Dialog_Filter_Jpeg,
+                DocumentFormat.Png => Strings.Dialog_Filter_Png,
+                DocumentFormat.Tiff => Strings.Dialog_Filter_Tiff,
+                _ => Strings.Dialog_Filter_Pdf
+            },
+            DefaultExt = format.Extension(),
             AddExtension = true,
             FileName = suggestedName,
             InitialDirectory = folder is not null && Directory.Exists(folder)

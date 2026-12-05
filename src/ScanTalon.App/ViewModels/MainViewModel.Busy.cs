@@ -25,7 +25,7 @@ public sealed partial class MainViewModel
     /// <summary>True while an operation runs; disables the commands that would interfere.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand),
-        nameof(SavePdfCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand),
+        nameof(SaveCommand), nameof(SaveAsCommand), nameof(ClearCommand), nameof(CancelCommand), nameof(RefreshScannersCommand),
         nameof(ConnectManualCommand), nameof(StraightenPageCommand), nameof(CancelDuplexCommand))]
     public partial bool IsBusy { get; set; }
 
@@ -40,7 +40,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Whether the message bar is showing.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastSavedPdf))]
+    [NotifyPropertyChangedFor(nameof(HasLastSavedFile))]
     public partial bool IsInfoOpen { get; set; }
 
     /// <summary>Title of the message.</summary>
@@ -121,7 +121,7 @@ public sealed partial class MainViewModel
     /// <summary>Opens the message bar. Title and text are kept as functions, so they follow a language change.</summary>
     private void ShowMessage(Func<string> title, Func<string> message, InfoBarSeverity severity)
     {
-        IsPdfSavedMessage = false;
+        IsSavedMessage = false;
         _infoTitle = title;
         _infoMessage = message;
         OnPropertyChanged(nameof(InfoTitle));

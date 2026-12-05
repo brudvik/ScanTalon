@@ -12,10 +12,11 @@ public sealed record DocumentChangedMessage;
 /// <param name="PagesScanned">Pages received so far in this scan.</param>
 public sealed record ScanProgressMessage(int PagesScanned);
 
-/// <summary>Text recognition started on a page while saving a searchable PDF.</summary>
-/// <param name="Page">The page being read, from 1.</param>
-/// <param name="PageCount">Pages in the document.</param>
-public sealed record ExportProgressMessage(int Page, int PageCount);
+/// <summary>Slow work started on a page while saving: reading its text, or checking it for a separator sheet.</summary>
+/// <param name="Page">The page being processed, from 1.</param>
+/// <param name="PageCount">Pages to process.</param>
+/// <param name="Stage">What is being done.</param>
+public sealed record ExportProgressMessage(int Page, int PageCount, ExportStage Stage);
 
 /// <summary>
 /// Bridges MediatR notifications from the application layer to the UI's messenger, on the UI thread.
@@ -41,7 +42,7 @@ internal sealed class NotificationForwarder :
 
     /// <summary>Forwards text-recognition progress.</summary>
     public Task Handle(ExportProgressNotification notification, CancellationToken cancellationToken) =>
-        Send(new ExportProgressMessage(notification.Page, notification.PageCount));
+        Send(new ExportProgressMessage(notification.Page, notification.PageCount, notification.Stage));
 
     private static Task Send<TMessage>(TMessage message) where TMessage : class
     {

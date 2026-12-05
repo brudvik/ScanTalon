@@ -27,7 +27,8 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Preview.cs</c> – preview of the glass and the marked area.</item>
 ///   <item><c>MainViewModel.Scanning.cs</c> – the scan commands and cancelling.</item>
 ///   <item><c>MainViewModel.Pages.cs</c> – the page list and page commands.</item>
-///   <item><c>MainViewModel.Document.cs</c> – new document and saving the PDF.</item>
+///   <item><c>MainViewModel.Document.cs</c> – new document and saving.</item>
+///   <item><c>MainViewModel.Output.cs</c> – format, image quality and the size estimate.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
 ///   <item><c>MainViewModel.Status.cs</c> – the settings summary in the status bar, and the Help menu.</item>
 /// </list>
@@ -75,6 +76,7 @@ public sealed partial class MainViewModel : ObservableObject,
         Straighten = _settings.Straighten;
         RemoveBlankPages = _settings.RemoveBlankPages;
         SearchablePdf = _settings.SearchablePdf;
+        LoadOutputSettings();
 
         WeakReferenceMessenger.Default.RegisterAll(this);
         // Both live as long as the app, so this subscription cannot leak.

@@ -70,14 +70,14 @@
                 <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupDocument}">
                     <StackPanel Orientation="Horizontal">
                         <controls:RibbonButton Symbol="DocumentPdf24" IsAccent="True" Label="{loc:Tr Ribbon_SavePdf}"
-                                               ToolTip="{loc:Tr Tip_SavePdf}" Command="{Binding SavePdfCommand}" />
+                                               ToolTip="{loc:Tr Tip_SavePdf}" Command="{Binding SaveCommand}" />
                         <controls:RibbonButton Symbol="DocumentAdd24" Label="{loc:Tr Ribbon_New}"
                                                ToolTip="{loc:Tr Tip_New}" Command="{Binding ClearCommand}" />
                         <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="Open24" Label="{loc:Tr Info_OpenPdf}"
-                                                   ToolTip="{loc:Tr Tip_OpenPdf}" Command="{Binding OpenLastPdfCommand}" />
+                                                   ToolTip="{loc:Tr Tip_OpenPdf}" Command="{Binding OpenLastFileCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="FolderOpen24" Label="{loc:Tr Info_ShowInFolder}"
-                                                   ToolTip="{loc:Tr Tip_ShowInFolder}" Command="{Binding ShowLastPdfInFolderCommand}" />
+                                                   ToolTip="{loc:Tr Tip_ShowInFolder}" Command="{Binding ShowLastFileInFolderCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </HeaderedContentControl>

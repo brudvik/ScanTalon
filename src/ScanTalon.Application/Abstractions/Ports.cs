@@ -89,21 +89,6 @@ public interface IPageStore
     void Delete(string imagePath);
 }
 
-/// <summary>A scanned page, plus the text found on it when the PDF should be searchable.</summary>
-/// <param name="Page">The page to export, with its rotation and resolution.</param>
-/// <param name="Text">The recognized text for the invisible text layer; null when the page is exported as an image only.</param>
-public sealed record ExportPage(ScannedPage Page, RecognizedText? Text);
-
-/// <summary>Writes the document as a PDF file.</summary>
-public interface IPdfExporter
-{
-    /// <summary>Writes one PDF page per scanned page, sized from the image's pixels and resolution.</summary>
-    /// <param name="pages">The pages in document order.</param>
-    /// <param name="path">The target file; overwritten when it exists.</param>
-    /// <param name="cancellationToken">Cancels the export.</param>
-    Task ExportAsync(IReadOnlyList<ExportPage> pages, string path, CancellationToken cancellationToken);
-}
-
 /// <summary>The result of analysing a scanned image for blank-page removal and straightening.</summary>
 /// <param name="IsBlank">Nothing on the page but paper (noise, dust and faint show-through from the other side are ignored).</param>
 /// <param name="SkewDegrees">How far the content is turned clockwise; rotate by the negative to straighten. 0 when unsure.</param>

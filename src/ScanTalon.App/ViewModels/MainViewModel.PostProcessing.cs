@@ -27,6 +27,9 @@ public sealed partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(ShowOcrLanguage))]
     public partial bool SearchablePdf { get; set; }
 
+    /// <summary>The OCR language to make a PDF searchable with; null when the PDF is not to be searchable.</summary>
+    private string? SearchableLanguage => SearchablePdf && IsPdfFormat ? SelectedOcrLanguage?.Tag : null;
+
     /// <summary>Languages the Windows text recognition has installed.</summary>
     public ObservableCollection<OcrLanguage> OcrLanguages { get; } = [];
 
@@ -44,7 +47,11 @@ public sealed partial class MainViewModel
 
     partial void OnRemoveBlankPagesChanged(bool value) => _settings.RemoveBlankPages = value;
 
-    partial void OnSearchablePdfChanged(bool value) => _settings.SearchablePdf = value;
+    partial void OnSearchablePdfChanged(bool value)
+    {
+        _settings.SearchablePdf = value;
+        _ = UpdateSizeEstimateAsync();
+    }
 
     partial void OnSelectedOcrLanguageChanged(OcrLanguage? value)
     {
@@ -67,6 +74,7 @@ public sealed partial class MainViewModel
         }
         if (!HasOcr) SearchablePdf = false;
         OnPropertyChanged(nameof(HasOcr));
+        OnPropertyChanged(nameof(CanMakeSearchable));
         OnPropertyChanged(nameof(ShowOcrLanguage));
     }
 

@@ -17,6 +17,7 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Multi-page PDF**: rotate, move (also by drag and drop) and delete pages, and save as one PDF.
   The JPEGs are embedded without recompression.
 - **Searchable PDF**: Windows' built-in OCR (offline) lays invisible text over the image
+- **PDF/A, JPEG, PNG and TIFF** as well as PDF, with a choice of image quality and an estimate of the file size
 - **Straightens crooked pages** automatically or per page, and **removes blank pages** from the feeder
 - **English and Norwegian**, following the Windows language or chosen in the app; **light, dark or system theme**
 - Remembers the scanner and settings between sessions

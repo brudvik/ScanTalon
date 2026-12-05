@@ -23,6 +23,9 @@ public static class DependencyInjection
         // One document for the whole application, shared by the UI and background scans.
         services.AddSingleton<IDocumentSession, DocumentSession>();
         services.AddSingleton<Scanning.PagePostProcessor>();
+        // Caches that live for the session: recognized text per page, and measured compression ratios.
+        services.AddSingleton<PageTextReader>();
+        services.AddSingleton<Documents.Queries.SizeMeasurements>();
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);

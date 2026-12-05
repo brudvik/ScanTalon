@@ -71,7 +71,7 @@ public class OcrAndPdfTests(ITestOutputHelper output)
         var path = Path.Combine(Path.GetTempPath(), $"scantalon-test-{Guid.NewGuid():N}.pdf");
         try
         {
-            await new PdfSharpExporter().ExportAsync([new ExportPage(page, text)], path, CancellationToken.None);
+            await new PdfSharpExporter().ExportAsync([new ExportPage(page, text)], path, new PdfExportOptions(), CancellationToken.None);
 
             using var pdf = PdfDocument.Open(path);
             var pdfPage = pdf.GetPage(1);
@@ -101,7 +101,7 @@ public class OcrAndPdfTests(ITestOutputHelper output)
         var path = Path.Combine(Path.GetTempPath(), $"scantalon-test-{Guid.NewGuid():N}.pdf");
         try
         {
-            await new PdfSharpExporter().ExportAsync([new ExportPage(page, null)], path, CancellationToken.None);
+            await new PdfSharpExporter().ExportAsync([new ExportPage(page, null)], path, new PdfExportOptions(), CancellationToken.None);
 
             // Only the image: PdfPig must find no words at all.
             using var pdf = PdfDocument.Open(path);

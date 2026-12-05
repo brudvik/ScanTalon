@@ -16,6 +16,11 @@ public static class Text
     /// <summary>"1 page" / "3 pages" ("1 side" / "3 sider").</summary>
     public static string Pages(int count) => Plural(count, Strings.Pages_None, Strings.Pages_One, Strings.Pages_Many);
 
+    /// <summary>"850 kB" or "2.4 MB", for file sizes (1 MB = 1024 × 1024 bytes, as Explorer counts).</summary>
+    public static string FileSize(long bytes) => bytes < 1024 * 1024
+        ? Format(Strings.Size_KB, Math.Max(1, bytes / 1024.0))
+        : Format(Strings.Size_MB, bytes / (1024.0 * 1024.0));
+
     /// <summary>
     /// Chooses between texts for none, one and many. English and Norwegian only distinguish one from
     /// many, so this covers both languages without a general plural engine.

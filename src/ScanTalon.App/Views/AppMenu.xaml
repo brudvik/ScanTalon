@@ -33,11 +33,12 @@
             <MenuItem Header="{loc:Tr Menu_New}" Icon="{ui:SymbolIcon DocumentAdd24}" InputGestureText="Ctrl+N"
                       Command="{Binding ClearCommand}" />
             <MenuItem Header="{loc:Tr Menu_SavePdf}" Icon="{ui:SymbolIcon DocumentPdf24}" InputGestureText="Ctrl+S"
-                      Command="{Binding SavePdfCommand}" />
+                      Command="{Binding SaveCommand}" />
+            <MenuItem Header="{loc:Tr Menu_SaveAs}" InputGestureText="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
             <Separator />
-            <MenuItem Header="{loc:Tr Menu_OpenPdf}" Icon="{ui:SymbolIcon Open24}" Command="{Binding OpenLastPdfCommand}" />
+            <MenuItem Header="{loc:Tr Menu_OpenPdf}" Icon="{ui:SymbolIcon Open24}" Command="{Binding OpenLastFileCommand}" />
             <MenuItem Header="{loc:Tr Menu_ShowInFolder}" Icon="{ui:SymbolIcon FolderOpen24}"
-                      Command="{Binding ShowLastPdfInFolderCommand}" />
+                      Command="{Binding ShowLastFileInFolderCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_Exit}" InputGestureText="Alt+F4" Click="Exit_Click" />
         </MenuItem>

@@ -41,6 +41,9 @@ public enum ErrorCode
     /// <summary>Export was asked for while the document has no pages.</summary>
     DocumentEmpty,
 
+    /// <summary>A PDF to add pages to, or to import, is password protected or damaged. Argument {0}: the file name.</summary>
+    PdfCannotBeOpened,
+
     // ── Scanner ────────────────────────────────────────────────────────────
 
     /// <summary>The scanner has no flatbed glass (needed for preview and platen scans).</summary>

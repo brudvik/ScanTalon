@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ScanTalon.App.Localization;
+using ScanTalon.Domain.Documents;
 using ScanTalon.Domain.Scanning;
 
 namespace ScanTalon.App.Services;
@@ -51,7 +52,13 @@ public sealed class AppSettings
     /// <summary>Language tag for text recognition (e.g. "nb"); null picks Norwegian or the Windows language.</summary>
     public string? OcrLanguage { get; set; }
 
-    /// <summary>The folder the last PDF was saved in.</summary>
+    /// <summary>The format documents are saved in.</summary>
+    public DocumentFormat Format { get; set; } = DocumentFormat.Pdf;
+
+    /// <summary>How much page images are compressed when saving. As scanned by default: nothing is lost unasked.</summary>
+    public ImageQuality Quality { get; set; } = ImageQuality.Original;
+
+    /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 
     /// <summary>The user-interface language.</summary>

@@ -27,7 +27,8 @@
     <ui:FluentWindow.InputBindings>
         <KeyBinding Key="F5" Command="{Binding ScanCommand}" />
         <KeyBinding Key="F6" Command="{Binding PreviewCommand}" />
-        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SavePdfCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding ClearCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </ui:FluentWindow.InputBindings>
@@ -70,9 +71,9 @@
                     Title="{Binding InfoTitle}"
                     Message="{Binding InfoMessage}"
                     Severity="{Binding InfoSeverity}">
-            <StackPanel Orientation="Horizontal" Visibility="{Binding HasLastSavedPdf, Converter={StaticResource BoolToVisibility}}">
-                <ui:Button Content="{loc:Tr Info_OpenPdf}" Margin="0,0,8,0" Command="{Binding OpenLastPdfCommand}" />
-                <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastPdfInFolderCommand}" />
+            <StackPanel Orientation="Horizontal" Visibility="{Binding HasLastSavedFile, Converter={StaticResource BoolToVisibility}}">
+                <ui:Button Content="{loc:Tr Info_OpenPdf}" Margin="0,0,8,0" Command="{Binding OpenLastFileCommand}" />
+                <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastFileInFolderCommand}" />
             </StackPanel>
         </ui:InfoBar>
 

@@ -173,7 +173,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(HasPages));
         OnPropertyChanged(nameof(ShowPage));
         OnPropertyChanged(nameof(PageStatusText)); // the number changes when pages move
-        SavePdfCommand.NotifyCanExecuteChanged();
+        SaveCommand.NotifyCanExecuteChanged();
+        _ = UpdateSizeEstimateAsync();
         RotateAllCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
     }

@@ -10,7 +10,15 @@ and the project uses [semantic versioning](https://semver.org/).
 ### Added
 
 - **Scanner simulator** (`tools/ScanTalon.Simulator`): a pretend network scanner for trying the app without hardware. Profiles reproduce what real scanners do: a two-sided feeder, feeder or glass only, slow pages, a busy scanner after a job, odd job addresses and endings, resolution ranges, a paper jam, an empty feeder and photos on the glass. The pages show their number and side ("F1", "b2") so the order of a two-sided scan can be checked at a glance. The tests run the real eSCL client against it.
+- **Save as PDF/A, JPEG, PNG or TIFF**, chosen under "Save" in the left panel. PDF/A-1b is for archiving. JPEG and PNG write one file per page, numbered in page order ("Letter-1.jpg", "Letter-2.jpg", padded to "01" from ten pages up), and TIFF puts every page in one file. Image files are turned upright as the pages are shown.
+- **Image quality:** "As scanned" keeps the scanner's images untouched, "Smaller file" compresses them harder, and "Smallest" also lowers the resolution to 150 dpi for e-mail. The pages keep their paper size.
+- **File size estimate** under the format ("About 2.4 MB"), worked out by saving one page in the chosen format and quality.
+- "Save as …" (`Ctrl+Shift+S`) in the File menu.
 - Scanners that report their resolutions as a range instead of a list now offer the usual steps inside the range (75–1200 dpi), instead of only 75, 150 and 300 dpi.
+
+### Changed
+
+- "Save PDF" is now "Save", and saves in the chosen format. "Open PDF" opens the file saved last, whatever its format.
 
 ## [0.2.0] - 2026-12-05
 
