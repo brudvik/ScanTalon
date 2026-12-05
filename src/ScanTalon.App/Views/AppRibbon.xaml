@@ -46,6 +46,12 @@
                 <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupPage}">
                     <StackPanel Orientation="Horizontal">
                         <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="ArrowUndo24" Label="{loc:Tr Ribbon_Undo}"
+                                                   ToolTip="{loc:Tr Tip_Undo}" Command="{Binding UndoCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="ArrowRedo24" Label="{loc:Tr Ribbon_Redo}"
+                                                   ToolTip="{loc:Tr Tip_Redo}" Command="{Binding RedoCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="ArrowRotateCounterclockwise24" Label="{loc:Tr Ribbon_RotateLeft}"
                                                    ToolTip="{loc:Tr Page_RotateLeft_Tooltip}" Command="{Binding RotateLeftCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="ArrowRotateClockwise24" Label="{loc:Tr Ribbon_RotateRight}"

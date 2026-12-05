@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<Scanning.PagePostProcessor>();
         // Caches that live for the session: recognized text per page, and measured compression ratios.
         services.AddSingleton<PageTextReader>();
+        services.AddSingleton<DocumentHistory>();
         services.AddSingleton<Documents.Queries.SizeMeasurements>();
         services.AddTransient<Documents.StackSplitter>();
         // The clock, so file names with today's date can be tested with a fixed one.
@@ -34,6 +35,7 @@ public static class DependencyInjection
         {
             cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
             cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
+            cfg.AddOpenBehavior(typeof(HistoryBehavior<,>));
         });
         return services;
     }

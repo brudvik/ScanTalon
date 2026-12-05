@@ -18,7 +18,7 @@ namespace ScanTalon.Application.Scanning.Commands;
 /// For a one-pass duplex scan: turn every back side (every second page) upside down, for originals
 /// printed to flip on the short edge. Ignored without <see cref="ScanSettings.Duplex"/>.
 /// </param>
-public sealed record ScanPagesCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null, bool RotateBacks180 = false) : IRequest<ScanResult>;
+public sealed record ScanPagesCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null, bool RotateBacks180 = false) : IRequest<ScanResult>, IChangesDocument;
 
 /// <summary>First step of duplex: scans the front sides of the stack in the feeder.</summary>
 /// <param name="Scanner">The scanner's eSCL root.</param>
@@ -28,7 +28,7 @@ public sealed record ScanPagesCommand(Uri Scanner, ScanSettings Settings, ScanOp
 /// Many feeders scan one side only, so two-sided originals take two passes.
 /// After this command the user turns the stack over and sends <see cref="ScanDuplexBacksCommand"/>.
 /// </remarks>
-public sealed record ScanDuplexFrontsCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null) : IRequest<ScanResult>;
+public sealed record ScanDuplexFrontsCommand(Uri Scanner, ScanSettings Settings, ScanOptions? Options = null) : IRequest<ScanResult>, IChangesDocument;
 
 /// <summary>Second step of duplex: scans the turned-over stack and merges the back sides in after their fronts.</summary>
 /// <param name="Scanner">The scanner's eSCL root.</param>
@@ -41,7 +41,7 @@ public sealed record ScanDuplexFrontsCommand(Uri Scanner, ScanSettings Settings,
 /// Post-processing. Blank pages (typically the empty backs of one-sided sheets) are removed among both
 /// the fronts and the backs, but only after merging, so the pairs do not shift.
 /// </param>
-public sealed record ScanDuplexBacksCommand(Uri Scanner, ScanSettings Settings, bool RotateBacks180, ScanOptions? Options = null) : IRequest<ScanResult>;
+public sealed record ScanDuplexBacksCommand(Uri Scanner, ScanSettings Settings, bool RotateBacks180, ScanOptions? Options = null) : IRequest<ScanResult>, IChangesDocument;
 
 /// <summary>Gives up a duplex scan between the passes; the fronts stay in the document as single-sided pages.</summary>
 public sealed record CancelDuplexCommand : IRequest;

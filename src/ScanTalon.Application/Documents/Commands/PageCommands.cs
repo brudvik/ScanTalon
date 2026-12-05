@@ -6,30 +6,30 @@ namespace ScanTalon.Application.Documents.Commands;
 /// <summary>Turns one page by a multiple of 90°.</summary>
 /// <param name="PageId">The page to turn.</param>
 /// <param name="Degrees">Clockwise degrees; negative turns counter-clockwise. Must be a multiple of 90.</param>
-public sealed record RotatePageCommand(Guid PageId, int Degrees) : IRequest;
+public sealed record RotatePageCommand(Guid PageId, int Degrees) : IRequest, IChangesDocument;
 
 /// <summary>Turns every page by a multiple of 90°, e.g. for a stack that was fed sideways or upside down.</summary>
 /// <param name="Degrees">Clockwise degrees; negative turns counter-clockwise. Must be a multiple of 90.</param>
-public sealed record RotateAllPagesCommand(int Degrees) : IRequest;
+public sealed record RotateAllPagesCommand(int Degrees) : IRequest, IChangesDocument;
 
 /// <summary>Removes one page from the document and deletes its image.</summary>
 /// <param name="PageId">The page to delete.</param>
-public sealed record DeletePageCommand(Guid PageId) : IRequest;
+public sealed record DeletePageCommand(Guid PageId) : IRequest, IChangesDocument;
 
 /// <summary>Moves one page to a new position (drag and drop in the page list).</summary>
 /// <param name="PageId">The page to move.</param>
 /// <param name="NewIndex">Zero-based position after the move; clamped to the valid range.</param>
-public sealed record MovePageCommand(Guid PageId, int NewIndex) : IRequest;
+public sealed record MovePageCommand(Guid PageId, int NewIndex) : IRequest, IChangesDocument;
 
 /// <summary>Removes every page, deletes their images and forgets any pending duplex batch; starts a new document.</summary>
-public sealed record ClearDocumentCommand : IRequest;
+public sealed record ClearDocumentCommand : IRequest, IChangesDocument;
 
 /// <summary>Handles the simple page edits. Each changes the document under the lock and then publishes <see cref="DocumentChangedNotification"/>.</summary>
 /// <remarks>
 /// Image files are deleted only after the lock is released, because disk access must not hold up
 /// other users of the document (see <see cref="IDocumentSession"/>).
 /// </remarks>
-internal sealed class PageCommandHandlers(IDocumentSession session, IPageStore store, IPublisher publisher) :
+internal sealed class PageCommandHandlers(IDocumentSession session, DocumentHistory history, IPublisher publisher) :
     IRequestHandler<RotatePageCommand>,
     IRequestHandler<RotateAllPagesCommand>,
     IRequestHandler<DeletePageCommand>,
@@ -70,7 +70,7 @@ internal sealed class PageCommandHandlers(IDocumentSession session, IPageStore s
             path = session.Document.Get(request.PageId).ImagePath;
             session.Document.Remove(request.PageId);
         }
-        store.Delete(path);
+        history.Release(path);
         return Changed(cancellationToken);
     }
 
@@ -91,7 +91,7 @@ internal sealed class PageCommandHandlers(IDocumentSession session, IPageStore s
     {
         List<string> paths;
         lock (session.Lock) paths = session.Document.Clear().Select(p => p.ImagePath).ToList();
-        foreach (var path in paths) store.Delete(path);
+        foreach (var path in paths) history.Release(path);
         return Changed(cancellationToken);
     }
 

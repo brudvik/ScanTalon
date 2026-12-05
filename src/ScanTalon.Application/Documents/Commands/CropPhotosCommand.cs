@@ -7,14 +7,14 @@ namespace ScanTalon.Application.Documents.Commands;
 /// <summary>Cuts the photos laid on the glass out of a page, each straightened, as pages of their own.</summary>
 /// <param name="PageId">The scanned page holding the photos.</param>
 /// <returns>The number of pages the photos became; 0 when none were found and the page was left alone.</returns>
-public sealed record CropPhotosCommand(Guid PageId) : IRequest<int>;
+public sealed record CropPhotosCommand(Guid PageId) : IRequest<int>, IChangesDocument;
 
 /// <summary>Handles <see cref="CropPhotosCommand"/>.</summary>
 /// <remarks>
 /// The page is replaced in place by the photos, in reading order, and keeps its quarter turns. When
 /// the work is cancelled or fails, the images already cut are deleted and the page stays as it was.
 /// </remarks>
-internal sealed class CropPhotosHandler(IDocumentSession session, IPhotoCropper cropper, IPageStore store, IPublisher publisher)
+internal sealed class CropPhotosHandler(IDocumentSession session, IPhotoCropper cropper, IPageStore store, DocumentHistory history, IPublisher publisher)
     : IRequestHandler<CropPhotosCommand, int>
 {
     /// <summary>Cuts out the photos and puts them in the page's place.</summary>
@@ -55,7 +55,7 @@ internal sealed class CropPhotosHandler(IDocumentSession session, IPhotoCropper 
             foreach (var path in images) store.Delete(path);
             throw;
         }
-        store.Delete(page.ImagePath);
+        history.Release(page.ImagePath);
         await publisher.Publish(DocumentChangedNotification.Instance, cancellationToken);
         return pages.Count;
     }

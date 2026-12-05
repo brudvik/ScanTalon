@@ -49,6 +49,9 @@
         </MenuItem>
 
         <MenuItem Header="{loc:Tr Menu_Edit}">
+            <MenuItem Header="{loc:Tr Menu_Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" InputGestureText="Ctrl+Z" Command="{Binding UndoCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Redo}" Icon="{ui:SymbolIcon ArrowRedo24}" InputGestureText="Ctrl+Y" Command="{Binding RedoCommand}" />
+            <Separator />
             <MenuItem Header="{loc:Tr Menu_RotateLeft}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}"
                       InputGestureText="Shift+R" Command="{Binding RotateLeftCommand}" />
             <MenuItem Header="{loc:Tr Menu_RotateRight}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}"

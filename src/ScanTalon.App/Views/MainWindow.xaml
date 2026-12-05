@@ -32,6 +32,9 @@
         <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding ClearCommand}" />
         <KeyBinding Key="O" Modifiers="Control" Command="{Binding ImportCommand}" />
+        <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </ui:FluentWindow.InputBindings>
 

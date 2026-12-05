@@ -42,6 +42,15 @@ public sealed class ScanDocument
     /// <param name="page">The page; its image must already be in the page store.</param>
     public void Add(ScannedPage page) => _pages.Add(page);
 
+    /// <summary>Replaces every page with <paramref name="pages"/>, as for undo; any duplex batch is forgotten.</summary>
+    /// <param name="pages">The pages, in order; their images must be in the page store.</param>
+    public void Restore(IReadOnlyList<ScannedPage> pages)
+    {
+        _pages.Clear();
+        _pages.AddRange(pages);
+        _pendingDuplexFronts = null;
+    }
+
     /// <summary>Puts <paramref name="pages"/> in the place of the page <paramref name="id"/>, in order.</summary>
     /// <param name="id">The page to replace.</param>
     /// <param name="pages">The new pages; their images must already be in the page store.</param>

@@ -168,6 +168,8 @@ public sealed partial class MainViewModel
         if (SelectedPage is not null && !Pages.Contains(SelectedPage)) SelectedPage = null;
 
         IsAwaitingBacks = document.IsAwaitingDuplexBacks;
+        HasUndo = document.CanUndo;
+        HasRedo = document.CanRedo;
         PendingFronts = document.PendingDuplexFronts;
         OnPropertyChanged(nameof(PagesHeader));
         OnPropertyChanged(nameof(HasPages));

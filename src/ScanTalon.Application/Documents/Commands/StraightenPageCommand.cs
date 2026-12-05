@@ -12,7 +12,7 @@ namespace ScanTalon.Application.Documents.Commands;
 /// scanned without it or from the glass. The same angle limits apply (see
 /// <see cref="ScanTalon.Domain.Scanning.ScanOptions.WorthStraightening"/>).
 /// </remarks>
-public sealed record StraightenPageCommand(Guid PageId) : IRequest<StraightenResult>;
+public sealed record StraightenPageCommand(Guid PageId) : IRequest<StraightenResult>, IChangesDocument;
 
 /// <summary>The outcome of <see cref="StraightenPageCommand"/>.</summary>
 /// <param name="Degrees">How far the page was turned; 0 when it was already straight (or the angle could not be found).</param>

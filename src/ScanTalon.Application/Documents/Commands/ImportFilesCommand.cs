@@ -8,7 +8,7 @@ namespace ScanTalon.Application.Documents.Commands;
 /// <summary>Adds pictures and the pages of PDFs to the end of the document.</summary>
 /// <param name="Paths">The files, in the order their pages are added.</param>
 /// <returns>The number of pages added.</returns>
-public sealed record ImportFilesCommand(IReadOnlyList<string> Paths) : IRequest<int>;
+public sealed record ImportFilesCommand(IReadOnlyList<string> Paths) : IRequest<int>, IChangesDocument;
 
 /// <summary>Handles <see cref="ImportFilesCommand"/>.</summary>
 /// <remarks>

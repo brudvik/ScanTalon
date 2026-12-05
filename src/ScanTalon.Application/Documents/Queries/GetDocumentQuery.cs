@@ -15,14 +15,16 @@ public sealed record PageDto(Guid Id, int Number, string ImagePath, int Rotation
 /// <param name="Pages">The pages in document order.</param>
 /// <param name="IsAwaitingDuplexBacks">True between the two passes of a duplex scan; the UI then offers to scan the backs.</param>
 /// <param name="PendingDuplexFronts">Fronts still waiting for their back side; tells the user how many sheets to turn.</param>
-public sealed record DocumentDto(IReadOnlyList<PageDto> Pages, bool IsAwaitingDuplexBacks, int PendingDuplexFronts);
+/// <param name="CanUndo">There is a change to undo.</param>
+/// <param name="CanRedo">There is an undone change to do again.</param>
+public sealed record DocumentDto(IReadOnlyList<PageDto> Pages, bool IsAwaitingDuplexBacks, int PendingDuplexFronts, bool CanUndo = false, bool CanRedo = false);
 
 /// <summary>Reads the current state of the document.</summary>
 /// <remarks>Usually sent in response to <see cref="DocumentChangedNotification"/>.</remarks>
 public sealed record GetDocumentQuery : IRequest<DocumentDto>;
 
 /// <summary>Handles <see cref="GetDocumentQuery"/>.</summary>
-internal sealed class GetDocumentHandler(IDocumentSession session) : IRequestHandler<GetDocumentQuery, DocumentDto>
+internal sealed class GetDocumentHandler(IDocumentSession session, DocumentHistory history) : IRequestHandler<GetDocumentQuery, DocumentDto>
 {
     /// <summary>
     /// Copies the document into DTOs under the lock, so the UI never holds the mutable
@@ -39,7 +41,8 @@ internal sealed class GetDocumentHandler(IDocumentSession session) : IRequestHan
             var pages = document.Pages
                 .Select((p, i) => new PageDto(p.Id, i + 1, p.ImagePath, p.Rotation, p.Resolution))
                 .ToList();
-            return Task.FromResult(new DocumentDto(pages, document.IsAwaitingDuplexBacks, document.PendingDuplexFronts.Count));
+            return Task.FromResult(new DocumentDto(pages, document.IsAwaitingDuplexBacks, document.PendingDuplexFronts.Count,
+                history.CanUndo, history.CanRedo));
         }
     }
 }

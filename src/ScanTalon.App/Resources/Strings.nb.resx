@@ -308,4 +308,10 @@
   <data name="Tip_Import" xml:space="preserve"><value>Legg til sider fra bilder eller PDF-filer (Ctrl+O). Du kan også slippe filer på vinduet.</value></data>
   <data name="Profile_NameTaken_Title" xml:space="preserve"><value>Velg et annet navn</value></data>
   <data name="Profile_NameTaken" xml:space="preserve"><value>«{0}» er navnet på en innebygd profil. Gi profilen din et eget navn.</value></data>
+  <data name="Menu_Undo" xml:space="preserve"><value>_Angre</value></data>
+  <data name="Menu_Redo" xml:space="preserve"><value>_Gjør om</value></data>
+  <data name="Ribbon_Undo" xml:space="preserve"><value>Angre</value></data>
+  <data name="Ribbon_Redo" xml:space="preserve"><value>Gjør om</value></data>
+  <data name="Tip_Undo" xml:space="preserve"><value>Angre siste endring av sidene (Ctrl+Z)</value></data>
+  <data name="Tip_Redo" xml:space="preserve"><value>Gjør den angrede endringen igjen (Ctrl+Y)</value></data>
 </root>

@@ -1,4 +1,5 @@
 using ScanTalon.Application.Abstractions;
+using ScanTalon.Application.Documents;
 using ScanTalon.Domain.Documents;
 using ScanTalon.Domain.Scanning;
 using Microsoft.Extensions.Logging;
@@ -21,6 +22,7 @@ internal sealed class PagePostProcessor(
     IPageImageProcessor images,
     IPageStore store,
     IDocumentSession session,
+    DocumentHistory history,
     ILogger<PagePostProcessor> logger)
 {
     /// <summary>Analyses the page's image for blankness and skew.</summary>
@@ -59,7 +61,7 @@ internal sealed class PagePostProcessor(
 
         string old;
         lock (session.Lock) old = page.ReplaceImage(target);
-        store.Delete(old);
+        history.Release(old); // kept while an undo state still shows the crooked page
         logger.LogInformation("Page straightened by {Degrees:0.00}°", -analysis.SkewDegrees);
         return -analysis.SkewDegrees;
     }
