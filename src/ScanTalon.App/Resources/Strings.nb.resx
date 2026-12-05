@@ -76,13 +76,13 @@
   <data name="Pages_None" xml:space="preserve"><value>Ingen sider</value></data>
   <data name="Pages_One" xml:space="preserve"><value>1 side</value></data>
   <data name="Pages_Many" xml:space="preserve"><value>{0} sider</value></data>
-  <data name="Pages_EmptyHint" xml:space="preserve"><value>Skannede sider havner her. Dra for å endre rekkefølgen.</value></data>
-  <data name="Page_RotateLeft_Tooltip" xml:space="preserve"><value>Roter mot klokka (Shift+R)</value></data>
-  <data name="Page_RotateRight_Tooltip" xml:space="preserve"><value>Roter med klokka (R)</value></data>
-  <data name="Page_Straighten_Tooltip" xml:space="preserve"><value>Rett opp skjev side</value></data>
-  <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Flytt opp (Ctrl+↑)</value></data>
-  <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Flytt ned (Ctrl+↓)</value></data>
-  <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Slett siden (Delete)</value></data>
+  <data name="Pages_EmptyHint" xml:space="preserve"><value>Skannede sider havner her. Dra for å endre rekkefølgen; Ctrl- eller Shift-klikk for å velge flere.</value></data>
+  <data name="Page_RotateLeft_Tooltip" xml:space="preserve"><value>Drei de valgte sidene en kvart omdreining mot klokka (Shift+R)</value></data>
+  <data name="Page_RotateRight_Tooltip" xml:space="preserve"><value>Drei de valgte sidene en kvart omdreining med klokka (R)</value></data>
+  <data name="Page_Straighten_Tooltip" xml:space="preserve"><value>Rett opp siden som vises hvis den ble skannet litt skjevt</value></data>
+  <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Flytt siden som vises ett hakk opp (Ctrl+↑)</value></data>
+  <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Flytt siden som vises ett hakk ned (Ctrl+↓)</value></data>
+  <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Slett de valgte sidene (Delete). Angre henter dem tilbake.</value></data>
   <data name="Info_OpenPdf" xml:space="preserve"><value>Åpne</value></data>
   <data name="Info_ShowInFolder" xml:space="preserve"><value>Vis i mappe</value></data>
   <data name="Busy_Preview" xml:space="preserve"><value>Lager forhåndsvisning …</value></data>
@@ -210,7 +210,7 @@
   <data name="Tip_SavePdf" xml:space="preserve"><value>Lagre sidene i formatet du har valgt (Ctrl+S)</value></data>
   <data name="Tip_New" xml:space="preserve"><value>Start et nytt, tomt dokument (Ctrl+N)</value></data>
   <data name="Tip_OpenPdf" xml:space="preserve"><value>Åpne filen du lagret sist</value></data>
-  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Vis PDF-en du lagret sist i Filutforsker</value></data>
+  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Vis filen du lagret sist i Filutforsker</value></data>
   <data name="Tip_BackToPreview" xml:space="preserve"><value>Vis forhåndsvisningen av glassplaten igjen</value></data>
   <data name="Status_PageOf" xml:space="preserve"><value>Side {0} av {1}</value></data>
   <data name="Status_TwoSided" xml:space="preserve"><value>tosidig</value></data>
@@ -325,7 +325,7 @@
   <data name="Post_TurnUpright_Tooltip" xml:space="preserve"><value>Leser teksten på hver skannede side og snur sider som ligger opp-ned eller på siden. Tar et øyeblikk per side. Krever et tekstgjenkjenningsspråk i Windows.</value></data>
   <data name="Menu_TurnUpright" xml:space="preserve"><value>S_nu sider riktig vei</value></data>
   <data name="Ribbon_TurnUpright" xml:space="preserve"><value>Snu riktig vei</value></data>
-  <data name="Tip_TurnUpright" xml:space="preserve"><value>Snu sider der teksten ligger opp-ned eller på siden</value></data>
+  <data name="Tip_TurnUpright" xml:space="preserve"><value>Les hver side og snu de der teksten ligger opp-ned eller på siden. Sider med lite tekst blir som de er.</value></data>
   <data name="Busy_TurningUpright" xml:space="preserve"><value>Sjekker hvilken vei sidene ligger …</value></data>
   <data name="Busy_TurningUprightPage" xml:space="preserve"><value>Sjekker retningen: side {0} av {1} …</value></data>
   <data name="Msg_AllUpright_Title" xml:space="preserve"><value>Alle sidene ligger riktig vei</value></data>
@@ -339,8 +339,8 @@
   <data name="Menu_SelectAll" xml:space="preserve"><value>Velg _alle sider</value></data>
   <data name="Ribbon_WhitenPaper" xml:space="preserve"><value>Hvitt papir</value></data>
   <data name="Ribbon_BlackAndWhite" xml:space="preserve"><value>Svart-hvitt</value></data>
-  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Gjør grått eller gulnet papir hvitt og teksten mørkere, og beholder fargene. Lettere å lese og mindre fil. Virker på de valgte sidene; Angre henter originalen tilbake.</value></data>
-  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Gjør de valgte sidene rent svart-hvite: skarp tekst og minst mulig fil, best for tekst som skal skrives ut. Bilder mister gråtonene; Angre henter originalen tilbake.</value></data>
+  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Gjør grått eller gulnet papir hvitt og teksten mørkere, og behold fargene: lettere å lese og mindre fil. Virker på de valgte sidene; Angre henter originalene tilbake.</value></data>
+  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Gjør de valgte sidene rent svart-hvite: skarp tekst og minst mulig fil, best for tekst som skal skrives ut. Bilder mister gråtonene; Angre henter originalene tilbake.</value></data>
   <data name="Busy_Cleaning" xml:space="preserve"><value>Renser sidene …</value></data>
   <data name="Busy_CleaningPage" xml:space="preserve"><value>Renser side {0} av {1} …</value></data>
   <data name="Msg_Cleaned_Title" xml:space="preserve"><value>Sidene er renset</value></data>
@@ -368,12 +368,13 @@
   <data name="Menu_ClearRecent" xml:space="preserve"><value>Tøm listen</value></data>
   <data name="Ribbon_Email" xml:space="preserve"><value>E-post</value></data>
   <data name="Ribbon_Print" xml:space="preserve"><value>Skriv ut</value></data>
-  <data name="Tip_Email" xml:space="preserve"><value>Lagrer dokumentet i valgt format og åpner en ny e-post med det som vedlegg i e-postprogrammet ditt. Er flere sider valgt, sendes bare de.</value></data>
-  <data name="Tip_Print" xml:space="preserve"><value>Skriver ut sidene på en skriver du velger, tilpasset arket. Er flere sider valgt, skrives bare de ut (Ctrl+P).</value></data>
+  <data name="Tip_Email" xml:space="preserve"><value>Lagre dokumentet i valgt format og åpne en ny e-post med det som vedlegg i e-postprogrammet ditt. Er flere sider valgt, sendes bare de.</value></data>
+  <data name="Tip_Print" xml:space="preserve"><value>Skriv ut sidene på en skriver du velger, tilpasset arket (Ctrl+P). Er flere sider valgt, skrives bare de ut.</value></data>
   <data name="Busy_PreparingMail" xml:space="preserve"><value>Gjør klar e-posten …</value></data>
   <data name="Msg_NoMailProgram_Title" xml:space="preserve"><value>Ingen e-postprogram svarte</value></data>
   <data name="Msg_NoMailProgram" xml:space="preserve"><value>E-postprogrammet ditt kan ikke åpnes fra andre programmer (det gjelder nye Outlook og Windows E-post). Filen vises i Utforsker: dra den inn i en ny e-post.</value></data>
   <data name="Msg_Printed_Title" xml:space="preserve"><value>Sendt til skriveren</value></data>
   <data name="Msg_PrintFailed_Title" xml:space="preserve"><value>Kunne ikke skrive ut</value></data>
   <data name="Msg_RecentGone_Title" xml:space="preserve"><value>Filen finnes ikke lenger; den er flyttet eller slettet</value></data>
+  <data name="Pages_SelectHint" xml:space="preserve"><value>Ctrl- eller Shift-klikk velger flere; høyreklikk for mer</value></data>
 </root>

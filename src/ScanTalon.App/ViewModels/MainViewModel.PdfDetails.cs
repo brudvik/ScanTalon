@@ -9,12 +9,12 @@ public sealed partial class MainViewModel
 {
     /// <summary>The PDF's title; empty uses the file name. Not remembered: it belongs to this document.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary))]
+    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary), nameof(HasPdfDetails))]
     public partial string PdfTitle { get; set; } = "";
 
     /// <summary>The PDF's author; remembered, as it is usually the same person or company every time.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary))]
+    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary), nameof(HasPdfDetails))]
     public partial string PdfAuthor { get; set; } = "";
 
     /// <summary>
@@ -22,7 +22,7 @@ public sealed partial class MainViewModel
     /// gone when the app closes, and a forgotten switch does not lock later documents.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary), nameof(HasPdfPassword))]
+    [NotifyPropertyChangedFor(nameof(PdfDetailsSummary), nameof(HasPdfPassword), nameof(HasPdfDetails))]
     public partial string PdfPassword { get; set; } = "";
 
     /// <summary>True when the next PDF gets a password (not for PDF/A, which must open without one).</summary>
@@ -31,7 +31,10 @@ public sealed partial class MainViewModel
     /// <summary>The password can only be used for plain PDF: PDF/A forbids encryption.</summary>
     public bool CanUsePdfPassword => Format == DocumentFormat.Pdf;
 
-    /// <summary>"Author: … · Password", shown on the closed expander, so set details are not forgotten.</summary>
+    /// <summary>True when any detail is set; the summary is shown under the expander then.</summary>
+    public bool HasPdfDetails => IsPdfFormat && PdfDetailsSummary.Length > 0;
+
+    /// <summary>"Title · Author · Password", shown under the expander, so set details are not forgotten.</summary>
     public string PdfDetailsSummary => string.Join(" · ", new[]
     {
         PdfTitle.Trim(), PdfAuthor.Trim(), HasPdfPassword ? Resources.Strings.Output_PdfPassword : ""

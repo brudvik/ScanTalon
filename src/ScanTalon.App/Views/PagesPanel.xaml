@@ -21,7 +21,12 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}" Margin="4,0,0,8" Text="{Binding PagesHeader}" />
+        <StackPanel Grid.Row="0" Margin="4,0,0,8">
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding PagesHeader}" />
+            <!-- Selecting several pages and the right-click menu are easy to miss, so say so once there are pages -->
+            <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Text="{loc:Tr Pages_SelectHint}" TextWrapping="Wrap"
+                       Visibility="{Binding HasPages, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
 
         <ListBox x:Name="PageList" Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
                  SelectionMode="Extended" SelectionChanged="PageList_SelectionChanged"

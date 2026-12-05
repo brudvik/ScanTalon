@@ -76,13 +76,13 @@
   <data name="Pages_None" xml:space="preserve"><value>No pages</value></data>
   <data name="Pages_One" xml:space="preserve"><value>1 page</value></data>
   <data name="Pages_Many" xml:space="preserve"><value>{0} pages</value></data>
-  <data name="Pages_EmptyHint" xml:space="preserve"><value>Scanned pages end up here. Drag to change the order.</value></data>
-  <data name="Page_RotateLeft_Tooltip" xml:space="preserve"><value>Rotate counter-clockwise (Shift+R)</value></data>
-  <data name="Page_RotateRight_Tooltip" xml:space="preserve"><value>Rotate clockwise (R)</value></data>
-  <data name="Page_Straighten_Tooltip" xml:space="preserve"><value>Straighten crooked page</value></data>
-  <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Move up (Ctrl+↑)</value></data>
-  <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Move down (Ctrl+↓)</value></data>
-  <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Delete page (Delete)</value></data>
+  <data name="Pages_EmptyHint" xml:space="preserve"><value>Scanned pages end up here. Drag to change the order; Ctrl- or Shift-click to select several.</value></data>
+  <data name="Page_RotateLeft_Tooltip" xml:space="preserve"><value>Turn the selected pages a quarter turn counter-clockwise (Shift+R)</value></data>
+  <data name="Page_RotateRight_Tooltip" xml:space="preserve"><value>Turn the selected pages a quarter turn clockwise (R)</value></data>
+  <data name="Page_Straighten_Tooltip" xml:space="preserve"><value>Straighten the page shown if it was scanned slightly crooked</value></data>
+  <data name="Page_MoveUp_Tooltip" xml:space="preserve"><value>Move the page shown one place up (Ctrl+↑)</value></data>
+  <data name="Page_MoveDown_Tooltip" xml:space="preserve"><value>Move the page shown one place down (Ctrl+↓)</value></data>
+  <data name="Page_Delete_Tooltip" xml:space="preserve"><value>Delete the selected pages (Delete). Undo brings them back.</value></data>
   <data name="Info_OpenPdf" xml:space="preserve"><value>Open</value></data>
   <data name="Info_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
   <data name="Busy_Preview" xml:space="preserve"><value>Making a preview …</value></data>
@@ -210,7 +210,7 @@
   <data name="Tip_SavePdf" xml:space="preserve"><value>Save the pages in the chosen format (Ctrl+S)</value></data>
   <data name="Tip_New" xml:space="preserve"><value>Start a new, empty document (Ctrl+N)</value></data>
   <data name="Tip_OpenPdf" xml:space="preserve"><value>Open the file you saved last</value></data>
-  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Show the PDF you saved last in File Explorer</value></data>
+  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Show the file you saved last in File Explorer</value></data>
   <data name="Tip_BackToPreview" xml:space="preserve"><value>Show the preview of the glass again</value></data>
   <data name="Status_PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
   <data name="Status_TwoSided" xml:space="preserve"><value>two-sided</value></data>
@@ -325,7 +325,7 @@
   <data name="Post_TurnUpright_Tooltip" xml:space="preserve"><value>Reads the text on every scanned page and turns pages that lie upside down or sideways. Takes a moment per page. Needs a text recognition language in Windows.</value></data>
   <data name="Menu_TurnUpright" xml:space="preserve"><value>Turn pages _upright</value></data>
   <data name="Ribbon_TurnUpright" xml:space="preserve"><value>Turn upright</value></data>
-  <data name="Tip_TurnUpright" xml:space="preserve"><value>Turn pages whose text lies upside down or sideways</value></data>
+  <data name="Tip_TurnUpright" xml:space="preserve"><value>Read every page and turn those whose text lies upside down or sideways. Pages with little text are left as they are.</value></data>
   <data name="Busy_TurningUpright" xml:space="preserve"><value>Checking which way up the pages are …</value></data>
   <data name="Busy_TurningUprightPage" xml:space="preserve"><value>Checking which way up: page {0} of {1} …</value></data>
   <data name="Msg_AllUpright_Title" xml:space="preserve"><value>All pages are upright</value></data>
@@ -339,8 +339,8 @@
   <data name="Menu_SelectAll" xml:space="preserve"><value>Select _all pages</value></data>
   <data name="Ribbon_WhitenPaper" xml:space="preserve"><value>White paper</value></data>
   <data name="Ribbon_BlackAndWhite" xml:space="preserve"><value>Black and white</value></data>
-  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Makes grey or yellowed paper white and the text darker, keeping colours. Sharper to read and a smaller file. Works on the selected pages; Undo brings the original back.</value></data>
-  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Turns the selected pages into pure black and white: crisp text and the smallest files, best for text you will print. Photos lose their tones; Undo brings the original back.</value></data>
+  <data name="Tip_WhitenPaper" xml:space="preserve"><value>Make grey or yellowed paper white and the text darker, keeping colours: easier to read and a smaller file. Works on the selected pages; Undo brings the originals back.</value></data>
+  <data name="Tip_BlackAndWhite" xml:space="preserve"><value>Make the selected pages pure black and white: crisp text and the smallest files, best for text you will print. Photos lose their tones; Undo brings the originals back.</value></data>
   <data name="Busy_Cleaning" xml:space="preserve"><value>Cleaning up the pages …</value></data>
   <data name="Busy_CleaningPage" xml:space="preserve"><value>Cleaning up page {0} of {1} …</value></data>
   <data name="Msg_Cleaned_Title" xml:space="preserve"><value>Pages cleaned up</value></data>
@@ -368,12 +368,13 @@
   <data name="Menu_ClearRecent" xml:space="preserve"><value>Clear the list</value></data>
   <data name="Ribbon_Email" xml:space="preserve"><value>E-mail</value></data>
   <data name="Ribbon_Print" xml:space="preserve"><value>Print</value></data>
-  <data name="Tip_Email" xml:space="preserve"><value>Saves the document with the chosen format and opens a new e-mail with it attached in your mail program. With several pages selected, only those are sent.</value></data>
-  <data name="Tip_Print" xml:space="preserve"><value>Prints the pages on a printer you choose, each fitted to the paper. With several pages selected, only those are printed (Ctrl+P).</value></data>
+  <data name="Tip_Email" xml:space="preserve"><value>Save the document in the chosen format and open a new e-mail with it attached in your mail program. With several pages selected, only those are sent.</value></data>
+  <data name="Tip_Print" xml:space="preserve"><value>Print the pages on a printer you choose, each fitted to the paper (Ctrl+P). With several pages selected, only those are printed.</value></data>
   <data name="Busy_PreparingMail" xml:space="preserve"><value>Preparing the e-mail …</value></data>
   <data name="Msg_NoMailProgram_Title" xml:space="preserve"><value>No mail program answered</value></data>
   <data name="Msg_NoMailProgram" xml:space="preserve"><value>Your mail program cannot be opened from other programs (the new Outlook and Windows Mail cannot). The file is shown in Explorer: drag it into a new e-mail.</value></data>
   <data name="Msg_Printed_Title" xml:space="preserve"><value>Sent to the printer</value></data>
   <data name="Msg_PrintFailed_Title" xml:space="preserve"><value>Could not print</value></data>
   <data name="Msg_RecentGone_Title" xml:space="preserve"><value>The file is no longer there; it was moved or deleted</value></data>
+  <data name="Pages_SelectHint" xml:space="preserve"><value>Ctrl- or Shift-click selects several; right-click for more</value></data>
 </root>

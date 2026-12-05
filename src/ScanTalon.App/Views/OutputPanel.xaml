@@ -29,14 +29,8 @@
                        Visibility="{Binding HasSizeEstimate, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- PDF title, author and password; folded away, with a summary of what is set -->
-            <Expander Margin="0,12,0,0" Style="{StaticResource ComboLikeExpander}"
+            <Expander Margin="0,12,0,0" Style="{StaticResource ComboLikeExpander}" Header="{loc:Tr Output_PdfDetails}"
                       Visibility="{Binding IsPdfFormat, Converter={StaticResource BoolToVisibility}}">
-                <Expander.Header>
-                    <StackPanel>
-                        <TextBlock Text="{loc:Tr Output_PdfDetails}" />
-                        <TextBlock Style="{StaticResource Hint}" Text="{Binding PdfDetailsSummary}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </Expander.Header>
                 <StackPanel>
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_PdfTitle}" />
                     <ui:TextBox Text="{Binding PdfTitle, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{loc:Tr Output_PdfTitle_Placeholder}"
@@ -49,6 +43,8 @@
                     <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{loc:Tr Output_PdfPassword_Hint}" />
                 </StackPanel>
             </Expander>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{Binding PdfDetailsSummary}" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding PdfDetailsSummary}" Visibility="{Binding HasPdfDetails, Converter={StaticResource BoolToVisibility}}" />
             <!-- Split the stack into several files -->
             <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_Split}" />
             <ComboBox ItemsSource="{Binding SplitModes}" SelectedItem="{Binding SelectedSplitMode}" ItemTemplate="{StaticResource OptionTemplate}"

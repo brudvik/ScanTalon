@@ -74,6 +74,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CanUsePdfPassword));
         OnPropertyChanged(nameof(HasPdfPassword));
         OnPropertyChanged(nameof(PdfDetailsSummary));
+        OnPropertyChanged(nameof(HasPdfDetails));
         _ = UpdateSizeEstimateAsync();
     }
 
