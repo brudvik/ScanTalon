@@ -8,14 +8,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:views="clr-namespace:ScanTalon.App.Views"
-    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
-    Width="620">
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization">
     <StackPanel>
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Text="{loc:Tr Archive_Intro}" />
+        <TextBlock Style="{StaticResource DialogIntro}" Text="{loc:Tr Archive_Intro}" />
 
         <Grid Margin="0,0,0,4">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="240" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="40" />
             </Grid.ColumnDefinitions>
@@ -33,7 +32,7 @@
                     <DataTemplate DataType="{x:Type views:ArchiveRuleRow}">
                         <Grid Margin="0,0,0,6">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="240" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="40" />
                             </Grid.ColumnDefinitions>
@@ -44,16 +43,15 @@
                                         PlaceholderText="{loc:Tr Archive_Folder_Placeholder}"
                                         AutomationProperties.Name="{loc:Tr Archive_Folder}"
                                         ToolTip="{Binding LearnedHint}" />
-                            <ui:Button Grid.Column="2" Margin="4,0,0,0" Appearance="Transparent" Padding="6"
-                                       Icon="{ui:SymbolIcon Delete20}" Click="Remove_Click"
-                                       ToolTip="{loc:Tr Archive_Remove}" AutomationProperties.Name="{loc:Tr Archive_Remove}" />
+                            <ui:Button Grid.Column="2" Style="{StaticResource IconButton}" Margin="4,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                                       Icon="{ui:SymbolIcon Delete20}" Click="Remove_Click" ToolTip="{loc:Tr Archive_Remove}" />
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
 
-        <ui:Button Margin="0,6,0,0" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Archive_Add}" Click="Add_Click" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{loc:Tr Archive_Help}" />
+        <ui:Button Margin="0,8,0,0" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Archive_Add}" Click="Add_Click" />
+        <TextBlock Style="{StaticResource Hint}" Margin="0,16,0,0" TextWrapping="Wrap" Text="{loc:Tr Archive_Help}" />
     </StackPanel>
 </UserControl>

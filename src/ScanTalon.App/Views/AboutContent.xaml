@@ -22,18 +22,18 @@
         </Style>
     </UserControl.Resources>
 
-    <StackPanel Margin="0,4,0,0">
+    <StackPanel>
         <!-- The logo already carries the name and the tagline, so no heading repeats them. -->
         <Image Source="{DynamicResource BrandLogo}" Width="380" HorizontalAlignment="Left"
                RenderOptions.BitmapScalingMode="HighQuality" />
-        <TextBlock x:Name="VersionText" Margin="4,16,0,0" FontWeight="SemiBold"
+        <TextBlock x:Name="VersionText" Margin="0,16,0,0" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-        <TextBlock Margin="4,6,0,0" TextWrapping="Wrap" Text="{loc:Tr About_Text}"
+        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="{loc:Tr About_Text}"
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
         <!-- Who made it and where to find it; every link opens in the browser or the mail program. WPF-UI sets
              a smaller size on links, so they take the size of the text beside them. -->
-        <Grid Margin="4,16,0,0">
+        <Grid Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

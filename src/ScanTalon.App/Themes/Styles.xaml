@@ -31,6 +31,46 @@
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>
 
+    <!-- The first paragraph of a dialog, saying what it is for; the space below sets it apart from the fields. -->
+    <Style x:Key="DialogIntro" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- A heading inside a dialog ("1. Your scanner"); the first one in a dialog sets Margin="0". -->
+    <Style x:Key="DialogHeading" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="Margin" Value="0,20,0,0" />
+    </Style>
+
+    <!-- A value shown in a box of the same size as a text box or combo box beside it, such as a folder. -->
+    <Style x:Key="ValueBox" TargetType="Border">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+    </Style>
+
+    <!-- A framed area for a list in a dialog, so an empty list still shows where its items will be. -->
+    <Style x:Key="ListFrame" TargetType="Border">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+    </Style>
+
+    <!--
+      A button beside a text box or combo box ("Choose folder", "Copy", the delete icon of a row): as high as
+      the field, instead of WPF-UI's lower button centred beside it. Its row decides the height.
+    -->
+    <Style x:Key="FieldButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
     <!-- Icon-only button. Its tooltip doubles as the name screen readers announce. -->
     <Style x:Key="IconButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
         <Setter Property="Appearance" Value="Transparent" />

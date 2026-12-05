@@ -9,18 +9,18 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:views="clr-namespace:ScanTalon.App.Views"
-    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
-    Width="780">
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization">
     <StackPanel>
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Text="{loc:Tr Actions_Intro}" />
-        <Grid>
+        <TextBlock Style="{StaticResource DialogIntro}" Text="{loc:Tr Actions_Intro}" />
+        <!-- Both columns are as high, so the list and the selected action's fields end on the same line -->
+        <Grid Height="440">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="250" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- The actions -->
-            <DockPanel Margin="0,0,12,0">
+            <DockPanel Margin="0,0,20,0">
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal">
                         <ui:Button x:Name="AddButton" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Actions_Add}" Click="Add_Click" />
@@ -32,24 +32,32 @@
                     </StackPanel>
                     <TextBlock x:Name="ShareResult" Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
                 </StackPanel>
-                <ListBox x:Name="ActionList" Height="300">
+                <Border Style="{StaticResource ListFrame}">
+                <ListBox x:Name="ActionList" Background="Transparent" BorderThickness="0">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type views:SaveActionRow}">
                             <StackPanel Orientation="Horizontal">
                                 <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" Margin="0,0,4,0" VerticalAlignment="Center"
                                           ToolTip="{loc:Tr Actions_Enabled}" AutomationProperties.Name="{loc:Tr Actions_Enabled}" />
-                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="170" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                </Border>
             </DockPanel>
 
             <!-- The selected action -->
-            <TextBlock Grid.Column="1" Style="{StaticResource Hint}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
-                       Text="{loc:Tr Actions_Empty}"
-                       Visibility="{Binding SelectedItem, ElementName=ActionList, Converter={StaticResource NotNullToCollapsed}}" />
-            <ScrollViewer Grid.Column="1" Height="420" VerticalScrollBarVisibility="Auto" DataContext="{Binding SelectedItem, ElementName=ActionList}"
+            <!-- Nothing selected (or nothing yet): what to do, in the middle of the space the fields will take -->
+            <Border Grid.Column="1" Style="{StaticResource ListFrame}"
+                    Visibility="{Binding SelectedItem, ElementName=ActionList, Converter={StaticResource NotNullToCollapsed}}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="320">
+                    <ui:SymbolIcon Symbol="PlugConnected24" FontSize="32" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" FontSize="14" TextAlignment="Center" Text="{loc:Tr Actions_Empty}" />
+                </StackPanel>
+            </Border>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" DataContext="{Binding SelectedItem, ElementName=ActionList}"
                           Visibility="{Binding Converter={StaticResource NullToCollapsed}, FallbackValue=Collapsed}">
                 <StackPanel Margin="0,0,8,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_Name}" />
@@ -62,7 +70,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ui:TextBox Text="{Binding Target, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding TargetLabel}" />
-                        <ui:Button Grid.Column="1" Margin="8,0,0,0" Content="{loc:Tr Actions_Browse}" Click="Browse_Click"
+                        <ui:Button Grid.Column="1" Style="{StaticResource FieldButton}" Margin="8,0,0,0" Content="{loc:Tr Actions_Browse}" Click="Browse_Click"
                                    Visibility="{Binding CanBrowse, Converter={StaticResource BoolToVisibility}}" />
                     </Grid>
 

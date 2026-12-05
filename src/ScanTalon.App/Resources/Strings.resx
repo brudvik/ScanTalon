@@ -618,7 +618,7 @@
   <data name="Actions_MailFrom" xml:space="preserve"><value>From (your address, also the sign-in)</value></data>
   <data name="Actions_MailPassword" xml:space="preserve"><value>Password</value></data>
   <data name="Actions_Mail_Hint" xml:space="preserve"><value>Use port 587. With Gmail and Outlook.com, make an app password in your account's security settings. The password is stored encrypted for your Windows user. Accounting programs such as Fiken, Tripletex and PowerOffice have an address for receipts and invoices.</value></data>
-  <data name="Actions_OpenLink" xml:space="preserve"><value>Open</value></data>
+  <data name="Actions_OpenLink" xml:space="preserve"><value>Open link</value></data>
   <data name="Actions_Secret" xml:space="preserve"><value>Signing secret (optional)</value></data>
   <data name="Actions_Secret_Hint" xml:space="preserve"><value>When set, each call carries X-ScanTalon-Signature, so the receiver can check that it came from you. Stored encrypted.</value></data>
   <data name="Actions_ShareFilter" xml:space="preserve"><value>ScanTalon actions|*.json|All files|*.*</value></data>

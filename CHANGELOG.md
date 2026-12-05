@@ -16,6 +16,7 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Changed
 
+- **Polished dialogs:** every dialog now shares one frame: a fixed width from a few sizes, a larger title, the same 24-pixel margins as the buttons, and text aligned to the left instead of justified. Content is no longer cut off at the bottom, buttons beside a text box or list are as high as the field, lists show a frame and an icon while they are empty, and the local API is turned on with a switch like the other options.
 - **White paper lifts shadow:** besides making the paper white, it now evens out shadow that runs along the page, such as the dark band at a book's spine on the glass or the grey edge where the lid did not close. Pictures and logos are not taken for shadow and keep their darkness.
 
 ### Fixed

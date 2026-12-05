@@ -50,7 +50,7 @@
 
                     <Expander Header="{loc:Tr Scanner_AddByAddress}" Margin="0,12,0,0" Style="{StaticResource ComboLikeExpander}">
                         <DockPanel>
-                            <ui:Button DockPanel.Dock="Right" Content="{loc:Tr Scanner_Connect}" Margin="8,0,0,0"
+                            <ui:Button DockPanel.Dock="Right" Style="{StaticResource FieldButton}" Content="{loc:Tr Scanner_Connect}" Margin="8,0,0,0"
                                        Command="{Binding ConnectManualCommand}" />
                             <ui:TextBox PlaceholderText="{loc:Tr Scanner_AddressPlaceholder}"
                                         Text="{Binding ManualAddress, UpdateSourceTrigger=PropertyChanged}">
@@ -71,10 +71,10 @@
                     <!-- Profile: one click sets up a kind of job -->
                     <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Settings_Profile}" />
                     <DockPanel>
-                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Icon="{ui:SymbolIcon Delete24}" Appearance="Transparent"
+                        <ui:Button DockPanel.Dock="Right" Style="{StaticResource FieldButton}" Margin="6,0,0,0" Icon="{ui:SymbolIcon Delete24}" Appearance="Transparent"
                                    ToolTip="{loc:Tr Profile_Delete_Tooltip}" AutomationProperties.Name="{loc:Tr Profile_Delete_Tooltip}"
                                    Command="{Binding DeleteProfileCommand}" />
-                        <ui:Button DockPanel.Dock="Right" Margin="6,0,0,0" Icon="{ui:SymbolIcon Save24}" Appearance="Transparent"
+                        <ui:Button DockPanel.Dock="Right" Style="{StaticResource FieldButton}" Margin="6,0,0,0" Icon="{ui:SymbolIcon Save24}" Appearance="Transparent"
                                    ToolTip="{loc:Tr Profile_Save_Tooltip}" AutomationProperties.Name="{loc:Tr Profile_Save_Tooltip}"
                                    Command="{Binding SaveProfileCommand}" />
                         <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" ItemTemplate="{StaticResource OptionTemplate}"

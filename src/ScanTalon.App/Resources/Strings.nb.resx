@@ -618,7 +618,7 @@
   <data name="Actions_MailFrom" xml:space="preserve"><value>Fra (din adresse, også innloggingen)</value></data>
   <data name="Actions_MailPassword" xml:space="preserve"><value>Passord</value></data>
   <data name="Actions_Mail_Hint" xml:space="preserve"><value>Bruk port 587. Med Gmail og Outlook.com lager du et app-passord i sikkerhetsinnstillingene for kontoen. Passordet lagres kryptert for Windows-brukeren din. Regnskapsprogram som Fiken, Tripletex og PowerOffice har en egen adresse for bilag og fakturaer.</value></data>
-  <data name="Actions_OpenLink" xml:space="preserve"><value>Åpne</value></data>
+  <data name="Actions_OpenLink" xml:space="preserve"><value>Åpne lenke</value></data>
   <data name="Actions_Secret" xml:space="preserve"><value>Signeringshemmelighet (valgfritt)</value></data>
   <data name="Actions_Secret_Hint" xml:space="preserve"><value>Når den er satt, har hvert kall en X-ScanTalon-Signature, så mottakeren kan sjekke at det kom fra deg. Lagres kryptert.</value></data>
   <data name="Actions_ShareFilter" xml:space="preserve"><value>ScanTalon-handlinger|*.json|Alle filer|*.*</value></data>

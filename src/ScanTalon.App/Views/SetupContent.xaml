@@ -13,15 +13,14 @@
     xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
     xmlns:loc="clr-namespace:ScanTalon.App.Localization"
     mc:Ignorable="d"
-    d:DataContext="{d:DesignInstance vm:MainViewModel}"
-    Width="480">
+    d:DataContext="{d:DesignInstance vm:MainViewModel}">
     <StackPanel>
-        <TextBlock TextWrapping="Wrap" Margin="0,0,0,16" Text="{loc:Tr Setup_Intro}" />
+        <TextBlock Style="{StaticResource DialogIntro}" Text="{loc:Tr Setup_Intro}" />
 
         <!-- 1. Scanner -->
-        <TextBlock FontWeight="SemiBold" Text="{loc:Tr Setup_Step_Scanner}" />
-        <DockPanel Margin="0,6,0,0">
-            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Icon="{ui:SymbolIcon ArrowSync24}"
+        <TextBlock Style="{StaticResource DialogHeading}" Margin="0" Text="{loc:Tr Setup_Step_Scanner}" />
+        <DockPanel Margin="0,8,0,0">
+            <ui:Button DockPanel.Dock="Right" Style="{StaticResource FieldButton}" Margin="8,0,0,0" Icon="{ui:SymbolIcon ArrowSync24}"
                        ToolTip="{loc:Tr Setup_SearchAgain}" AutomationProperties.Name="{loc:Tr Setup_SearchAgain}"
                        Command="{Binding RefreshScannersCommand}" />
             <ComboBox ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner}" DisplayMemberPath="Name"
@@ -35,22 +34,30 @@
         <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{loc:Tr Setup_ScannerHint}" />
 
         <!-- 2. Folder -->
-        <TextBlock FontWeight="SemiBold" Margin="0,16,0,0" Text="{loc:Tr Setup_Step_Folder}" />
-        <DockPanel Margin="0,6,0,0">
-            <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Tr Output_ChooseFolder}"
+        <TextBlock Style="{StaticResource DialogHeading}" Text="{loc:Tr Setup_Step_Folder}" />
+        <DockPanel Margin="0,8,0,0">
+            <ui:Button DockPanel.Dock="Right" Style="{StaticResource FieldButton}" Margin="8,0,0,0" Content="{loc:Tr Output_ChooseFolder}"
                        Command="{Binding ChooseSaveFolderCommand}" />
-            <TextBlock VerticalAlignment="Center" Text="{Binding SaveFolder}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SaveFolder}" />
+            <!-- In a box of the same height as the combo boxes above and below, so the three steps line up -->
+            <Border Style="{StaticResource ValueBox}">
+                <TextBlock VerticalAlignment="Center" Text="{Binding SaveFolder}" TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding SaveFolder}" />
+            </Border>
         </DockPanel>
 
         <!-- 3. Profile -->
-        <TextBlock FontWeight="SemiBold" Margin="0,16,0,0" Text="{loc:Tr Setup_Step_Profile}" />
-        <ComboBox Margin="0,6,0,0" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+        <TextBlock Style="{StaticResource DialogHeading}" Text="{loc:Tr Setup_Step_Profile}" />
+        <ComboBox Margin="0,8,0,0" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
                   ItemTemplate="{StaticResource OptionTemplate}" AutomationProperties.Name="{loc:Tr Setup_Step_Profile}" />
         <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Text="{loc:Tr Setup_ProfileHint}" />
 
         <!-- Shortcuts worth knowing -->
-        <Border Margin="0,16,0,0" Padding="12,10" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
-            <TextBlock TextWrapping="Wrap" Text="{loc:Tr Setup_Tips}" />
+        <Border Margin="0,24,0,0" Padding="12,10" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+            <DockPanel>
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Lightbulb24" FontSize="18" Margin="0,1,10,0" VerticalAlignment="Top"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock TextWrapping="Wrap" Text="{loc:Tr Setup_Tips}" />
+            </DockPanel>
         </Border>
     </StackPanel>
 </UserControl>
