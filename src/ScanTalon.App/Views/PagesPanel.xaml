@@ -42,6 +42,8 @@
                     <MenuItem Header="{loc:Tr Menu_WhitenPaper}" Icon="{ui:SymbolIcon PaintBrush24}" Command="{Binding WhitenPaperCommand}" />
                     <MenuItem Header="{loc:Tr Menu_BlackAndWhite}" Icon="{ui:SymbolIcon CircleHalfFill24}" Command="{Binding BlackAndWhiteCommand}" />
                     <Separator />
+                    <MenuItem Header="{loc:Tr Menu_CopyText}" Icon="{ui:SymbolIcon Copy24}" InputGestureText="Ctrl+Shift+C"
+                              Command="{Binding CopyTextCommand}" />
                     <MenuItem Header="{loc:Tr Menu_SaveSelected}" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveSelectedCommand}" />
                     <Separator />
                     <MenuItem Header="{loc:Tr Menu_Delete}" Icon="{ui:SymbolIcon Delete24}" InputGestureText="Del"

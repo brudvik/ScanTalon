@@ -219,6 +219,8 @@ public sealed partial class MainViewModel
         _ = UpdateSizeEstimateAsync();
         RotateAllCommand.NotifyCanExecuteChanged();
         SelectAllPagesCommand.NotifyCanExecuteChanged();
+        CopyTextCommand.NotifyCanExecuteChanged();
+        SaveTextCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
     }
 }

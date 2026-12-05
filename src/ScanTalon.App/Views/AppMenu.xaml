@@ -40,6 +40,7 @@
             <MenuItem Header="{loc:Tr Menu_SaveAs}" InputGestureText="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
             <MenuItem Header="{loc:Tr Menu_SaveSelected}" Command="{Binding SaveSelectedCommand}" />
             <MenuItem Header="{loc:Tr Menu_AppendToPdf}" Command="{Binding AppendToPdfCommand}" />
+            <MenuItem Header="{loc:Tr Menu_SaveText}" Icon="{ui:SymbolIcon DocumentText24}" Command="{Binding SaveTextCommand}" />
             <MenuItem Header="{loc:Tr Menu_PrintSeparator}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintSeparatorSheetCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_OpenPdf}" Icon="{ui:SymbolIcon Open24}" Command="{Binding OpenLastFileCommand}" />
@@ -52,6 +53,9 @@
         <MenuItem Header="{loc:Tr Menu_Edit}">
             <MenuItem Header="{loc:Tr Menu_Undo}" Icon="{ui:SymbolIcon ArrowUndo24}" InputGestureText="Ctrl+Z" Command="{Binding UndoCommand}" />
             <MenuItem Header="{loc:Tr Menu_Redo}" Icon="{ui:SymbolIcon ArrowRedo24}" InputGestureText="Ctrl+Y" Command="{Binding RedoCommand}" />
+            <Separator />
+            <MenuItem Header="{loc:Tr Menu_CopyText}" Icon="{ui:SymbolIcon Copy24}" InputGestureText="Ctrl+Shift+C"
+                      Command="{Binding CopyTextCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_RotateLeft}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}"
                       InputGestureText="Shift+R" Command="{Binding RotateLeftCommand}" />

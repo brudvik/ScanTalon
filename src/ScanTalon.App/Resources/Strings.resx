@@ -347,4 +347,13 @@
   <data name="Msg_Cleaned_One" xml:space="preserve"><value>1 page was cleaned up. Undo (Ctrl+Z) brings the original back.</value></data>
   <data name="Msg_Cleaned_Many" xml:space="preserve"><value>{0} pages were cleaned up. Undo (Ctrl+Z) brings the originals back.</value></data>
   <data name="Status_SelectedOf" xml:space="preserve"><value>{0} of {1} pages selected</value></data>
+  <data name="Menu_CopyText" xml:space="preserve"><value>_Copy text</value></data>
+  <data name="Menu_SaveText" xml:space="preserve"><value>Save te_xt as …</value></data>
+  <data name="Dialog_SaveText_Title" xml:space="preserve"><value>Save the text</value></data>
+  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Text file (*.txt)|*.txt</value></data>
+  <data name="Msg_TextCopied_Title" xml:space="preserve"><value>Text copied</value></data>
+  <data name="Msg_TextCopied" xml:space="preserve"><value>The recognised text is on the clipboard. Paste it with Ctrl+V. Check names and numbers: text recognition can misread.</value></data>
+  <data name="Msg_TextSaved_Title" xml:space="preserve"><value>Text saved</value></data>
+  <data name="Msg_NoText_Title" xml:space="preserve"><value>No text found</value></data>
+  <data name="Msg_NoText" xml:space="preserve"><value>Windows found no text on these pages. Is the text language chosen under Post-processing the right one?</value></data>
 </root>

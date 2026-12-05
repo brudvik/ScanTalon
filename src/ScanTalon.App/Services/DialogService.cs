@@ -35,6 +35,15 @@ public interface IDialogService
     /// <returns>The chosen path, or null when the user cancelled.</returns>
     string? AskSavePath(string? folder, string suggestedName, DocumentFormat format);
 
+    /// <summary>Asks where to save a file that is not the document itself, such as its text.</summary>
+    /// <param name="title">The dialog's title.</param>
+    /// <param name="filter">The file type filter, as for a Windows file dialog.</param>
+    /// <param name="extension">The extension added when the user types none, e.g. ".txt".</param>
+    /// <param name="folder">Folder to start in; the Documents folder when null or gone.</param>
+    /// <param name="suggestedName">File name to suggest.</param>
+    /// <returns>The chosen path, or null when the user cancelled.</returns>
+    string? AskSaveFile(string title, string filter, string extension, string? folder, string suggestedName);
+
     /// <summary>Asks for one or more files to open.</summary>
     /// <param name="title">The dialog's title.</param>
     /// <param name="filter">The file type filter, as for a Windows file dialog.</param>
@@ -101,6 +110,23 @@ internal sealed class DialogService : IDialogService
                 _ => Strings.Dialog_Filter_Pdf
             },
             DefaultExt = format.Extension(),
+            AddExtension = true,
+            FileName = suggestedName,
+            InitialDirectory = folder is not null && Directory.Exists(folder)
+                ? folder
+                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    /// <inheritdoc />
+    public string? AskSaveFile(string title, string filter, string extension, string? folder, string suggestedName)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            DefaultExt = extension,
             AddExtension = true,
             FileName = suggestedName,
             InitialDirectory = folder is not null && Directory.Exists(folder)

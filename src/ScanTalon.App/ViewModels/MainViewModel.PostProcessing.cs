@@ -41,8 +41,11 @@ public sealed partial class MainViewModel
     /// <summary>True when Windows can recognise text in at least one language.</summary>
     public bool HasOcr => OcrLanguages.Count > 0;
 
-    /// <summary>The language choice is only worth showing when text is read (searchable PDF or turning upright) and there is more than one.</summary>
-    public bool ShowOcrLanguage => (SearchablePdf || TurnUpright) && OcrLanguages.Count > 1;
+    /// <summary>
+    /// The language choice is only worth showing when there is more than one. It is shown even with
+    /// every text switch off: copying the text, the file name and turning pages upright use it too.
+    /// </summary>
+    public bool ShowOcrLanguage => OcrLanguages.Count > 1;
 
     partial void OnStraightenChanged(bool value) => _settings.Straighten = value;
 
@@ -78,6 +81,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(CanMakeSearchable));
         OnPropertyChanged(nameof(ShowOcrLanguage));
         TurnPagesUprightCommand.NotifyCanExecuteChanged();
+        CopyTextCommand.NotifyCanExecuteChanged();
+        SaveTextCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>The post-processing to apply to the next scan.</summary>

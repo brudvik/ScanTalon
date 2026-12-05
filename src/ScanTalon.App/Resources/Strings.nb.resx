@@ -347,4 +347,13 @@
   <data name="Msg_Cleaned_One" xml:space="preserve"><value>1 side ble renset. Angre (Ctrl+Z) henter originalen tilbake.</value></data>
   <data name="Msg_Cleaned_Many" xml:space="preserve"><value>{0} sider ble renset. Angre (Ctrl+Z) henter originalene tilbake.</value></data>
   <data name="Status_SelectedOf" xml:space="preserve"><value>{0} av {1} sider valgt</value></data>
+  <data name="Menu_CopyText" xml:space="preserve"><value>_Kopier tekst</value></data>
+  <data name="Menu_SaveText" xml:space="preserve"><value>Lagre te_ksten som …</value></data>
+  <data name="Dialog_SaveText_Title" xml:space="preserve"><value>Lagre teksten</value></data>
+  <data name="Dialog_Filter_Text" xml:space="preserve"><value>Tekstfil (*.txt)|*.txt</value></data>
+  <data name="Msg_TextCopied_Title" xml:space="preserve"><value>Teksten er kopiert</value></data>
+  <data name="Msg_TextCopied" xml:space="preserve"><value>Den gjenkjente teksten ligger på utklippstavlen. Lim den inn med Ctrl+V. Sjekk navn og tall: tekstgjenkjenning kan lese feil.</value></data>
+  <data name="Msg_TextSaved_Title" xml:space="preserve"><value>Teksten er lagret</value></data>
+  <data name="Msg_NoText_Title" xml:space="preserve"><value>Fant ingen tekst</value></data>
+  <data name="Msg_NoText" xml:space="preserve"><value>Windows fant ingen tekst på disse sidene. Er tekstspråket under Etterbehandling riktig?</value></data>
 </root>
