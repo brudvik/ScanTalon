@@ -57,6 +57,10 @@ and the project uses [semantic versioning](https://semver.org/).
 - The app keeps following the Windows theme after closing was cancelled, and a grey Windows accent is replaced by blue also after a light/dark switch.
 - Status requests no longer pile up while the scanner is unreachable.
 - Finding the default OCR language no longer loads a language model once per installed language; it is worked out once, and the engine is reused for recognition.
+- An address typed without `http://` that does not answer now gives a clear message after a few seconds, instead of waiting for the network timeout several times. Picking another scanner in the list meanwhile is no longer undone when the attempt ends.
+- An address typed with a port (such as `192.168.1.20:8443`) is also tried over HTTPS on that port, not on 443.
+- Self-signed scanner certificates are also accepted for local names such as `scanner.lan`, `printer.home.arpa` and `scanner.internal`.
+- Windows scanners: only resolutions the driver really scans at are offered. A driver that silently rounded the resolution made the pages too large or too small in the PDF. Settings the driver refuses give a clear message.
 - Images are no longer left on disk when straightening or blank-page analysis fails or is cancelled, or when two-sided backs cannot be merged; failed saves leave no `.tmp` files.
 - A dropped connection while a scan job is created or a page is fetched is reported as "scanner unreachable" instead of a technical error.
 - The preview no longer fails for a scanner that lists no resolutions, and a scan area smaller than the minimum no longer throws.

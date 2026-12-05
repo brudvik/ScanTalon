@@ -8,6 +8,7 @@ using ScanTalon.Application.Scanning.Queries;
 using ScanTalon.Domain;
 using ScanTalon.Domain.Scanning;
 using ScanTalon.Infrastructure.Escl;
+using Microsoft.Extensions.Logging;
 
 namespace ScanTalon.App.ViewModels;
 
@@ -133,7 +134,22 @@ public sealed partial class MainViewModel
         if (!typed.Contains("://", StringComparison.Ordinal))
         {
             SetScannerStatus(() => Strings.Status_Connecting);
-            uri = await ReachableAddressAsync(uri);
+            var chosenBefore = SelectedScanner;
+            var reachable = await ReachableAddressAsync(uri);
+            if (reachable is null)
+            {
+                var host = uri.Host;
+                SetScannerStatus(() => Strings.Status_Unreachable);
+                ShowWarning(() => Strings.Msg_Failed_Title, () => Text.Format(Strings.Msg_ScannerNotFound, host));
+                return;
+            }
+            uri = reachable;
+            // The user picked another scanner in the list while the address was being tried: respect that.
+            if (SelectedScanner != chosenBefore)
+            {
+                if (Scanners.All(s => s.BaseUri != uri)) Scanners.Add(new ScannerInfo(uri.Host, uri));
+                return;
+            }
         }
 
         var scanner = Scanners.FirstOrDefault(s => s.BaseUri == uri) ?? new ScannerInfo(uri.Host, uri);
@@ -141,32 +157,36 @@ public sealed partial class MainViewModel
         SelectedScanner = scanner;
     }
 
+    /// <summary>How long each probe of a typed address may take: a scanner on the local network answers within a second or two.</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(8);
+
     /// <summary>
-    /// <paramref name="http"/> when the scanner answers there, else its HTTPS address when that answers.
-    /// When neither does, <paramref name="http"/>, so connecting reports the usual error for it.
+    /// <paramref name="http"/> when the scanner answers there, else its HTTPS address when that answers;
+    /// null when neither does.
     /// </summary>
-    /// <remarks>The capabilities read here are cached by the client, so connecting afterwards costs nothing.</remarks>
-    private async Task<Uri> ReachableAddressAsync(Uri http)
+    /// <remarks>
+    /// Each attempt is limited to <see cref="ProbeTimeout"/>: without a limit, an address with nothing behind
+    /// it would wait for the network timeout twice. The capabilities read here are cached by the client,
+    /// so connecting afterwards costs nothing.
+    /// </remarks>
+    private async Task<Uri?> ReachableAddressAsync(Uri http)
     {
-        try
+        foreach (var candidate in new[] { http, ScannerAddress.WithHttps(http) })
         {
-            await _mediator.Send(new GetScannerCapabilitiesQuery(http));
-            return http;
-        }
-        // Any failure counts: no answer, but also a web page instead of eSCL (port 80 serving the printer's site).
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            var https = ScannerAddress.WithHttps(http);
+            using var timeout = new CancellationTokenSource(ProbeTimeout);
             try
             {
-                await _mediator.Send(new GetScannerCapabilitiesQuery(https));
-                return https;
+                await _mediator.Send(new GetScannerCapabilitiesQuery(candidate), timeout.Token);
+                return candidate;
             }
-            catch (Exception inner) when (inner is not OperationCanceledException)
+            // Any failure counts, also a web page instead of eSCL (port 80 serving the printer's site)
+            // and the timeout (an OperationCanceledException from our own token).
+            catch (Exception ex)
             {
-                return http;
+                _logger.LogInformation("No eSCL scanner at {Address}: {Message}", candidate, ex.Message);
             }
         }
+        return null;
     }
 
     /// <summary>True while a timer-driven status request is still waiting for an answer.</summary>

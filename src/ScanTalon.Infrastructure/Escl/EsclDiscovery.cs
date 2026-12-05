@@ -118,12 +118,13 @@ public static class ScannerAddress
     }
 
     /// <summary>
-    /// The same scanner over HTTPS on the default port, for an address typed without a scheme that does
-    /// not answer over HTTP: some scanners speak eSCL over HTTPS only.
+    /// The same scanner over HTTPS, for an address typed without a scheme that does not answer over HTTP:
+    /// some scanners speak eSCL over HTTPS only. A port the user typed is kept (a scanner may serve HTTPS
+    /// on e.g. 8443); without one, the HTTPS default port 443 is used.
     /// </summary>
     /// <param name="uri">A base address from <see cref="TryParse"/> or <see cref="Build"/>.</param>
-    /// <returns>The base address with scheme https, port 443 and the same resource path.</returns>
-    public static Uri WithHttps(Uri uri) => Build(uri.Host, 443, uri.AbsolutePath, "https");
+    /// <returns>The base address with scheme https, the same port (443 when none was given) and the same resource path.</returns>
+    public static Uri WithHttps(Uri uri) => Build(uri.Host, uri.IsDefaultPort ? 443 : uri.Port, uri.AbsolutePath, "https");
 
     /// <summary>Builds the base address <c>{scheme}://{host}:{port}/{resourcePath}/</c>.</summary>
     /// <param name="host">Host name or IP address.</param>

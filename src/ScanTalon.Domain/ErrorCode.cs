@@ -67,6 +67,12 @@ public enum ErrorCode
     /// <summary>The scanner refused the scan settings. Argument {0}: the HTTP status code.</summary>
     SettingsRejected,
 
+    /// <summary>
+    /// A scanner reached through its Windows driver refused the settings, or would scan at another
+    /// resolution than asked for (which would give the pages the wrong size).
+    /// </summary>
+    SettingsNotSupported,
+
     /// <summary>A page took longer than the scanner is allowed to take.</summary>
     ScannerTimedOut,
 

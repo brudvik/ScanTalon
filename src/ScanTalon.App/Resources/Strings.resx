@@ -145,6 +145,8 @@
   <data name="Error_FeederEmpty" xml:space="preserve"><value>The document feeder is empty. Put the sheets in the feeder face up.</value></data>
   <data name="Error_ScannerNotReady" xml:space="preserve"><value>The scanner is not ready. Check the printer's display.</value></data>
   <data name="Error_ScannerBusy" xml:space="preserve"><value>The scanner is busy with another job. Try again in a moment.</value></data>
+  <data name="Error_SettingsNotSupported" xml:space="preserve"><value>The scanner can't scan with these settings. Try another resolution, size or colour mode.</value></data>
+  <data name="Msg_ScannerNotFound" xml:space="preserve"><value>No scanner answered at {0}, over HTTP or HTTPS. Check the address and that the scanner is switched on.</value></data>
   <data name="Error_SettingsRejected" xml:space="preserve"><value>The scanner refused the settings (HTTP {0}). Try another resolution or size.</value></data>
   <data name="Error_ScannerTimedOut" xml:space="preserve"><value>The scanner did not answer in time.</value></data>
   <data name="Error_ScannerStopped" xml:space="preserve"><value>The scanner stopped. Check whether the paper has jammed.</value></data>

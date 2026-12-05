@@ -145,6 +145,8 @@
   <data name="Error_FeederEmpty" xml:space="preserve"><value>Dokumentmateren er tom. Legg arkene i materen med forsiden opp.</value></data>
   <data name="Error_ScannerNotReady" xml:space="preserve"><value>Skanneren er ikke klar. Sjekk skjermen på skriveren.</value></data>
   <data name="Error_ScannerBusy" xml:space="preserve"><value>Skanneren er opptatt med en annen jobb. Prøv igjen om litt.</value></data>
+  <data name="Error_SettingsNotSupported" xml:space="preserve"><value>Skanneren kan ikke skanne med disse innstillingene. Prøv en annen oppløsning, størrelse eller fargemodus.</value></data>
+  <data name="Msg_ScannerNotFound" xml:space="preserve"><value>Ingen skanner svarte på {0}, verken over HTTP eller HTTPS. Sjekk adressen og at skanneren er slått på.</value></data>
   <data name="Error_SettingsRejected" xml:space="preserve"><value>Skanneren avviste innstillingene (HTTP {0}). Prøv en annen oppløsning eller størrelse.</value></data>
   <data name="Error_ScannerTimedOut" xml:space="preserve"><value>Skanneren svarte ikke i tide.</value></data>
   <data name="Error_ScannerStopped" xml:space="preserve"><value>Skanneren stoppet. Sjekk om papiret har satt seg fast.</value></data>

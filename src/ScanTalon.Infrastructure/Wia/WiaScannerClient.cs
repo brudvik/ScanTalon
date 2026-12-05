@@ -41,15 +41,25 @@ internal sealed class WiaScannerClient(ILogger<WiaScannerClient> logger) : IScan
         if (_capabilities.TryGetValue(scanner, out var cached)) return cached;
 
         var device = await OpenAsync(scanner, cancellationToken);
-        var info = await DeviceInformation.CreateFromIdAsync(WiaAddress.DeviceId(scanner)).AsTask(cancellationToken);
-        var capabilities = new ScannerCapabilities(
-            MakeAndModel: info.Name,
-            Version: "WIA",
-            Platen: device.IsScanSourceSupported(ImageScannerScanSource.Flatbed) ? Describe(device.FlatbedConfiguration, duplex: false) : null,
-            Feeder: device.IsScanSourceSupported(ImageScannerScanSource.Feeder)
-                ? Describe(device.FeederConfiguration, device.FeederConfiguration.CanScanDuplex)
-                : null,
-            FeederCapacity: 0);
+        ScannerCapabilities capabilities;
+        try
+        {
+            var info = await DeviceInformation.CreateFromIdAsync(WiaAddress.DeviceId(scanner)).AsTask(cancellationToken);
+            capabilities = new ScannerCapabilities(
+                MakeAndModel: info.Name,
+                Version: "WIA",
+                Platen: device.IsScanSourceSupported(ImageScannerScanSource.Flatbed) ? Describe(device.FlatbedConfiguration, duplex: false) : null,
+                Feeder: device.IsScanSourceSupported(ImageScannerScanSource.Feeder)
+                    ? Describe(device.FeederConfiguration, device.FeederConfiguration.CanScanDuplex)
+                    : null,
+                FeederCapacity: 0);
+        }
+        catch (Exception ex) when (ex is not (OperationCanceledException or DomainException))
+        {
+            // The driver failed while being asked about itself: to the user, it is not usable right now.
+            logger.LogWarning("Reading the WIA capabilities failed with 0x{HResult:X8}: {Message}", ex.HResult, ex.Message);
+            throw new DomainException(ErrorCode.ScannerDisconnected);
+        }
         _capabilities[scanner] = capabilities;
         return capabilities;
     }
@@ -85,7 +95,7 @@ internal sealed class WiaScannerClient(ILogger<WiaScannerClient> logger) : IScan
         var source = settings.Source == ScanSource.Feeder ? ImageScannerScanSource.Feeder : ImageScannerScanSource.Flatbed;
         if (!device.IsScanSourceSupported(source))
             throw new DomainException(settings.Source == ScanSource.Feeder ? ErrorCode.NoFeeder : ErrorCode.NoPlaten);
-        Configure(device, source, settings);
+        ConfigureOrExplain(device, source, settings);
 
         var folder = Path.Combine(Path.GetTempPath(), "ScanTalon", "wia-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
@@ -124,6 +134,23 @@ internal sealed class WiaScannerClient(ILogger<WiaScannerClient> logger) : IScan
     }
 
     /// <summary>
+    /// <see cref="Configure"/>, with driver failures turned into errors the user can act on: a WIA error
+    /// the app knows (see <see cref="WiaErrors"/>), otherwise "settings not supported".
+    /// </summary>
+    private void ConfigureOrExplain(ImageScanner device, ImageScannerScanSource source, ScanSettings settings)
+    {
+        try
+        {
+            Configure(device, source, settings);
+        }
+        catch (Exception ex) when (ex is not DomainException)
+        {
+            logger.LogWarning("WIA configuration failed with 0x{HResult:X8}: {Message}", ex.HResult, ex.Message);
+            throw WiaErrors.Translate(ex, settings.Source) ?? new DomainException(ErrorCode.SettingsNotSupported);
+        }
+    }
+
+    /// <summary>
     /// Applies the settings to the source's configuration: format, colour, resolution, area and, for the
     /// feeder, one-pass duplex and "all pages".
     /// </summary>
@@ -134,13 +161,22 @@ internal sealed class WiaScannerClient(ILogger<WiaScannerClient> logger) : IScan
         config.Format = new[] { ImageScannerFormat.Jpeg, ImageScannerFormat.Png }.FirstOrDefault(config.IsFormatSupported, ImageScannerFormat.DeviceIndependentBitmap);
         var mode = settings.ColorMode == ColorMode.Grayscale ? ImageScannerColorMode.Grayscale : ImageScannerColorMode.Color;
         if (config.IsColorModeSupported(mode)) config.ColorMode = mode;
-        config.DesiredResolution = new ImageScannerResolution { DpiX = settings.Resolution, DpiY = settings.Resolution };
-        if ((int)config.ActualResolution.DpiX != settings.Resolution)
+        // The page's size in the PDF is computed from the resolution asked for, so a driver that rounds
+        // it to another value would make every page too large or too small: refuse instead.
+        if (!Accepts(config, settings.Resolution))
+        {
             logger.LogWarning("WIA scanner uses {Actual} dpi instead of {Desired}", config.ActualResolution.DpiX, settings.Resolution);
+            throw new DomainException(ErrorCode.SettingsNotSupported);
+        }
 
+        // Keep the area inside what the driver reports (when it reports anything), since some drivers
+        // refuse a region that is a hair larger than their glass.
         var region = settings.Region;
         const double inch = ScanRegion.UnitsPerInch;
-        config.SelectedScanRegion = new Windows.Foundation.Rect(region.X / inch, region.Y / inch, region.Width / inch, region.Height / inch);
+        var max = config.MaxScanArea;
+        var width = max.Width > 0 ? Math.Min(region.Width / inch, max.Width - region.X / inch) : region.Width / inch;
+        var height = max.Height > 0 ? Math.Min(region.Height / inch, max.Height - region.Y / inch) : region.Height / inch;
+        config.SelectedScanRegion = new Windows.Foundation.Rect(region.X / inch, region.Y / inch, Math.Max(0.1, width), Math.Max(0.1, height));
 
         if (source != ImageScannerScanSource.Feeder)
         {
@@ -197,5 +233,13 @@ internal sealed class WiaScannerClient(ILogger<WiaScannerClient> logger) : IScan
         config.MinScanArea.Width, config.MinScanArea.Height, config.MaxScanArea.Width, config.MaxScanArea.Height,
         (int)config.MinResolution.DpiX, (int)config.MaxResolution.DpiX,
         config.IsColorModeSupported(ImageScannerColorMode.Color), config.IsColorModeSupported(ImageScannerColorMode.Grayscale),
-        duplex);
+        duplex, dpi => Accepts(config, dpi));
+
+    /// <summary>True when the driver scans at exactly <paramref name="dpi"/> (it leaves it set as the desired resolution).</summary>
+    /// <remarks>Drivers round an unsupported value to one they support and report it as the actual resolution.</remarks>
+    private static bool Accepts(IImageScannerSourceConfiguration config, int dpi)
+    {
+        config.DesiredResolution = new ImageScannerResolution { DpiX = dpi, DpiY = dpi };
+        return (int)Math.Round(config.ActualResolution.DpiX) == dpi && (int)Math.Round(config.ActualResolution.DpiY) == dpi;
+    }
 }

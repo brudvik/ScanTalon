@@ -32,10 +32,23 @@ internal static class WiaCapabilities
     /// <param name="color">Whether colour is supported.</param>
     /// <param name="grayscale">Whether grayscale is supported.</param>
     /// <param name="duplex">Whether the source scans both sides in one pass (feeders only).</param>
+    /// <param name="accepts">
+    /// Asks the driver whether it scans at exactly this resolution; null accepts every value in the range.
+    /// Many drivers only take certain steps and silently round the others, which would give the page the
+    /// wrong physical size (it is sized from the resolution asked for), so only exact matches are offered.
+    /// When the driver accepts none of them, the unfiltered list is kept so there is still a choice.
+    /// </param>
     public static InputCapabilities Build(
         double minWidth, double minHeight, double maxWidth, double maxHeight,
-        int minDpi, int maxDpi, bool color, bool grayscale, bool duplex)
+        int minDpi, int maxDpi, bool color, bool grayscale, bool duplex, Func<int, bool>? accepts = null)
     {
+        var resolutions = Resolutions(minDpi, maxDpi);
+        if (accepts is not null)
+        {
+            var exact = resolutions.Where(accepts).ToList();
+            if (exact.Count > 0) resolutions = exact;
+        }
+
         List<ColorMode> modes = [];
         if (color) modes.Add(ColorMode.Color);
         if (grayscale) modes.Add(ColorMode.Grayscale);
@@ -45,7 +58,7 @@ internal static class WiaCapabilities
             MaxWidth: ToUnits(maxWidth, 8.5),
             MinHeight: ToUnits(minHeight, 0.1),
             MaxHeight: ToUnits(maxHeight, 14),
-            Resolutions: Resolutions(minDpi, maxDpi),
+            Resolutions: resolutions,
             // Every scanner can do one of them; colour is the safe guess when the driver says nothing.
             ColorModes: modes.Count > 0 ? modes : [ColorMode.Color],
             SupportsDuplex: duplex);

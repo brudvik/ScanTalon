@@ -85,7 +85,7 @@ public class ScannerSupportTests
 
     [Theory]
     [InlineData("http://192.168.1.20/eSCL/", "https://192.168.1.20/eSCL/")]
-    [InlineData("http://printer.local:8080/scan/", "https://printer.local/scan/")]
+    [InlineData("http://printer.local:8443/scan/", "https://printer.local:8443/scan/")]
     public void A_typed_address_can_be_retried_over_https(string http, string expected) =>
         Assert.Equal(expected, ScannerAddress.WithHttps(new Uri(http)).ToString());
 
@@ -98,6 +98,9 @@ public class ScannerSupportTests
     [InlineData("fe80::1", true)]
     [InlineData("printer.local", true)]
     [InlineData("printer", true)]
+    [InlineData("scanner.lan", true)]
+    [InlineData("printer.home.arpa", true)]
+    [InlineData("scanner.internal", true)]
     [InlineData("172.32.0.1", false)] // just outside 172.16/12
     [InlineData("8.8.8.8", false)]
     [InlineData("scanner.example.com", false)]
