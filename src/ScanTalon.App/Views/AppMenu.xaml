@@ -41,7 +41,23 @@
             <MenuItem Header="{loc:Tr Menu_SaveSelected}" Command="{Binding SaveSelectedCommand}" />
             <MenuItem Header="{loc:Tr Menu_AppendToPdf}" Command="{Binding AppendToPdfCommand}" />
             <MenuItem Header="{loc:Tr Menu_SaveText}" Icon="{ui:SymbolIcon DocumentText24}" Command="{Binding SaveTextCommand}" />
-            <MenuItem Header="{loc:Tr Menu_PrintSeparator}" Icon="{ui:SymbolIcon Print24}" Command="{Binding PrintSeparatorSheetCommand}" />
+            <Separator />
+            <MenuItem Header="{loc:Tr Menu_Email}" Icon="{ui:SymbolIcon Mail24}" Command="{Binding EmailCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Print}" Icon="{ui:SymbolIcon Print24}" InputGestureText="Ctrl+P" Command="{Binding PrintCommand}" />
+            <MenuItem Header="{loc:Tr Menu_PrintSeparator}" Command="{Binding PrintSeparatorSheetCommand}" />
+            <Separator />
+            <!-- The files saved last (the full path is the tooltip), then "Clear the list" -->
+            <MenuItem Header="{loc:Tr Menu_Recent}" Icon="{ui:SymbolIcon History24}" ItemsSource="{Binding RecentMenu}"
+                      IsEnabled="{Binding HasRecentFiles}">
+                <MenuItem.ItemContainerStyle>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="{Binding Header}" />
+                        <Setter Property="ToolTip" Value="{Binding ToolTip}" />
+                        <Setter Property="Command" Value="{Binding Command}" />
+                        <Setter Property="CommandParameter" Value="{Binding Parameter}" />
+                    </Style>
+                </MenuItem.ItemContainerStyle>
+            </MenuItem>
             <Separator />
             <MenuItem Header="{loc:Tr Menu_OpenPdf}" Icon="{ui:SymbolIcon Open24}" Command="{Binding OpenLastFileCommand}" />
             <MenuItem Header="{loc:Tr Menu_ShowInFolder}" Icon="{ui:SymbolIcon FolderOpen24}"

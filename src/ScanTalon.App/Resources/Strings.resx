@@ -362,4 +362,18 @@
   <data name="Output_PdfAuthor" xml:space="preserve"><value>Author</value></data>
   <data name="Output_PdfPassword" xml:space="preserve"><value>Password</value></data>
   <data name="Output_PdfPassword_Hint" xml:space="preserve"><value>Needed to open the PDF. Not saved anywhere: write it down, as a forgotten password cannot be recovered. Not possible for PDF/A.</value></data>
+  <data name="Menu_Email" xml:space="preserve"><value>Send by _e-mail …</value></data>
+  <data name="Menu_Print" xml:space="preserve"><value>_Print …</value></data>
+  <data name="Menu_Recent" xml:space="preserve"><value>_Recent files</value></data>
+  <data name="Menu_ClearRecent" xml:space="preserve"><value>Clear the list</value></data>
+  <data name="Ribbon_Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Ribbon_Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Tip_Email" xml:space="preserve"><value>Saves the document with the chosen format and opens a new e-mail with it attached in your mail program. With several pages selected, only those are sent.</value></data>
+  <data name="Tip_Print" xml:space="preserve"><value>Prints the pages on a printer you choose, each fitted to the paper. With several pages selected, only those are printed (Ctrl+P).</value></data>
+  <data name="Busy_PreparingMail" xml:space="preserve"><value>Preparing the e-mail …</value></data>
+  <data name="Msg_NoMailProgram_Title" xml:space="preserve"><value>No mail program answered</value></data>
+  <data name="Msg_NoMailProgram" xml:space="preserve"><value>Your mail program cannot be opened from other programs (the new Outlook and Windows Mail cannot). The file is shown in Explorer: drag it into a new e-mail.</value></data>
+  <data name="Msg_Printed_Title" xml:space="preserve"><value>Sent to the printer</value></data>
+  <data name="Msg_PrintFailed_Title" xml:space="preserve"><value>Could not print</value></data>
+  <data name="Msg_RecentGone_Title" xml:space="preserve"><value>The file is no longer there; it was moved or deleted</value></data>
 </root>

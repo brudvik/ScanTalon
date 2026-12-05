@@ -34,6 +34,8 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Undo.cs</c> – undo and redo.</item>
 ///   <item><c>MainViewModel.Cleanup.cs</c> – white paper, black and white, and selecting every page.</item>
 ///   <item><c>MainViewModel.PdfDetails.cs</c> – title, author and password of a saved PDF.</item>
+///   <item><c>MainViewModel.Share.cs</c> – sending by e-mail and printing.</item>
+///   <item><c>MainViewModel.Recent.cs</c> – the recently saved files in the File menu.</item>
 ///   <item><c>MainViewModel.Text.cs</c> – copying the recognised text, or saving it as a .txt file.</item>
 ///   <item><c>MainViewModel.Upright.cs</c> – turning pages whose text is upside down or sideways.</item>
 ///   <item><c>MainViewModel.Recovery.cs</c> – restoring the pages of a run that crashed.</item>
@@ -59,6 +61,8 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly ISender _mediator;
     private readonly SettingsStore _settingsStore;
     private readonly IDialogService _dialogs;
+    private readonly IMailService _mail;
+    private readonly IPrintService _printer;
     private readonly ILogger<MainViewModel> _logger;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
@@ -72,12 +76,16 @@ public sealed partial class MainViewModel : ObservableObject,
         ISender mediator,
         SettingsStore settingsStore,
         IDialogService dialogs,
+        IMailService mail,
+        IPrintService printer,
         AppearanceViewModel appearance,
         ILogger<MainViewModel> logger)
     {
         _mediator = mediator;
         _settingsStore = settingsStore;
         _dialogs = dialogs;
+        _mail = mail;
+        _printer = printer;
         _logger = logger;
         _settings = settingsStore.Settings;
         Appearance = appearance;
@@ -94,6 +102,7 @@ public sealed partial class MainViewModel : ObservableObject,
         LoadNamingSettings();
         LoadSplitSettings();
         InitializeProfiles();
+        LoadRecentFiles();
 
         WeakReferenceMessenger.Default.RegisterAll(this);
         // Both live as long as the app, so this subscription cannot leak.

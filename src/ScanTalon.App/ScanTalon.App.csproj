@@ -13,6 +13,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- The generated interop code for Simple MAPI (Services/MailService.cs) passes structures by pointer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- The Windows 10 2004 SDK gives access to the WinRT imaging and OCR APIs used by Infrastructure. -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>

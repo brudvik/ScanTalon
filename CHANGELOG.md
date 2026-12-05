@@ -15,6 +15,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - **File size estimate** under the format ("About 2.4 MB"), worked out by saving one page in the chosen format and quality.
 - "Save as …" (`Ctrl+Shift+S`) in the File menu.
 - **Suggested file names** from a pattern, `{docdate} {title}` to begin with, which gives names like "2026-11-20 Faktura Acme AS.pdf". `{title}` is the kind of document ("Faktura", "Invoice", "Kvittering", …) and the sender, and `{docdate}` the date written in the document, both read from the first page with text recognition (and kept, so a searchable PDF does not read the page again). Also `{date}`, `{time}`, `{n}` and `{profile}`. An example of the result is shown under the pattern.
+- **Send by e-mail:** File → Send by e-mail saves the document with the current settings and opens a new message with it attached in the default mail program (Simple MAPI). Mail apps that cannot be opened this way get the file shown in Explorer instead.
+- **Print:** File → Print (Ctrl+P) prints the pages on any printer, each fitted to the paper.
+- **Recent files:** File → Recent files lists the last eight saved files.
 - **PDF details:** title, author and an optional password (AES-256) in the Save card. The author is remembered; the password never is. PDF/A cannot have a password.
 - **Copy the text:** Edit → Copy text (Ctrl+Shift+C) puts the recognised text of the document (or of the selected pages) on the clipboard; File → Save text as … writes it to a .txt file. The text language is now always shown when more than one is installed.
 - **Select several pages:** Ctrl- and Shift-click (or Ctrl+A) in the page list; rotate, delete and clean up then work on every selected page, and "Save selected pages as …" saves only those. A right-click menu on the list holds the page commands.

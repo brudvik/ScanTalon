@@ -221,6 +221,8 @@ public sealed partial class MainViewModel
         SelectAllPagesCommand.NotifyCanExecuteChanged();
         CopyTextCommand.NotifyCanExecuteChanged();
         SaveTextCommand.NotifyCanExecuteChanged();
+        EmailCommand.NotifyCanExecuteChanged();
+        PrintCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
     }
 }

@@ -160,6 +160,7 @@ public sealed partial class MainViewModel
         ShowSuccess(() => Strings.Msg_PdfSaved_Title, () => SavedText(results, searchable));
         LastSavedFile = results[0].Path;
         IsSavedMessage = true;
+        AddRecentFile(results[0].Path);
     }
 
     /// <summary>"Letter.pdf (3 pages, searchable)", or "4 files (9 pages) in Documents".</summary>

@@ -46,6 +46,9 @@ public sealed class AppSettings
     /// <summary>Remove blank pages when scanning from the feeder. Off by default, so nothing disappears unasked.</summary>
     public bool RemoveBlankPages { get; set; }
 
+    /// <summary>The files saved last, newest first, for File → Recent files.</summary>
+    public List<string> RecentFiles { get; set; } = [];
+
     /// <summary>The author written into saved PDFs; empty for none. (The password is never stored.)</summary>
     public string PdfAuthor { get; set; } = "";
 

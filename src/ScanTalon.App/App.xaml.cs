@@ -50,6 +50,8 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<SettingsStore>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<IMailService, MailService>();
+        builder.Services.AddSingleton<IPrintService, PrintService>();
         builder.Services.AddSingleton<AppearanceViewModel>();
         builder.Services.AddSingleton<MainViewModel>();
         builder.Services.AddSingleton<MainWindow>();

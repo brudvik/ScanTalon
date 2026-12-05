@@ -36,6 +36,7 @@
         <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Z" Modifiers="Control+Shift" Command="{Binding RedoCommand}" />
         <KeyBinding Key="C" Modifiers="Control+Shift" Command="{Binding CopyTextCommand}" />
+        <KeyBinding Key="P" Modifiers="Control" Command="{Binding PrintCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </ui:FluentWindow.InputBindings>
 

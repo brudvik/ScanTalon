@@ -362,4 +362,18 @@
   <data name="Output_PdfAuthor" xml:space="preserve"><value>Forfatter</value></data>
   <data name="Output_PdfPassword" xml:space="preserve"><value>Passord</value></data>
   <data name="Output_PdfPassword_Hint" xml:space="preserve"><value>Kreves for å åpne PDF-en. Lagres ikke noe sted: skriv det ned, for et glemt passord kan ikke hentes tilbake. Ikke mulig for PDF/A.</value></data>
+  <data name="Menu_Email" xml:space="preserve"><value>Send på _e-post …</value></data>
+  <data name="Menu_Print" xml:space="preserve"><value>Skriv _ut …</value></data>
+  <data name="Menu_Recent" xml:space="preserve"><value>_Nylige filer</value></data>
+  <data name="Menu_ClearRecent" xml:space="preserve"><value>Tøm listen</value></data>
+  <data name="Ribbon_Email" xml:space="preserve"><value>E-post</value></data>
+  <data name="Ribbon_Print" xml:space="preserve"><value>Skriv ut</value></data>
+  <data name="Tip_Email" xml:space="preserve"><value>Lagrer dokumentet i valgt format og åpner en ny e-post med det som vedlegg i e-postprogrammet ditt. Er flere sider valgt, sendes bare de.</value></data>
+  <data name="Tip_Print" xml:space="preserve"><value>Skriver ut sidene på en skriver du velger, tilpasset arket. Er flere sider valgt, skrives bare de ut (Ctrl+P).</value></data>
+  <data name="Busy_PreparingMail" xml:space="preserve"><value>Gjør klar e-posten …</value></data>
+  <data name="Msg_NoMailProgram_Title" xml:space="preserve"><value>Ingen e-postprogram svarte</value></data>
+  <data name="Msg_NoMailProgram" xml:space="preserve"><value>E-postprogrammet ditt kan ikke åpnes fra andre programmer (det gjelder nye Outlook og Windows E-post). Filen vises i Utforsker: dra den inn i en ny e-post.</value></data>
+  <data name="Msg_Printed_Title" xml:space="preserve"><value>Sendt til skriveren</value></data>
+  <data name="Msg_PrintFailed_Title" xml:space="preserve"><value>Kunne ikke skrive ut</value></data>
+  <data name="Msg_RecentGone_Title" xml:space="preserve"><value>Filen finnes ikke lenger; den er flyttet eller slettet</value></data>
 </root>

@@ -94,6 +94,12 @@
                         <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="ArrowImport24" Label="{loc:Tr Ribbon_Import}"
                                                    ToolTip="{loc:Tr Tip_Import}" Command="{Binding ImportCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="Mail24" Label="{loc:Tr Ribbon_Email}"
+                                                   ToolTip="{loc:Tr Tip_Email}" Command="{Binding EmailCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="Print24" Label="{loc:Tr Ribbon_Print}"
+                                                   ToolTip="{loc:Tr Tip_Print}" Command="{Binding PrintCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="Open24" Label="{loc:Tr Info_OpenPdf}"
                                                    ToolTip="{loc:Tr Tip_OpenPdf}" Command="{Binding OpenLastFileCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="FolderOpen24" Label="{loc:Tr Info_ShowInFolder}"
