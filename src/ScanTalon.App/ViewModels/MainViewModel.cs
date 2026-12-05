@@ -28,6 +28,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Pages.cs</c> – the page list and page commands.</item>
 ///   <item><c>MainViewModel.Document.cs</c> – new document and saving the PDF.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
+///   <item><c>MainViewModel.Status.cs</c> – the settings summary in the status bar, and the Help menu.</item>
 /// </list>
 /// <para>
 /// All work goes through MediatR (<see cref="ISender"/>); the view model holds no scanning or
@@ -82,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject,
         _statusTimer.Tick += async (_, _) => await PollStatusAsync();
     }
 
-    /// <summary>Language and theme choices, shown in the title bar.</summary>
+    /// <summary>Language and theme choices, shown in the View menu.</summary>
     public AppearanceViewModel Appearance { get; }
 
     /// <summary>

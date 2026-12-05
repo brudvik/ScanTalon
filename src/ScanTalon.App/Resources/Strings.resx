@@ -11,10 +11,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Appearance_Tooltip" xml:space="preserve"><value>Language and theme</value></data>
-  <data name="Appearance_Title" xml:space="preserve"><value>Appearance</value></data>
-  <data name="Appearance_Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Appearance_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Language_System" xml:space="preserve"><value>Same as Windows</value></data>
   <data name="Language_Norwegian" xml:space="preserve"><value>Norsk (bokmål)</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
@@ -70,13 +66,6 @@
   <data name="Post_Searchable" xml:space="preserve"><value>Searchable PDF (text recognition)</value></data>
   <data name="Post_Searchable_Tooltip" xml:space="preserve"><value>Reads the text when the PDF is saved, so you can search it and copy text.</value></data>
   <data name="Post_OcrLanguage" xml:space="preserve"><value>Text recognition language</value></data>
-  <data name="Action_Preview" xml:space="preserve"><value>Preview the glass (F6)</value></data>
-  <data name="Action_Scan" xml:space="preserve"><value>Scan (F5)</value></data>
-  <data name="Action_ScanFronts" xml:space="preserve"><value>1. Scan front sides</value></data>
-  <data name="Action_ScanBacks" xml:space="preserve"><value>2. Scan back sides</value></data>
-  <data name="Action_CancelDuplex" xml:space="preserve"><value>Cancel two-sided</value></data>
-  <data name="Action_SavePdf" xml:space="preserve"><value>Save as PDF (Ctrl+S)</value></data>
-  <data name="Action_NewDocument" xml:space="preserve"><value>New document</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Common_CancelEsc" xml:space="preserve"><value>Cancel (Esc)</value></data>
   <data name="Empty_Title" xml:space="preserve"><value>Ready to scan</value></data>
@@ -84,8 +73,6 @@
   <data name="Preview_Hint" xml:space="preserve"><value>Drag in the image to mark the area to scan. Drag inside the marking to move it, double-click to remove it.</value></data>
   <data name="Preview_ClearSelection" xml:space="preserve"><value>Remove marking</value></data>
   <data name="Selection_Size" xml:space="preserve"><value>Marked: {0:0} × {1:0} mm</value></data>
-  <data name="Page_BackToPreview" xml:space="preserve"><value>Back to preview</value></data>
-  <data name="Page_Number" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Pages_None" xml:space="preserve"><value>No pages</value></data>
   <data name="Pages_One" xml:space="preserve"><value>1 page</value></data>
   <data name="Pages_Many" xml:space="preserve"><value>{0} pages</value></data>
@@ -116,7 +103,7 @@
   <data name="Msg_Straightened_One" xml:space="preserve"><value>1 page straightened</value></data>
   <data name="Msg_Straightened_Many" xml:space="preserve"><value>{0} pages straightened</value></data>
   <data name="Msg_TurnStack_Title" xml:space="preserve"><value>Turn the stack</value></data>
-  <data name="Msg_TurnStack" xml:space="preserve"><value>{0} front sides are scanned. Take the stack out, turn it over its long edge without changing the order, put it back in the feeder and press “2. Scan back sides”.</value></data>
+  <data name="Msg_TurnStack" xml:space="preserve"><value>{0} front sides are scanned. Take the stack out, turn it over its long edge without changing the order, put it back in the feeder and press “Back sides”.</value></data>
   <data name="Msg_CheckOrder_Title" xml:space="preserve"><value>Check the order</value></data>
   <data name="Msg_DuplexMismatch" xml:space="preserve"><value>The number of front sides ({0}) and back sides ({1}) differed. Check the order of the pages.</value></data>
   <data name="Msg_DuplexDone_Title" xml:space="preserve"><value>Two-sided scan finished</value></data>
@@ -164,4 +151,69 @@
   <data name="Error_ScannerUnreachable" xml:space="preserve"><value>Can't reach the scanner at {0}: {1}</value></data>
   <data name="Error_ScannerNoAnswer" xml:space="preserve"><value>The scanner at {0} did not answer.</value></data>
   <data name="Error_OcrLanguageMissing" xml:space="preserve"><value>Text recognition for “{0}” is not installed in Windows.</value></data>
+  <data name="Menu_File" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>_Edit</value></data>
+  <data name="Menu_Scan" xml:space="preserve"><value>_Scan</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>_View</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>_Help</value></data>
+  <data name="Menu_New" xml:space="preserve"><value>_New document</value></data>
+  <data name="Menu_SavePdf" xml:space="preserve"><value>_Save as PDF …</value></data>
+  <data name="Menu_OpenPdf" xml:space="preserve"><value>_Open saved PDF</value></data>
+  <data name="Menu_ShowInFolder" xml:space="preserve"><value>Show saved PDF in _folder</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>E_xit</value></data>
+  <data name="Menu_RotateLeft" xml:space="preserve"><value>Rotate _left</value></data>
+  <data name="Menu_RotateRight" xml:space="preserve"><value>Rotate _right</value></data>
+  <data name="Menu_RotateAll" xml:space="preserve"><value>Rotate _all pages</value></data>
+  <data name="Menu_Straighten" xml:space="preserve"><value>S_traighten page</value></data>
+  <data name="Menu_MoveUp" xml:space="preserve"><value>Move page _up</value></data>
+  <data name="Menu_MoveDown" xml:space="preserve"><value>Move page _down</value></data>
+  <data name="Menu_Delete" xml:space="preserve"><value>_Delete page</value></data>
+  <data name="Menu_Preview" xml:space="preserve"><value>_Preview the glass</value></data>
+  <data name="Menu_ScanNow" xml:space="preserve"><value>_Scan</value></data>
+  <data name="Menu_ScanFronts" xml:space="preserve"><value>Scan _front sides</value></data>
+  <data name="Menu_ScanBacks" xml:space="preserve"><value>Scan _back sides</value></data>
+  <data name="Menu_CancelDuplex" xml:space="preserve"><value>Cancel _two-sided scan</value></data>
+  <data name="Menu_Cancel" xml:space="preserve"><value>_Cancel</value></data>
+  <data name="Menu_SearchScanners" xml:space="preserve"><value>Search for scanne_rs</value></data>
+  <data name="Menu_BackToPreview" xml:space="preserve"><value>Back to the _preview</value></data>
+  <data name="Menu_Language" xml:space="preserve"><value>_Language</value></data>
+  <data name="Menu_Theme" xml:space="preserve"><value>_Theme</value></data>
+  <data name="Menu_LogFolder" xml:space="preserve"><value>Open the _log folder</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>_About ScanTalon</value></data>
+  <data name="Ribbon_GroupScan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Ribbon_GroupPage" xml:space="preserve"><value>Page</value></data>
+  <data name="Ribbon_GroupDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="Ribbon_GroupView" xml:space="preserve"><value>View</value></data>
+  <data name="Ribbon_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Ribbon_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Ribbon_ScanFronts" xml:space="preserve"><value>Front sides</value></data>
+  <data name="Ribbon_ScanBacks" xml:space="preserve"><value>Back sides</value></data>
+  <data name="Ribbon_CancelDuplex" xml:space="preserve"><value>Cancel two-sided</value></data>
+  <data name="Ribbon_RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
+  <data name="Ribbon_RotateRight" xml:space="preserve"><value>Rotate right</value></data>
+  <data name="Ribbon_RotateAll" xml:space="preserve"><value>Rotate all</value></data>
+  <data name="Ribbon_Straighten" xml:space="preserve"><value>Straighten</value></data>
+  <data name="Ribbon_MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Ribbon_MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Ribbon_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Ribbon_SavePdf" xml:space="preserve"><value>Save PDF</value></data>
+  <data name="Ribbon_BackToPreview" xml:space="preserve"><value>Back to preview</value></data>
+  <data name="Ribbon_New" xml:space="preserve"><value>New</value></data>
+  <data name="Tip_Preview" xml:space="preserve"><value>Scan the glass quickly at low resolution, so you can mark an area (F6)</value></data>
+  <data name="Tip_Scan" xml:space="preserve"><value>Scan with the settings on the left (F5)</value></data>
+  <data name="Tip_ScanFronts" xml:space="preserve"><value>Step 1: scan the front sides of the stack in the feeder</value></data>
+  <data name="Tip_ScanBacks" xml:space="preserve"><value>Step 2: turn the stack over and scan the back sides</value></data>
+  <data name="Tip_CancelDuplex" xml:space="preserve"><value>Stop waiting for back sides; the front sides stay as single-sided pages</value></data>
+  <data name="Tip_RotateAll" xml:space="preserve"><value>Rotate every page clockwise, for a stack fed in sideways</value></data>
+  <data name="Tip_SavePdf" xml:space="preserve"><value>Save the pages as a PDF (Ctrl+S)</value></data>
+  <data name="Tip_New" xml:space="preserve"><value>Start a new, empty document (Ctrl+N)</value></data>
+  <data name="Tip_OpenPdf" xml:space="preserve"><value>Open the PDF you saved last</value></data>
+  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Show the PDF you saved last in File Explorer</value></data>
+  <data name="Tip_BackToPreview" xml:space="preserve"><value>Show the preview of the glass again</value></data>
+  <data name="Status_PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Status_TwoSided" xml:space="preserve"><value>two-sided</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About ScanTalon</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Scans from network scanners over eSCL and saves the pages as searchable PDFs.</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
 </root>

@@ -430,8 +430,8 @@ test-results/
 .AppleDouble
 .LSOverride
 
-# Icon must end with two \r
-Icon
+# macOS folder icons are files named "Icon\r"; [\r] keeps the rule from matching folders such as assets/icon
+Icon[\r]
 
 
 # Thumbnails

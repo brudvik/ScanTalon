@@ -8,7 +8,7 @@ namespace ScanTalon.App.Localization;
 /// </summary>
 public static class Text
 {
-    /// <summary>Fills the placeholders of a resource text, e.g. <c>Text.Format(Strings.Page_Number, 3)</c>.</summary>
+    /// <summary>Fills the placeholders of a resource text, e.g. <c>Text.Format(Strings.Status_PageOf, 3, 5)</c>.</summary>
     /// <remarks>Numbers are formatted with the user's regional settings, like the rest of Windows.</remarks>
     public static string Format(string template, params object?[] arguments) =>
         string.Format(System.Globalization.CultureInfo.CurrentCulture, template, arguments);

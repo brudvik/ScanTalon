@@ -16,8 +16,10 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Straightens crooked pages** automatically or per page, and **removes blank pages** from the feeder
 - **English and Norwegian**, following the Windows language or chosen in the app; **light, dark or system theme**
 - Remembers the scanner and settings between sessions
+- **Menu bar, ribbon and status bar**: every command is in the menu with its shortcut, the everyday ones
+  are large buttons in the ribbon, and the status bar shows the scanner, progress, the scan settings and the page
 
-Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save PDF · `Esc` cancel.
+Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save PDF · `Ctrl+N` new document · `Esc` cancel.
 In the page list: `R` / `Shift+R` rotate · `Ctrl+↑` / `Ctrl+↓` move · `Delete` delete.
 
 Changes per version are listed in [CHANGELOG.md](CHANGELOG.md). Rules for contributing, enforced
@@ -57,6 +59,15 @@ tests/
 
 Commands that change the document publish `DocumentChangedNotification`; the UI then fetches the
 new state with `GetDocumentQuery`.
+
+### Window and brand
+
+- The main window is made of user controls: `AppMenu`, `AppRibbon`, `ControlPanel`, `DocumentView`,
+  `PagesPanel` and `AppStatusBar`. WPF-UI has no ribbon, so it is built from `RibbonButton` (large or
+  small) and the `RibbonGroup` style in `Themes/Ribbon.xaml`.
+- The logo, icon and colors live in [`assets/`](assets/README.md). The app links the files it needs from
+  there; `BrandImages` swaps the light and dark variants when the theme changes, and the brand blue
+  replaces a grey Windows accent.
 
 ### Localization
 

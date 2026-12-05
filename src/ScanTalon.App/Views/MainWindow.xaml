@@ -1,7 +1,8 @@
 <!--
-  The main window. It only arranges the parts: a title bar with the language/theme flyout, three
-  columns (ControlPanel, DocumentView, PagesPanel) and the message bar. Keyboard shortcuts that work
-  anywhere in the window are defined here. Data context: MainViewModel (set in code-behind).
+  The main window. It only arranges the parts, top to bottom: the title bar, the menu bar, the
+  ribbon, three columns (ControlPanel, DocumentView, PagesPanel), the message bar and the status bar.
+  Keyboard shortcuts that work anywhere in the window are defined here.
+  Data context: MainViewModel (set in code-behind).
 -->
 <ui:FluentWindow
     x:Class="ScanTalon.App.Views.MainWindow"
@@ -27,46 +28,35 @@
         <KeyBinding Key="F5" Command="{Binding ScanCommand}" />
         <KeyBinding Key="F6" Command="{Binding PreviewCommand}" />
         <KeyBinding Key="S" Modifiers="Control" Command="{Binding SavePdfCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding ClearCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
     </ui:FluentWindow.InputBindings>
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- The product name is not translated. -->
+        <!-- The product name is not translated. The 32 px brand icon stays crisp where the .ico would be scaled. -->
         <ui:TitleBar Grid.Row="0" Title="ScanTalon">
             <ui:TitleBar.Icon>
-                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
+                <ui:ImageIcon Source="pack://application:,,,/Assets/icon-32.png" />
             </ui:TitleBar.Icon>
-            <ui:TitleBar.TrailingContent>
-                <!-- Gear button with a flyout for language and theme -->
-                <Grid DataContext="{Binding Appearance}" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <ui:Button Style="{StaticResource IconButton}" Icon="{ui:SymbolIcon Settings24}"
-                               ToolTip="{loc:Tr Appearance_Tooltip}" Command="{Binding ToggleCommand}" />
-                    <ui:Flyout IsOpen="{Binding IsOpen, Mode=TwoWay}" Placement="Bottom">
-                        <StackPanel Width="240">
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Appearance_Title}" />
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Appearance_Language}" />
-                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                                      ItemTemplate="{StaticResource OptionTemplate}" />
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Appearance_Theme}" />
-                            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"
-                                      ItemTemplate="{StaticResource OptionTemplate}" />
-                        </StackPanel>
-                    </ui:Flyout>
-                </Grid>
-            </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <Grid Grid.Row="1" Margin="16,4,16,8">
+        <views:AppMenu Grid.Row="1" />
+        <views:AppRibbon Grid.Row="2" />
+
+        <Grid Grid.Row="3" Margin="16,12,16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="230" />
             </Grid.ColumnDefinitions>
 
             <views:ControlPanel Grid.Column="0" />
@@ -75,7 +65,7 @@
         </Grid>
 
         <!-- Messages; after saving, with buttons to open the PDF or show it in Explorer -->
-        <ui:InfoBar Grid.Row="2" Margin="16,0,16,12"
+        <ui:InfoBar Grid.Row="4" Margin="16,0,16,8"
                     IsOpen="{Binding IsInfoOpen, Mode=TwoWay}"
                     Title="{Binding InfoTitle}"
                     Message="{Binding InfoMessage}"
@@ -85,5 +75,7 @@
                 <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastPdfInFolderCommand}" />
             </StackPanel>
         </ui:InfoBar>
+
+        <views:AppStatusBar Grid.Row="5" />
     </Grid>
 </ui:FluentWindow>

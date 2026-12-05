@@ -19,14 +19,23 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <AssemblyName>ScanTalon</AssemblyName>
-    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\assets\icon\scantalon.ico</ApplicationIcon>
     <!-- English is the built-in fallback; Norwegian comes as a satellite assembly (nb\ScanTalon.resources.dll). -->
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Made by tools/make-icon.ps1 -->
-    <Resource Include="Assets\app.ico" />
+    <!--
+      Brand images, linked from the repository's assets folder (the single source of the artwork) and
+      embedded under Assets/ for pack URIs. "on-dark"/"on-light" in a name says which background the
+      picture is made for; BrandImages picks the one that matches the current theme.
+    -->
+    <Resource Include="..\..\assets\icon\scantalon.ico" Link="Assets\app.ico" />
+    <Resource Include="..\..\assets\icon\png\scantalon-32x32.png" Link="Assets\icon-32.png" />
+    <Resource Include="..\..\assets\icon\scantalon-mark-light-512.png" Link="Assets\mark-on-dark.png" />
+    <Resource Include="..\..\assets\icon\scantalon-mark-dark-512.png" Link="Assets\mark-on-light.png" />
+    <Resource Include="..\..\assets\logo\scantalon-logo-dark-tagline.png" Link="Assets\logo-on-dark.png" />
+    <Resource Include="..\..\assets\logo\scantalon-logo-light-tagline.png" Link="Assets\logo-on-light.png" />
   </ItemGroup>
 
   <ItemGroup>

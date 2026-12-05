@@ -1,0 +1,93 @@
+<!--
+  The ribbon under the menu bar: the everyday commands as large, labelled buttons in four groups
+  (Scan, Page, Document, View). The rarer ones are small buttons stacked three high. The look is in
+  Themes/Ribbon.xaml. Data context: MainViewModel (inherited from the window).
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.AppRibbon"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
+    xmlns:controls="clr-namespace:ScanTalon.App.Controls"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance vm:MainViewModel}">
+
+    <Border Style="{StaticResource RibbonBar}">
+        <!-- Scrolls sideways instead of cutting groups off when the window is narrow. -->
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Orientation="Horizontal">
+
+                <!-- Scan. Single-sided: Scan. Two-sided: the two passes, and a way out while waiting for backs. -->
+                <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupScan}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:RibbonButton Symbol="Eye24" Label="{loc:Tr Ribbon_Preview}" ToolTip="{loc:Tr Tip_Preview}"
+                                               Command="{Binding PreviewCommand}" />
+                        <controls:RibbonButton Symbol="Scan24" IsAccent="True" Label="{loc:Tr Ribbon_Scan}" ToolTip="{loc:Tr Tip_Scan}"
+                                               Command="{Binding ScanCommand}"
+                                               Visibility="{Binding IsDuplexMode, Converter={StaticResource InverseBoolToVisibility}}" />
+                        <controls:RibbonButton Symbol="DocumentOnePage24" IsAccent="True" Label="{loc:Tr Ribbon_ScanFronts}"
+                                               ToolTip="{loc:Tr Tip_ScanFronts}" Command="{Binding ScanFrontsCommand}"
+                                               Visibility="{Binding IsDuplexMode, Converter={StaticResource BoolToVisibility}}" />
+                        <controls:RibbonButton Symbol="ArrowSwap24" IsAccent="True" Label="{loc:Tr Ribbon_ScanBacks}"
+                                               ToolTip="{loc:Tr Tip_ScanBacks}" Command="{Binding ScanBacksCommand}"
+                                               Visibility="{Binding IsDuplexMode, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Style="{StaticResource RibbonStack}"
+                                    Visibility="{Binding IsAwaitingBacks, Converter={StaticResource BoolToVisibility}}">
+                            <controls:RibbonButton Size="Small" Symbol="DismissCircle24" Label="{loc:Tr Ribbon_CancelDuplex}"
+                                                   ToolTip="{loc:Tr Tip_CancelDuplex}" Command="{Binding CancelDuplexCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <!-- Page: the selected page (rotate all works on every page) -->
+                <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupPage}">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="ArrowRotateCounterclockwise24" Label="{loc:Tr Ribbon_RotateLeft}"
+                                                   ToolTip="{loc:Tr Page_RotateLeft_Tooltip}" Command="{Binding RotateLeftCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="ArrowRotateClockwise24" Label="{loc:Tr Ribbon_RotateRight}"
+                                                   ToolTip="{loc:Tr Page_RotateRight_Tooltip}" Command="{Binding RotateRightCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="ArrowRepeatAll24" Label="{loc:Tr Ribbon_RotateAll}"
+                                                   ToolTip="{loc:Tr Tip_RotateAll}" Command="{Binding RotateAllCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="ArrowUp24" Label="{loc:Tr Ribbon_MoveUp}"
+                                                   ToolTip="{loc:Tr Page_MoveUp_Tooltip}" Command="{Binding MoveUpCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="ArrowDown24" Label="{loc:Tr Ribbon_MoveDown}"
+                                                   ToolTip="{loc:Tr Page_MoveDown_Tooltip}" Command="{Binding MoveDownCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="Wand24" Label="{loc:Tr Ribbon_Straighten}"
+                                                   ToolTip="{loc:Tr Page_Straighten_Tooltip}" Command="{Binding StraightenPageCommand}" />
+                        </StackPanel>
+                        <controls:RibbonButton Symbol="Delete24" Label="{loc:Tr Ribbon_Delete}"
+                                               ToolTip="{loc:Tr Page_Delete_Tooltip}" Command="{Binding DeletePageCommand}" />
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <!-- Document: save, start over, and get at the PDF saved last -->
+                <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupDocument}">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:RibbonButton Symbol="DocumentPdf24" IsAccent="True" Label="{loc:Tr Ribbon_SavePdf}"
+                                               ToolTip="{loc:Tr Tip_SavePdf}" Command="{Binding SavePdfCommand}" />
+                        <controls:RibbonButton Symbol="DocumentAdd24" Label="{loc:Tr Ribbon_New}"
+                                               ToolTip="{loc:Tr Tip_New}" Command="{Binding ClearCommand}" />
+                        <StackPanel Style="{StaticResource RibbonStack}">
+                            <controls:RibbonButton Size="Small" Symbol="Open24" Label="{loc:Tr Info_OpenPdf}"
+                                                   ToolTip="{loc:Tr Tip_OpenPdf}" Command="{Binding OpenLastPdfCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="FolderOpen24" Label="{loc:Tr Info_ShowInFolder}"
+                                                   ToolTip="{loc:Tr Tip_ShowInFolder}" Command="{Binding ShowLastPdfInFolderCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <!-- View -->
+                <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupView}" BorderThickness="0">
+                    <controls:RibbonButton Symbol="ImageSearch24" Label="{loc:Tr Ribbon_BackToPreview}"
+                                           ToolTip="{loc:Tr Tip_BackToPreview}" Command="{Binding BackToPreviewCommand}" />
+                </HeaderedContentControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

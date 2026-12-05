@@ -1,0 +1,114 @@
+<!--
+  The look of the ribbon (merged into App.xaml): the RibbonButton template in its large and small
+  forms, the labelled groups, and the columns that stack three small buttons. Colors come from
+  WPF-UI's theme resources, so the ribbon follows the light/dark theme like the rest of the window.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:controls="clr-namespace:ScanTalon.App.Controls">
+
+    <!--
+      RibbonButton. Flat until hovered, like the command bars in Windows 11. Large: 24 px icon above a
+      label that may wrap to two lines. Small: 16 px icon and a one-line label, 24 px high.
+    -->
+    <Style TargetType="controls:RibbonButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:RibbonButton">
+                    <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="4"
+                            Padding="6,4" MinWidth="58" Margin="1,0">
+                        <StackPanel x:Name="Layout" VerticalAlignment="Top">
+                            <ui:SymbolIcon x:Name="Icon" Symbol="{TemplateBinding Symbol}" FontSize="24"
+                                           HorizontalAlignment="Center" Margin="0,2,0,4"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            <TextBlock x:Name="Text" Text="{TemplateBinding Label}" FontSize="12"
+                                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="96"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Size" Value="Small">
+                            <Setter TargetName="Box" Property="MinWidth" Value="0" />
+                            <Setter TargetName="Box" Property="Padding" Value="6,0,8,0" />
+                            <Setter TargetName="Box" Property="Height" Value="24" />
+                            <Setter TargetName="Layout" Property="Orientation" Value="Horizontal" />
+                            <Setter TargetName="Layout" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="Icon" Property="FontSize" Value="16" />
+                            <Setter TargetName="Icon" Property="Margin" Value="0,0,6,0" />
+                            <Setter TargetName="Icon" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="Text" Property="TextWrapping" Value="NoWrap" />
+                            <Setter TargetName="Text" Property="MaxWidth" Value="200" />
+                            <Setter TargetName="Text" Property="VerticalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="IsAccent" Value="True">
+                            <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Layout" Property="Opacity" Value="0.38" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--
+      A labelled group of ribbon buttons ("Scan", "Page", …): the buttons on top, the group name
+      centered underneath, and a thin divider on the right that separates it from the next group.
+    -->
+    <Style x:Key="RibbonGroup" TargetType="HeaderedContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <!-- The last group sets BorderThickness="0": nothing follows it to separate from. -->
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                            Padding="6,0" Margin="0,6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ContentPresenter Grid.Row="0" />
+                            <ContentPresenter Grid.Row="1" ContentSource="Header" HorizontalAlignment="Center" Margin="0,2,0,0"
+                                              TextElement.FontSize="11"
+                                              TextElement.Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A column of up to three small buttons inside a group, aligned to the top like the large buttons. -->
+    <Style x:Key="RibbonStack" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Vertical" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="2,0" />
+    </Style>
+
+    <!-- The strip the groups sit on: a quiet card-colored band with a divider underneath. -->
+    <Style x:Key="RibbonBar" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="0,1" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Height" Value="108" />
+    </Style>
+</ResourceDictionary>

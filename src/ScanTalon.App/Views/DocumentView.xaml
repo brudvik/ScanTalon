@@ -1,7 +1,7 @@
 <!--
   Center of the main window. Shows one of: the empty state, the preview of the glass (where an area
-  is marked), or the selected page. On top of that: a small progress pill while scanning (pages stay
-  visible as they arrive) or a dimming overlay for operations that replace the view.
+  is marked), or the selected page. Operations that replace the view (preview, saving) dim it with
+  an overlay; while scanning, the pages stay visible as they arrive and progress is in the status bar.
   Data context: MainViewModel (inherited from the window).
 -->
 <UserControl
@@ -37,9 +37,10 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <ui:SymbolIcon Symbol="ScanDash24" FontSize="64" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                <TextBlock Margin="0,16,0,0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{loc:Tr Empty_Title}" />
+                <!-- The brand mark, in the variant for the current theme (see BrandImages) -->
+                <Image Source="{DynamicResource BrandMark}" Width="120" Height="120" HorizontalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <TextBlock Margin="0,8,0,0" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Text="{loc:Tr Empty_Title}" />
                 <TextBlock Margin="0,8,0,0" Style="{StaticResource Hint}" TextAlignment="Center" Text="{loc:Tr Empty_Hint}" />
             </StackPanel>
 
@@ -73,57 +74,17 @@
                 </DockPanel>
             </Grid>
 
-            <!-- Selected page, on a white sheet with a shadow -->
-            <Grid Margin="16" Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="White">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
-                    </Border.Effect>
-                    <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                        <Image.LayoutTransform>
-                            <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
-                        </Image.LayoutTransform>
-                    </Image>
-                </Border>
-                <DockPanel Grid.Row="1" Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon Eye24}"
-                               Content="{loc:Tr Page_BackToPreview}" Command="{Binding BackToPreviewCommand}"
-                               Visibility="{Binding PreviewImage, Converter={StaticResource NullToCollapsed}}" />
-                    <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding SelectedPageText}" />
-                </DockPanel>
-            </Grid>
-
-            <!-- Progress pill while scanning: pages stay visible as they arrive -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,56"
-                    Padding="16,8,8,8" CornerRadius="20"
-                    Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <!-- Selected page, on a white sheet with a shadow; its number is in the status bar -->
+            <Border Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" Background="White"
+                    Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.4" />
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
                 </Border.Effect>
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsBusy}" Value="True" />
-                                    <Condition Binding="{Binding IsBusyBlocking}" Value="False" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Visibility" Value="Visible" />
-                            </MultiDataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <StackPanel Orientation="Horizontal">
-                    <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" VerticalAlignment="Center" />
-                    <TextBlock Margin="12,0,16,0" VerticalAlignment="Center" Text="{Binding BusyText}" />
-                    <ui:Button Content="{loc:Tr Common_Cancel}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelCommand}" />
-                </StackPanel>
+                <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.LayoutTransform>
+                        <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
+                    </Image.LayoutTransform>
+                </Image>
             </Border>
 
             <!-- Busy overlay for things that replace the view (preview, saving) -->

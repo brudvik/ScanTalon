@@ -29,25 +29,30 @@ public enum AppTheme
 /// </para>
 /// <para>
 /// Accent: the app uses the Windows accent color, except when that is grey (a common choice).
-/// A grey accent makes the primary buttons look disabled, so Windows' default blue is used instead.
+/// A grey accent makes the primary buttons look disabled, so the ScanTalon brand blue is used instead.
+/// </para>
+/// <para>
+/// Every theme change also swaps the brand pictures for the variant made for the new background
+/// (see <see cref="BrandImages"/>).
 /// </para>
 /// </remarks>
 public sealed class ThemeService
 {
-    /// <summary>Windows' default accent color, used when the user's accent is grey.</summary>
-    private static readonly Color DefaultBlue = Color.FromRgb(0x00, 0x67, 0xC0);
+    /// <summary>The brand's accent for light backgrounds (#087DAB), used when the user's accent is grey.</summary>
+    private static readonly Color BrandBlue = Color.FromRgb(0x08, 0x7D, 0xAB);
 
     private Window? _window;
     private bool _watching;
 
-    /// <summary>Re-applies the blue accent whenever the theme changes, also when the watcher switches it.</summary>
+    /// <summary>Re-applies the brand accent and pictures whenever the theme changes, also when the watcher switches it.</summary>
     public ThemeService()
     {
         // The accent's light and dark variants depend on the theme, so a grey-accent user would keep the
         // variants of the previous theme after a Windows light/dark switch without this.
         ApplicationThemeManager.Changed += (theme, _) =>
         {
-            if (IsGreyish(SystemParameters.WindowGlassColor)) ApplicationAccentColorManager.Apply(DefaultBlue, theme);
+            if (IsGreyish(SystemParameters.WindowGlassColor)) ApplicationAccentColorManager.Apply(BrandBlue, theme);
+            BrandImages.Apply(theme);
         };
     }
 
@@ -78,7 +83,9 @@ public sealed class ThemeService
         }
 
         if (!useSystemAccent)
-            ApplicationAccentColorManager.Apply(DefaultBlue, ApplicationThemeManager.GetAppTheme());
+            ApplicationAccentColorManager.Apply(BrandBlue, ApplicationThemeManager.GetAppTheme());
+        // The Changed event does not fire when the theme stays the same, e.g. at start-up.
+        BrandImages.Apply(ApplicationThemeManager.GetAppTheme());
     }
 
     /// <summary>Applies <paramref name="theme"/> to the window given earlier; does nothing before the window exists.</summary>

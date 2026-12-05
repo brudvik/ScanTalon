@@ -1,6 +1,7 @@
 <!--
-  Left column of the main window: the scanner, the scan settings, post-processing and the scan
-  buttons. Data context: MainViewModel (inherited from the window).
+  Left column of the main window: the scanner, the scan settings and post-processing. The scan
+  commands are in the ribbon and the scanner's status in the status bar.
+  Data context: MainViewModel (inherited from the window).
 -->
 <UserControl
     x:Class="ScanTalon.App.Views.ControlPanel"
@@ -38,25 +39,6 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-
-                    <StackPanel Orientation="Horizontal" Margin="2,8,0,0">
-                        <ui:ProgressRing IsIndeterminate="True" Width="14" Height="14" Margin="0,0,8,0"
-                                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
-                        <!-- Status dot: amber until the scanner reports idle, then green -->
-                        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
-                            <Ellipse.Style>
-                                <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{DynamicResource SystemFillColorCautionBrush}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsScannerReady}" Value="True">
-                                            <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Ellipse.Style>
-                        </Ellipse>
-                        <TextBlock Text="{Binding ScannerStatusText}" Style="{StaticResource Hint}" />
-                    </StackPanel>
 
                     <Expander Header="{loc:Tr Scanner_AddByAddress}" Margin="0,12,0,0" Style="{StaticResource ComboLikeExpander}">
                         <DockPanel>
@@ -132,58 +114,6 @@
                     </StackPanel>
                 </StackPanel>
             </ui:Card>
-
-            <!-- Actions. Single-sided: Scan. Duplex: the two passes, plus a way out while waiting for backs. -->
-            <StackPanel Margin="0,4,0,0">
-                <ui:Button Style="{StaticResource ActionButton}" Margin="0,0,0,8"
-                           Icon="{ui:SymbolIcon Eye24}" Content="{loc:Tr Action_Preview}"
-                           Command="{Binding PreviewCommand}" />
-
-                <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Scan24}" Content="{loc:Tr Action_Scan}"
-                           Command="{Binding ScanCommand}">
-                    <ui:Button.Style>
-                        <Style TargetType="ui:Button" BasedOn="{StaticResource ActionButton}">
-                            <Style.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsFeeder}" Value="True" />
-                                        <Condition Binding="{Binding IsDuplex}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </MultiDataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </ui:Button.Style>
-                </ui:Button>
-
-                <StackPanel>
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsFeeder}" Value="True" />
-                                        <Condition Binding="{Binding IsDuplex}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </MultiDataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <ui:Button Style="{StaticResource ActionButton}" Margin="0,0,0,8" Appearance="Primary"
-                               Icon="{ui:SymbolIcon DocumentOnePage24}" Content="{loc:Tr Action_ScanFronts}"
-                               Command="{Binding ScanFrontsCommand}" />
-                    <ui:Button Style="{StaticResource ActionButton}" Appearance="Primary"
-                               Icon="{ui:SymbolIcon ArrowSwap24}" Content="{loc:Tr Action_ScanBacks}"
-                               Command="{Binding ScanBacksCommand}" />
-                    <DockPanel Margin="2,8,0,0" Visibility="{Binding IsAwaitingBacks, Converter={StaticResource BoolToVisibility}}">
-                        <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Content="{loc:Tr Action_CancelDuplex}"
-                                   Command="{Binding CancelDuplexCommand}" />
-                        <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="{Binding PendingFrontsText}" />
-                    </DockPanel>
-                </StackPanel>
-            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

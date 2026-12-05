@@ -38,16 +38,18 @@ public sealed partial class MainViewModel
 
     /// <summary>The chosen source.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten))]
+    [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten), nameof(IsDuplexMode), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
     public partial Option<ScanSource>? SelectedSource { get; set; }
 
     /// <summary>The chosen color mode.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SettingsSummary))]
     public partial Option<ColorMode>? SelectedColorMode { get; set; }
 
     /// <summary>The chosen resolution.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SettingsSummary))]
     public partial Option<int>? SelectedResolution { get; set; }
 
     /// <summary>The chosen content type.</summary>
@@ -56,6 +58,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The chosen size.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SettingsSummary))]
     public partial SizeOption? SelectedSize { get; set; }
 
     /// <summary>True when scanning from the feeder (shows the duplex and blank-page options).</summary>
@@ -66,6 +69,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Two-sided scanning in two passes (the feeder itself is single-sided).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDuplexMode), nameof(SettingsSummary))]
     [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
     public partial bool IsDuplex { get; set; }
 

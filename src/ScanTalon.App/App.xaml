@@ -1,5 +1,5 @@
 <!--
-  Application-wide resources: WPF-UI's theme and controls, the app's own shared styles, and the
+  Application-wide resources: WPF-UI's theme and controls, the app's own shared styles and ribbon look, and the
   value converters the views use. The theme set here is only the starting point; ThemeService
   switches to the user's choice (or the Windows setting) as soon as the window exists.
 -->
@@ -16,6 +16,7 @@
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
+                <ResourceDictionary Source="Themes/Ribbon.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />

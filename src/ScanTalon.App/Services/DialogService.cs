@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using ScanTalon.App.Resources;
+using ScanTalon.App.Views;
 using Microsoft.Win32;
 using WpfUiMessageBox = Wpf.Ui.Controls.MessageBox;
 using WpfUiMessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
@@ -31,6 +32,12 @@ public interface IDialogService
 
     /// <summary>Opens Explorer with the file selected.</summary>
     void ShowInFolder(string path);
+
+    /// <summary>Opens a folder in Explorer.</summary>
+    void OpenFolder(string path);
+
+    /// <summary>Shows the About dialog: logo, version and what the app does.</summary>
+    Task ShowAboutAsync();
 }
 
 /// <summary>The real dialogs: the Windows save dialog and WPF-UI's message box, which matches the app's look.</summary>
@@ -71,4 +78,25 @@ internal sealed class DialogService : IDialogService
 
     /// <inheritdoc />
     public void ShowInFolder(string path) => Process.Start("explorer.exe", $"/select,\"{path}\"");
+
+    /// <inheritdoc />
+    public void OpenFolder(string path)
+    {
+        Directory.CreateDirectory(path); // nothing may have been written there yet
+        Process.Start("explorer.exe", $"\"{path}\"");
+    }
+
+    /// <inheritdoc />
+    public async Task ShowAboutAsync()
+    {
+        // WPF-UI's message box keeps the dialog in the app's Fluent look; the content is a small view.
+        var box = new WpfUiMessageBox
+        {
+            Title = Strings.About_Title,
+            Content = new AboutContent(),
+            CloseButtonText = Strings.Common_Close,
+            MinWidth = 460
+        };
+        await box.ShowDialogAsync();
+    }
 }

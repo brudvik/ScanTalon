@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The page selected in the list, shown large in the middle.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowPage), nameof(SelectedPageText))]
+    [NotifyPropertyChangedFor(nameof(ShowPage), nameof(PageStatusText))]
     [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand),
         nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(StraightenPageCommand))]
     public partial PageViewModel? SelectedPage { get; set; }
@@ -38,8 +38,10 @@ public sealed partial class MainViewModel
     /// <summary>True when the document has pages.</summary>
     public bool HasPages => Pages.Count > 0;
 
-    /// <summary>"Page 3", under the large page.</summary>
-    public string SelectedPageText => SelectedPage is null ? "" : Text.Format(Strings.Page_Number, SelectedPage.Number);
+    /// <summary>"Page 3 of 5" in the status bar, or the page count ("5 pages") when no page is selected.</summary>
+    public string PageStatusText => SelectedPage is null
+        ? PagesHeader
+        : Text.Format(Strings.Status_PageOf, SelectedPage.Number, Pages.Count);
 
     private bool HasSelectedPage() => SelectedPage is not null;
 
@@ -58,7 +60,7 @@ public sealed partial class MainViewModel
     private Task RotateRightAsync() => _mediator.Send(new RotatePageCommand(SelectedPage!.Id, 90));
 
     /// <summary>Turns every page a quarter turn clockwise (for a stack fed in sideways).</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEditAllPages))]
     private Task RotateAllAsync() => _mediator.Send(new RotateAllPagesCommand(90));
 
     /// <summary>Straightens the selected page and reports by how much it was turned.</summary>
@@ -71,6 +73,8 @@ public sealed partial class MainViewModel
     }, blocking: false);
 
     private bool CanStraighten() => HasSelectedPage() && !IsBusy;
+
+    private bool CanEditAllPages() => HasPages && !IsBusyBlocking;
 
     /// <summary>Deletes the selected page and selects its neighbour, so Delete can be pressed repeatedly.</summary>
     [RelayCommand(CanExecute = nameof(CanEditPage))]
@@ -168,8 +172,9 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(PagesHeader));
         OnPropertyChanged(nameof(HasPages));
         OnPropertyChanged(nameof(ShowPage));
-        OnPropertyChanged(nameof(SelectedPageText)); // the number changes when pages move
+        OnPropertyChanged(nameof(PageStatusText)); // the number changes when pages move
         SavePdfCommand.NotifyCanExecuteChanged();
+        RotateAllCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
     }
 }

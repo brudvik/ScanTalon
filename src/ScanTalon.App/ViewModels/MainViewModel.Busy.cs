@@ -32,10 +32,10 @@ public sealed partial class MainViewModel
     /// <summary>What is going on, e.g. "Scanning – 3 pages so far …".</summary>
     public string BusyText => _busyText();
 
-    /// <summary>True when the busy state should cover the center view; false shows the small progress pill.</summary>
+    /// <summary>True when the busy state should cover the center view; false shows progress in the status bar only.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RotateLeftCommand), nameof(RotateRightCommand), nameof(DeletePageCommand),
-        nameof(MoveUpCommand), nameof(MoveDownCommand))]
+        nameof(MoveUpCommand), nameof(MoveDownCommand), nameof(RotateAllCommand))]
     public partial bool IsBusyBlocking { get; set; }
 
     /// <summary>Whether the message bar is showing.</summary>
@@ -66,7 +66,7 @@ public sealed partial class MainViewModel
     /// <param name="busyText">The text to show while it runs.</param>
     /// <param name="action">The work; gets a token that the Cancel button triggers.</param>
     /// <param name="blocking">
-    /// True covers the center view (preview, saving). False shows a small progress pill instead,
+    /// True covers the center view (preview, saving). False only shows progress in the status bar,
     /// so the pages can be watched as they arrive.
     /// </param>
     private async Task RunAsync(Func<string> busyText, Func<CancellationToken, Task> action, bool blocking = true)
@@ -121,7 +121,7 @@ public sealed partial class MainViewModel
     /// <summary>Opens the message bar. Title and text are kept as functions, so they follow a language change.</summary>
     private void ShowMessage(Func<string> title, Func<string> message, InfoBarSeverity severity)
     {
-        LastSavedPdf = null;
+        IsPdfSavedMessage = false;
         _infoTitle = title;
         _infoMessage = message;
         OnPropertyChanged(nameof(InfoTitle));

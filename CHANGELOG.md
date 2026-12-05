@@ -10,18 +10,21 @@ and the project uses [semantic versioning](https://semver.org/).
 ### Added
 
 - **English and Norwegian.** The app follows the Windows language (Norwegian for nb, nn and no, English otherwise) and can be switched to either language. Every text changes at once, without a restart.
-- **Theme choice:** same as Windows, light or dark, also without a restart. Both choices sit behind the gear button in the title bar and are remembered.
+- **Theme choice:** same as Windows, light or dark, also without a restart. Both choices are under View → Language and View → Theme, and are remembered.
 - **Searchable PDF:** the text is recognised when the PDF is saved, using Windows' built-in OCR (offline), and laid as invisible text exactly over the image. You can search the PDF and select and copy text. Norwegian is picked automatically when the language pack is installed, and the language can be changed.
 - **Straighten crooked pages:** the angle of the text lines is measured and the page is turned straight (0.3–10°). This happens automatically when scanning (it can be turned off, and does not apply to photos), and per page with the "Straighten page" button.
 - **Remove blank pages** when scanning from the feeder. For two-sided scans this happens after the merge, so empty backs disappear without shifting the pairs. Faint show-through from the other side, dust and noise do not count as content, and pages from the glass are never removed.
 - A message after scanning says how many pages were straightened or removed, and progress is shown per page while the text is recognised.
 - `tools/make-test-pages.ps1` creates the test pages (text, crooked pages, a single line, blank with show-through).
-- Progress while scanning: a small status pill ("Scanning – 3 pages so far …") with a Cancel button, instead of a dark overlay. You see the pages as they arrive, also for the backs of a two-sided scan.
+- Progress while scanning ("Scanning – 3 pages so far …") with a Cancel button in the status bar, instead of a dark overlay. You see the pages as they arrive, also for the backs of a two-sided scan.
 - The selection on the preview can be moved by dragging inside it, and its size is shown in millimetres.
 - Keyboard shortcuts in the page list: `R` / `Shift+R` rotate, `Ctrl+↑` / `Ctrl+↓` move the page.
-- App icon, and the window remembers its size and position (also maximised).
+- **Menu bar** with File, Edit, Scan, View and Help. Every command is there with its keyboard shortcut, including the new `Ctrl+N` for a new document, "Rotate all pages", opening the log folder and an About dialog with the version.
+- **Ribbon** under the menu, with large labelled buttons in the groups Scan, Page, Document and View. In two-sided mode the Scan group shows "Front sides" and "Back sides" instead of "Scan". Disabled buttons still show their tooltip.
+- **Status bar** with the scanner and its state, progress with Cancel, front sides waiting for their backs, the settings the next scan will use ("Flatbed glass · A4 · Color · 300 dpi") and "Page 3 of 5".
+- **Brand assets** in `assets/`: the ScanTalon logo, mark and app icon in light and dark variants. The app uses them for the window and title bar icon, the empty view and the About dialog, following the theme.
+- The window remembers its size and position (also maximised).
 - The scanner list shows name and IP address on separate lines.
-- `tools/make-icon.ps1` to recreate the app icon.
 - Repository rules enforced by tests: no file over 300 lines, XML documentation on every type and non-private member, no Norwegian text outside the resource files, and both languages complete (same keys and placeholders, a text for every error code, no missing or unused keys). See `CONTRIBUTING.md`.
 
 ### Changed
@@ -33,6 +36,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - Page images are loaded in the background, so the window does not stutter with 600 dpi pages.
 - The selected page is shown with a subtle frame in the accent colour instead of a blue fill.
 - "Add by address" now looks like the combo boxes around it (same box, height, text position and chevron).
+- The scan, page and document buttons moved from the side panels into the ribbon, and the gear button's language and theme choices into the View menu. The side panels now only hold the settings and the page list.
+- "Open PDF" and "Show in folder" stay available for the last saved PDF, also after the message has closed.
+- When the Windows accent color is grey, the app uses the ScanTalon blue instead of Windows' default blue.
 - The executable is now called `ScanTalon.exe`.
 - The app now requires Windows 10 version 2004 or later (it uses Windows' imaging and OCR APIs).
 - Each running window keeps its scanned images in a folder of its own, so starting the app twice no longer deletes the first window's pages.

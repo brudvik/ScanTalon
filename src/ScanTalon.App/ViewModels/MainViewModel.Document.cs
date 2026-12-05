@@ -11,13 +11,20 @@ namespace ScanTalon.App.ViewModels;
 // The document as a whole: starting a new one and saving it as a PDF.
 public sealed partial class MainViewModel
 {
-    /// <summary>The PDF saved last, for the "Open PDF" and "Show in folder" buttons; null after other messages.</summary>
+    /// <summary>The PDF saved last in this session, for "Open PDF" and "Show in folder"; null before the first save.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastSavedPdf))]
+    [NotifyCanExecuteChangedFor(nameof(OpenLastPdfCommand), nameof(ShowLastPdfInFolderCommand))]
     public partial string? LastSavedPdf { get; set; }
 
+    /// <summary>True while the message bar shows "PDF saved" (and not some later message).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLastSavedPdf))]
+    public partial bool IsPdfSavedMessage { get; set; }
+
     /// <summary>Shows the PDF buttons in the message bar while the "PDF saved" message is open.</summary>
-    public bool HasLastSavedPdf => LastSavedPdf is not null && IsInfoOpen;
+    public bool HasLastSavedPdf => IsPdfSavedMessage && IsInfoOpen;
+
+    private bool HasSavedPdf() => LastSavedPdf is not null;
 
     private bool CanUseDocument() => !IsBusy && Pages.Count > 0;
 
@@ -53,6 +60,7 @@ public sealed partial class MainViewModel
             _savedChanges = snapshot;
             ShowSuccess(() => Strings.Msg_PdfSaved_Title, () => SavedText(result, language is not null));
             LastSavedPdf = result.Path;
+            IsPdfSavedMessage = true;
         });
     }
 
@@ -66,14 +74,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Opens the saved PDF in the default PDF viewer.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSavedPdf))]
     private void OpenLastPdf()
     {
         if (LastSavedPdf is not null && File.Exists(LastSavedPdf)) _dialogs.Open(LastSavedPdf);
     }
 
     /// <summary>Opens Explorer with the saved PDF selected.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSavedPdf))]
     private void ShowLastPdfInFolder()
     {
         if (LastSavedPdf is not null && File.Exists(LastSavedPdf)) _dialogs.ShowInFolder(LastSavedPdf);

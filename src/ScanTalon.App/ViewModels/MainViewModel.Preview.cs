@@ -37,6 +37,7 @@ public sealed partial class MainViewModel
     /// <summary>True shows the preview in the middle; false shows the selected page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowPage))]
+    [NotifyCanExecuteChangedFor(nameof(BackToPreviewCommand))]
     public partial bool ShowPreview { get; set; } = true;
 
     /// <summary>True when the middle shows a scanned page.</summary>
@@ -64,8 +65,10 @@ public sealed partial class MainViewModel
     private void ClearSelection() => Selection = Rect.Empty;
 
     /// <summary>Shows the preview again instead of the selected page.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanGoBackToPreview))]
     private void BackToPreview() => ShowPreview = true;
+
+    private bool CanGoBackToPreview() => !ShowPreview;
 
     /// <summary>
     /// Keeps the size choice in step with the marking: marking an area adds and selects "Marked area";

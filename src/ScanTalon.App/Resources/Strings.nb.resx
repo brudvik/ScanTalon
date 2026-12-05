@@ -11,10 +11,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Appearance_Tooltip" xml:space="preserve"><value>Språk og tema</value></data>
-  <data name="Appearance_Title" xml:space="preserve"><value>Utseende</value></data>
-  <data name="Appearance_Language" xml:space="preserve"><value>Språk</value></data>
-  <data name="Appearance_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Language_System" xml:space="preserve"><value>Samme som Windows</value></data>
   <data name="Language_Norwegian" xml:space="preserve"><value>Norsk (bokmål)</value></data>
   <data name="Language_English" xml:space="preserve"><value>English</value></data>
@@ -70,13 +66,6 @@
   <data name="Post_Searchable" xml:space="preserve"><value>Søkbar PDF (tekstgjenkjenning)</value></data>
   <data name="Post_Searchable_Tooltip" xml:space="preserve"><value>Leser teksten når PDF-en lagres, slik at du kan søke i den og kopiere tekst.</value></data>
   <data name="Post_OcrLanguage" xml:space="preserve"><value>Språk for tekstgjenkjenning</value></data>
-  <data name="Action_Preview" xml:space="preserve"><value>Forhåndsvis glassplaten (F6)</value></data>
-  <data name="Action_Scan" xml:space="preserve"><value>Skann (F5)</value></data>
-  <data name="Action_ScanFronts" xml:space="preserve"><value>1. Skann forsider</value></data>
-  <data name="Action_ScanBacks" xml:space="preserve"><value>2. Skann baksider</value></data>
-  <data name="Action_CancelDuplex" xml:space="preserve"><value>Avbryt tosidig</value></data>
-  <data name="Action_SavePdf" xml:space="preserve"><value>Lagre som PDF (Ctrl+S)</value></data>
-  <data name="Action_NewDocument" xml:space="preserve"><value>Nytt dokument</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Avbryt</value></data>
   <data name="Common_CancelEsc" xml:space="preserve"><value>Avbryt (Esc)</value></data>
   <data name="Empty_Title" xml:space="preserve"><value>Klar til å skanne</value></data>
@@ -84,8 +73,6 @@
   <data name="Preview_Hint" xml:space="preserve"><value>Dra i bildet for å markere området som skal skannes. Dra inne i markeringen for å flytte den, dobbeltklikk for å fjerne den.</value></data>
   <data name="Preview_ClearSelection" xml:space="preserve"><value>Fjern markering</value></data>
   <data name="Selection_Size" xml:space="preserve"><value>Markert: {0:0} × {1:0} mm</value></data>
-  <data name="Page_BackToPreview" xml:space="preserve"><value>Tilbake til forhåndsvisning</value></data>
-  <data name="Page_Number" xml:space="preserve"><value>Side {0}</value></data>
   <data name="Pages_None" xml:space="preserve"><value>Ingen sider</value></data>
   <data name="Pages_One" xml:space="preserve"><value>1 side</value></data>
   <data name="Pages_Many" xml:space="preserve"><value>{0} sider</value></data>
@@ -116,7 +103,7 @@
   <data name="Msg_Straightened_One" xml:space="preserve"><value>1 side rettet opp</value></data>
   <data name="Msg_Straightened_Many" xml:space="preserve"><value>{0} sider rettet opp</value></data>
   <data name="Msg_TurnStack_Title" xml:space="preserve"><value>Snu bunken</value></data>
-  <data name="Msg_TurnStack" xml:space="preserve"><value>{0} forsider er skannet. Ta bunken ut, snu den over langsiden uten å endre rekkefølgen, legg den i materen igjen og trykk «2. Skann baksider».</value></data>
+  <data name="Msg_TurnStack" xml:space="preserve"><value>{0} forsider er skannet. Ta bunken ut, snu den over langsiden uten å endre rekkefølgen, legg den i materen igjen og trykk «Baksider».</value></data>
   <data name="Msg_CheckOrder_Title" xml:space="preserve"><value>Sjekk rekkefølgen</value></data>
   <data name="Msg_DuplexMismatch" xml:space="preserve"><value>Antall forsider ({0}) og baksider ({1}) var ulikt. Kontroller rekkefølgen på sidene.</value></data>
   <data name="Msg_DuplexDone_Title" xml:space="preserve"><value>Tosidig skanning ferdig</value></data>
@@ -164,4 +151,69 @@
   <data name="Error_ScannerUnreachable" xml:space="preserve"><value>Får ikke kontakt med skanneren på {0}: {1}</value></data>
   <data name="Error_ScannerNoAnswer" xml:space="preserve"><value>Skanneren på {0} svarte ikke.</value></data>
   <data name="Error_OcrLanguageMissing" xml:space="preserve"><value>Tekstgjenkjenning for «{0}» er ikke installert i Windows.</value></data>
+  <data name="Menu_File" xml:space="preserve"><value>_Fil</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>_Rediger</value></data>
+  <data name="Menu_Scan" xml:space="preserve"><value>_Skann</value></data>
+  <data name="Menu_View" xml:space="preserve"><value>_Vis</value></data>
+  <data name="Menu_Help" xml:space="preserve"><value>_Hjelp</value></data>
+  <data name="Menu_New" xml:space="preserve"><value>_Nytt dokument</value></data>
+  <data name="Menu_SavePdf" xml:space="preserve"><value>_Lagre som PDF …</value></data>
+  <data name="Menu_OpenPdf" xml:space="preserve"><value>_Åpne lagret PDF</value></data>
+  <data name="Menu_ShowInFolder" xml:space="preserve"><value>Vis lagret PDF i _mappen</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>_Avslutt</value></data>
+  <data name="Menu_RotateLeft" xml:space="preserve"><value>Roter mot _venstre</value></data>
+  <data name="Menu_RotateRight" xml:space="preserve"><value>Roter mot _høyre</value></data>
+  <data name="Menu_RotateAll" xml:space="preserve"><value>Roter _alle sidene</value></data>
+  <data name="Menu_Straighten" xml:space="preserve"><value>Rett _opp siden</value></data>
+  <data name="Menu_MoveUp" xml:space="preserve"><value>Flytt siden o_pp</value></data>
+  <data name="Menu_MoveDown" xml:space="preserve"><value>Flytt siden _ned</value></data>
+  <data name="Menu_Delete" xml:space="preserve"><value>_Slett siden</value></data>
+  <data name="Menu_Preview" xml:space="preserve"><value>For_håndsvis glassplaten</value></data>
+  <data name="Menu_ScanNow" xml:space="preserve"><value>_Skann</value></data>
+  <data name="Menu_ScanFronts" xml:space="preserve"><value>Skann _forsidene</value></data>
+  <data name="Menu_ScanBacks" xml:space="preserve"><value>Skann _baksidene</value></data>
+  <data name="Menu_CancelDuplex" xml:space="preserve"><value>Avbryt _tosidig skanning</value></data>
+  <data name="Menu_Cancel" xml:space="preserve"><value>_Avbryt</value></data>
+  <data name="Menu_SearchScanners" xml:space="preserve"><value>Søk etter skanne_re</value></data>
+  <data name="Menu_BackToPreview" xml:space="preserve"><value>Tilbake til _forhåndsvisningen</value></data>
+  <data name="Menu_Language" xml:space="preserve"><value>_Språk</value></data>
+  <data name="Menu_Theme" xml:space="preserve"><value>_Tema</value></data>
+  <data name="Menu_LogFolder" xml:space="preserve"><value>Åpne _loggmappen</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>_Om ScanTalon</value></data>
+  <data name="Ribbon_GroupScan" xml:space="preserve"><value>Skann</value></data>
+  <data name="Ribbon_GroupPage" xml:space="preserve"><value>Side</value></data>
+  <data name="Ribbon_GroupDocument" xml:space="preserve"><value>Dokument</value></data>
+  <data name="Ribbon_GroupView" xml:space="preserve"><value>Visning</value></data>
+  <data name="Ribbon_Preview" xml:space="preserve"><value>Forhåndsvis</value></data>
+  <data name="Ribbon_Scan" xml:space="preserve"><value>Skann</value></data>
+  <data name="Ribbon_ScanFronts" xml:space="preserve"><value>Forsider</value></data>
+  <data name="Ribbon_ScanBacks" xml:space="preserve"><value>Baksider</value></data>
+  <data name="Ribbon_CancelDuplex" xml:space="preserve"><value>Avbryt tosidig</value></data>
+  <data name="Ribbon_RotateLeft" xml:space="preserve"><value>Roter venstre</value></data>
+  <data name="Ribbon_RotateRight" xml:space="preserve"><value>Roter høyre</value></data>
+  <data name="Ribbon_RotateAll" xml:space="preserve"><value>Roter alle</value></data>
+  <data name="Ribbon_Straighten" xml:space="preserve"><value>Rett opp</value></data>
+  <data name="Ribbon_MoveUp" xml:space="preserve"><value>Flytt opp</value></data>
+  <data name="Ribbon_MoveDown" xml:space="preserve"><value>Flytt ned</value></data>
+  <data name="Ribbon_Delete" xml:space="preserve"><value>Slett</value></data>
+  <data name="Ribbon_SavePdf" xml:space="preserve"><value>Lagre PDF</value></data>
+  <data name="Ribbon_BackToPreview" xml:space="preserve"><value>Til forhåndsvisning</value></data>
+  <data name="Ribbon_New" xml:space="preserve"><value>Nytt</value></data>
+  <data name="Tip_Preview" xml:space="preserve"><value>Skann glassplaten raskt i lav oppløsning, så du kan markere et område (F6)</value></data>
+  <data name="Tip_Scan" xml:space="preserve"><value>Skann med innstillingene til venstre (F5)</value></data>
+  <data name="Tip_ScanFronts" xml:space="preserve"><value>Trinn 1: skann forsidene av bunken i materen</value></data>
+  <data name="Tip_ScanBacks" xml:space="preserve"><value>Trinn 2: snu bunken og skann baksidene</value></data>
+  <data name="Tip_CancelDuplex" xml:space="preserve"><value>Slutt å vente på baksider; forsidene blir værende som ensidige sider</value></data>
+  <data name="Tip_RotateAll" xml:space="preserve"><value>Roter alle sidene med klokken, for en bunke som ble matet inn på tvers</value></data>
+  <data name="Tip_SavePdf" xml:space="preserve"><value>Lagre sidene som PDF (Ctrl+S)</value></data>
+  <data name="Tip_New" xml:space="preserve"><value>Start et nytt, tomt dokument (Ctrl+N)</value></data>
+  <data name="Tip_OpenPdf" xml:space="preserve"><value>Åpne PDF-en du lagret sist</value></data>
+  <data name="Tip_ShowInFolder" xml:space="preserve"><value>Vis PDF-en du lagret sist i Filutforsker</value></data>
+  <data name="Tip_BackToPreview" xml:space="preserve"><value>Vis forhåndsvisningen av glassplaten igjen</value></data>
+  <data name="Status_PageOf" xml:space="preserve"><value>Side {0} av {1}</value></data>
+  <data name="Status_TwoSided" xml:space="preserve"><value>tosidig</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Om ScanTalon</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Versjon {0}</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Skanner fra nettverksskannere over eSCL og lagrer sidene som søkbare PDF-er.</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Lukk</value></data>
 </root>

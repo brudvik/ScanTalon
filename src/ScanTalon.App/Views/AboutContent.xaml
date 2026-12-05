@@ -1,0 +1,21 @@
+<!--
+  The body of the About dialog (shown by DialogService in WPF-UI's message box): the brand logo for
+  the current theme, the version and one sentence about what the app does.
+  Data context: none; the version is set by the code-behind.
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.AboutContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization">
+
+    <StackPanel Margin="0,4,0,0">
+        <!-- The logo already carries the name and the tagline, so no heading repeats them. -->
+        <Image Source="{DynamicResource BrandLogo}" Width="380" HorizontalAlignment="Left"
+               RenderOptions.BitmapScalingMode="HighQuality" />
+        <TextBlock x:Name="VersionText" Margin="4,16,0,0" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+        <TextBlock Margin="4,6,0,0" TextWrapping="Wrap" Text="{loc:Tr About_Text}"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+</UserControl>

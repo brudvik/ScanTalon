@@ -7,7 +7,7 @@ using ScanTalon.App.ViewModels;
 namespace ScanTalon.App.Views;
 
 /// <summary>
-/// The right column of the main window: the page list and the document buttons.
+/// The right column of the main window: the page list.
 /// </summary>
 /// <remarks>
 /// The code-behind only handles input that has no command binding in WPF: dragging a page to a new

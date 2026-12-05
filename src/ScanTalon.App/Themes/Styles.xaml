@@ -62,12 +62,6 @@
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
-    <!-- Large button for the main actions -->
-    <Style x:Key="ActionButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="Padding" Value="12" />
-    </Style>
-
     <!--
       An expander drawn like a combo box (same box, height, text position and small chevron), for a
       fold-out section that sits between combo boxes, such as "Add by address". WPF-UI's own expander
