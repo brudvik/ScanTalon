@@ -47,6 +47,28 @@ It is written to `artifacts/ScanTalon-<version>-win-x64/`, with a zip next to it
 Requires the .NET 10 SDK and Windows 10 2004 or later. Searchable PDF uses the Windows OCR
 language packs (Settings → Time & language → Language); Norwegian is picked when installed.
 
+## Testing without a scanner
+
+`tools/ScanTalon.Simulator` is a pretend eSCL scanner. Start it and add `127.0.0.1:8090` in the app with "Add by address":
+
+```powershell
+dotnet run --project tools/ScanTalon.Simulator -- --profile duplex
+dotnet run --project tools/ScanTalon.Simulator -- --list    # all profiles
+```
+
+| Profile | Behaviour |
+| --- | --- |
+| `basic` | Glass and a one-sided feeder with 3 sheets |
+| `duplex` | Feeder that scans both sides in one pass |
+| `feeder-only`, `platen-only` | One source only |
+| `slow` | 503 before every page, and busy right after a job |
+| `quirky` | Relative job address with a trailing slash, 410 at the end, a glass job that never ends, a resolution range, shared setting profiles, other XML prefixes, no feeder state |
+| `jam`, `empty` | A paper jam after page 2; an empty feeder |
+| `photos` | Three photos on the glass, two of them turned a little |
+
+Pages show their side and number ("F1", "b2"). The integration tests in `tests/ScanTalon.Tests/Integration` start the
+simulator on a free port and run the app's eSCL client against it.
+
 ## Architecture
 
 ```
@@ -56,6 +78,8 @@ src/
   ScanTalon.Infrastructure  eSCL client and mDNS discovery, WIA client (Windows scanners), page store on disk, PDF (PDFsharp),
                             image analysis (blank page, skew, rotation), OCR (Windows.Media.Ocr)
   ScanTalon.App             WPF + WPF-UI (Fluent/Mica), MVVM with CommunityToolkit.Mvvm, localization
+tools/
+  ScanTalon.Simulator       A pretend eSCL scanner (ASP.NET Core) with profiles for real scanners' behaviour
 tests/
   ScanTalon.Tests           Domain logic, eSCL XML (against answers recorded from a real scanner), client flow with a fake scanner,
                             image analysis and OCR on test pages, the PDF text layer (read with PdfPig),

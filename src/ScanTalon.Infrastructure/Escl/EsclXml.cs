@@ -67,6 +67,7 @@ internal static class EsclXml
             .Select(r => ((int?)r.Element(Scan + "XResolution"), (int?)r.Element(Scan + "YResolution")))
             .Where(r => r.Item1 is > 0 && r.Item1 == r.Item2)
             .Select(r => r.Item1!.Value)
+            .Concat(profiles.SelectMany(p => p.Descendants(Scan + "ResolutionRange")).SelectMany(FromRange))
             .Distinct()
             .Order()
             .ToList();
@@ -93,6 +94,36 @@ internal static class EsclXml
             Resolutions: resolutions.Count > 0 ? resolutions : [75, 150, 300],
             ColorModes: colorModes.Count > 0 ? colorModes : [ColorMode.Color, ColorMode.Grayscale],
             SupportsDuplex: supportsDuplex);
+    }
+
+    /// <summary>The usual resolutions, offered from a <c>ResolutionRange</c> when they lie in it.</summary>
+    private static readonly int[] CommonResolutions = [75, 100, 150, 200, 300, 400, 600, 1200];
+
+    /// <summary>
+    /// The common resolutions inside a <c>ResolutionRange</c> (Min, Max, Step, for X and Y), which some
+    /// scanners report instead of a list of discrete resolutions.
+    /// </summary>
+    /// <remarks>
+    /// A value must lie within both the X and the Y range and on the range's steps counted from Min, since
+    /// the app sends the same value for both axes. The range's Normal value is included as well, so a
+    /// scanner with an unusual range still offers its preferred resolution.
+    /// </remarks>
+    private static IEnumerable<int> FromRange(XElement range)
+    {
+        var x = range.Element(Scan + "XResolutionRange");
+        var y = range.Element(Scan + "YResolutionRange") ?? x;
+        if (x is null || y is null) return [];
+
+        bool Fits(XElement axis, int dpi)
+        {
+            var min = (int?)axis.Element(Scan + "Min") ?? 0;
+            var max = (int?)axis.Element(Scan + "Max") ?? 0;
+            var step = Math.Max(1, (int?)axis.Element(Scan + "Step") ?? 1);
+            return dpi >= min && dpi <= max && (dpi - min) % step == 0;
+        }
+
+        var normal = (int?)x.Element(Scan + "Normal");
+        return CommonResolutions.Append(normal ?? 0).Where(dpi => dpi > 0 && Fits(x, dpi) && Fits(y, dpi));
     }
 
     /// <summary>Parses the answer to <c>GET ScannerStatus</c>.</summary>

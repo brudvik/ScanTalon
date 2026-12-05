@@ -28,6 +28,8 @@
     <ProjectReference Include="..\..\src\ScanTalon.Domain\ScanTalon.Domain.csproj" />
     <ProjectReference Include="..\..\src\ScanTalon.Application\ScanTalon.Application.csproj" />
     <ProjectReference Include="..\..\src\ScanTalon.Infrastructure\ScanTalon.Infrastructure.csproj" />
+    <!-- The pretend eSCL scanner: the integration tests run the real client against it over HTTP. -->
+    <ProjectReference Include="..\..\tools\ScanTalon.Simulator\ScanTalon.Simulator.csproj" />
   </ItemGroup>
 
 </Project>
