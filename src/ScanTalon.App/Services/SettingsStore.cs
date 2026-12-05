@@ -13,7 +13,7 @@ namespace ScanTalon.App.Services;
 /// </summary>
 public sealed class AppSettings
 {
-    /// <summary>The eSCL base address of the last used scanner, e.g. <c>http://192.168.1.119/eSCL/</c>.</summary>
+    /// <summary>The eSCL base address of the last used scanner, e.g. <c>http://192.168.1.50/eSCL/</c>.</summary>
     public string? ScannerAddress { get; set; }
 
     /// <summary>The name to show for that scanner before it has been reached again.</summary>

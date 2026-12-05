@@ -21,7 +21,7 @@
   <data name="Scanner_Search_Tooltip" xml:space="preserve"><value>Search for scanners on the network</value></data>
   <data name="Scanner_AddByAddress" xml:space="preserve"><value>Add by address</value></data>
   <data name="Scanner_Connect" xml:space="preserve"><value>Connect</value></data>
-  <data name="Scanner_AddressPlaceholder" xml:space="preserve"><value>e.g. 192.168.1.119</value></data>
+  <data name="Scanner_AddressPlaceholder" xml:space="preserve"><value>e.g. 192.168.1.50</value></data>
   <data name="Status_NotConnected" xml:space="preserve"><value>Not connected</value></data>
   <data name="Status_Connecting" xml:space="preserve"><value>Connecting …</value></data>
   <data name="Status_Unreachable" xml:space="preserve"><value>Can't connect</value></data>
@@ -36,7 +36,7 @@
   <data name="Msg_NoScanners_Title" xml:space="preserve"><value>No scanners found</value></data>
   <data name="Msg_NoScanners" xml:space="preserve"><value>Check that the scanner is switched on, and that it is on the same network or connected to this PC with USB. A network scanner can also be added by its IP address under “Add by address”.</value></data>
   <data name="Msg_InvalidAddress_Title" xml:space="preserve"><value>Invalid address</value></data>
-  <data name="Msg_InvalidAddress" xml:space="preserve"><value>Enter the printer's IP address or name, for example 192.168.1.119.</value></data>
+  <data name="Msg_InvalidAddress" xml:space="preserve"><value>Enter the printer's IP address or name, for example 192.168.1.50.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_Source" xml:space="preserve"><value>Source</value></data>
   <data name="Settings_Size" xml:space="preserve"><value>Size</value></data>

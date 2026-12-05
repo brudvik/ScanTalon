@@ -92,9 +92,9 @@ public class EsclXmlTests
     }
 
     [Theory]
-    [InlineData("192.168.1.119", "http://192.168.1.119/eSCL/")]
-    [InlineData(" 192.168.1.119 ", "http://192.168.1.119/eSCL/")]
-    [InlineData("http://192.168.1.119:8080", "http://192.168.1.119:8080/eSCL/")]
+    [InlineData("192.168.1.50", "http://192.168.1.50/eSCL/")]
+    [InlineData(" 192.168.1.50 ", "http://192.168.1.50/eSCL/")]
+    [InlineData("http://192.168.1.50:8080", "http://192.168.1.50:8080/eSCL/")]
     [InlineData("https://printer.local/eSCL", "https://printer.local/eSCL/")]
     [InlineData("http://host/custom/path/", "http://host/custom/path/")]
     public void Parses_scanner_addresses(string input, string expected)

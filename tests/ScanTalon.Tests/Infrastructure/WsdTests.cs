@@ -32,9 +32,9 @@ public class WsdTests
     [Fact]
     public void The_subscription_is_managed_at_the_scanners_own_host_with_its_reference_properties()
     {
-        var (address, headers) = WsdScannerPanel.SubscriptionManager(XDocument.Parse(SubscribeResponse), new Uri("http://192.168.1.119:53048/"));
+        var (address, headers) = WsdScannerPanel.SubscriptionManager(XDocument.Parse(SubscribeResponse), new Uri("http://192.168.1.50:53048/"));
 
-        Assert.Equal(new Uri("http://192.168.1.119:53048/"), address);
+        Assert.Equal(new Uri("http://192.168.1.50:53048/"), address);
         Assert.Contains("uri:scan</UNS1:ServiceIdentifier>", headers);
         Assert.Contains("urn:uuid:64906e77-a083-4a2a-aa81-4fb5ca473caf</wse:Identifier>", headers);
     }

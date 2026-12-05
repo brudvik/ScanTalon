@@ -21,7 +21,7 @@
   <data name="Scanner_Search_Tooltip" xml:space="preserve"><value>Søk etter skannere på nettverket</value></data>
   <data name="Scanner_AddByAddress" xml:space="preserve"><value>Legg til med adresse</value></data>
   <data name="Scanner_Connect" xml:space="preserve"><value>Koble til</value></data>
-  <data name="Scanner_AddressPlaceholder" xml:space="preserve"><value>f.eks. 192.168.1.119</value></data>
+  <data name="Scanner_AddressPlaceholder" xml:space="preserve"><value>f.eks. 192.168.1.50</value></data>
   <data name="Status_NotConnected" xml:space="preserve"><value>Ikke tilkoblet</value></data>
   <data name="Status_Connecting" xml:space="preserve"><value>Kobler til …</value></data>
   <data name="Status_Unreachable" xml:space="preserve"><value>Får ikke kontakt</value></data>
@@ -36,7 +36,7 @@
   <data name="Msg_NoScanners_Title" xml:space="preserve"><value>Fant ingen skannere</value></data>
   <data name="Msg_NoScanners" xml:space="preserve"><value>Sjekk at skanneren er slått på, og at den er på samme nettverk eller koblet til denne PC-en med USB. En nettverksskanner kan også legges til med IP-adressen under «Legg til med adresse».</value></data>
   <data name="Msg_InvalidAddress_Title" xml:space="preserve"><value>Ugyldig adresse</value></data>
-  <data name="Msg_InvalidAddress" xml:space="preserve"><value>Skriv inn IP-adressen eller navnet til skriveren, for eksempel 192.168.1.119.</value></data>
+  <data name="Msg_InvalidAddress" xml:space="preserve"><value>Skriv inn IP-adressen eller navnet til skriveren, for eksempel 192.168.1.50.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Innstillinger</value></data>
   <data name="Settings_Source" xml:space="preserve"><value>Kilde</value></data>
   <data name="Settings_Size" xml:space="preserve"><value>Størrelse</value></data>

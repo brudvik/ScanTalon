@@ -99,7 +99,7 @@ internal sealed class EsclDiscovery(ILogger<EsclDiscovery> logger) : IScannerDis
 public static class ScannerAddress
 {
     /// <summary>
-    /// Turns what the user typed ("192.168.1.119", "printer.local", "http://host:8080/eSCL") into the eSCL base address.
+    /// Turns what the user typed ("192.168.1.50", "printer.local", "http://host:8080/eSCL") into the eSCL base address.
     /// </summary>
     /// <param name="text">The address as typed; a missing scheme means HTTP and a missing path means <c>/eSCL/</c>.</param>
     /// <param name="uri">The base address when the text could be parsed; otherwise <see langword="null"/>.</param>
