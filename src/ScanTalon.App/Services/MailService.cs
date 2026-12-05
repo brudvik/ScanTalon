@@ -36,12 +36,16 @@ internal sealed partial class MailService : IMailService
     /// <inheritdoc />
     public Task<bool> ComposeAsync(IReadOnlyList<string> files, string subject)
     {
+        // The main window owns the compose window, so it opens in front of ScanTalon, not behind it.
+        var owner = System.Windows.Application.Current?.MainWindow is { } window
+            ? new System.Windows.Interop.WindowInteropHelper(window).Handle
+            : IntPtr.Zero;
         var done = new TaskCompletionSource<bool>();
         var thread = new Thread(() =>
         {
             try
             {
-                var result = Send(files, subject);
+                var result = Send(files, subject, owner);
                 done.SetResult(result is 0 or MapiUserAbort);
             }
             catch (Exception ex)
@@ -55,7 +59,7 @@ internal sealed partial class MailService : IMailService
     }
 
     /// <summary>Builds the MAPI structures in unmanaged memory and makes the call.</summary>
-    private static uint Send(IReadOnlyList<string> files, string subject)
+    private static uint Send(IReadOnlyList<string> files, string subject, IntPtr owner)
     {
         var size = Marshal.SizeOf<MapiFileDesc>();
         var attachments = Marshal.AllocHGlobal(size * files.Count);
@@ -74,7 +78,7 @@ internal sealed partial class MailService : IMailService
             var subjectText = Marshal.StringToHGlobalUni(subject);
             strings.Add(subjectText);
             var message = new MapiMessage { Subject = subjectText, FileCount = (uint)files.Count, Files = attachments };
-            return MAPISendMailW(IntPtr.Zero, IntPtr.Zero, ref message, MapiDialog | MapiLogonUi, 0);
+            return MAPISendMailW(IntPtr.Zero, owner, ref message, MapiDialog | MapiLogonUi, 0);
         }
         finally
         {

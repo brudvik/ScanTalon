@@ -21,26 +21,38 @@ public sealed partial class MainViewModel
     /// e-mail with it attached in the user's mail program. Without a mail program that answers, the file
     /// is shown in Explorer instead, to attach by hand.
     /// </summary>
+    /// <remarks>
+    /// The mail program is opened after the busy overlay is gone: many keep the call waiting until the
+    /// message is sent or closed, and ScanTalon must stay usable meanwhile.
+    /// </remarks>
     [RelayCommand(CanExecute = nameof(CanShare))]
-    private Task EmailAsync() => RunAsync(() => Strings.Busy_PreparingMail, async ct =>
+    private async Task EmailAsync()
     {
-        RemoveOldMailFiles();
-        var only = HasSeveralSelected ? SelectedPageIds : null;
-        var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
-        var plan = await _mediator.Send(new PlanSaveQuery(
-            FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, SplitMode.None, only), ct);
-        if (plan.Parts is not [var part]) return;
+        IReadOnlyList<string>? files = null;
+        string subject = "";
+        await RunAsync(() => Strings.Busy_PreparingMail, async ct =>
+        {
+            RemoveOldMailFiles();
+            var only = HasSeveralSelected ? SelectedPageIds : null;
+            var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
+            var plan = await _mediator.Send(new PlanSaveQuery(
+                FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, SplitMode.None, only), ct);
+            if (plan.Parts is not [var part]) return;
 
-        var folder = Path.Combine(MailFolder, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder);
-        var path = Path.Combine(folder, part.Name + Format.Extension());
-        var result = await _mediator.Send(
-            new ExportDocumentCommand(path, Format, Quality, SearchableLanguage, part.PageIds, Details: CurrentPdfDetails()), ct);
+            var folder = Path.Combine(MailFolder, Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, part.Name + Format.Extension());
+            var result = await _mediator.Send(
+                new ExportDocumentCommand(path, Format, Quality, SearchableLanguage, part.PageIds, Details: CurrentPdfDetails()), ct);
+            files = result.Files;
+            subject = part.Name;
+        });
+        if (files is null) return; // cancelled, failed (already reported) or nothing to send
 
-        if (await _mail.ComposeAsync(result.Files, part.Name)) return;
-        _dialogs.ShowInFolder(result.Files[0]);
+        if (await _mail.ComposeAsync(files, subject)) return;
+        _dialogs.ShowInFolder(files[0]);
         ShowWarning(() => Strings.Msg_NoMailProgram_Title, () => Strings.Msg_NoMailProgram);
-    });
+    }
 
     /// <summary>Prints the pages (the selected ones when several are selected), each fitted to the paper.</summary>
     [RelayCommand(CanExecute = nameof(CanShare))]

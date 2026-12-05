@@ -37,7 +37,9 @@ internal static class ImageCleaner
 
     /// <summary>
     /// Makes every pixel black or white: black where it is clearly darker than its surroundings (an
-    /// adaptive threshold), so text stays readable on shaded paper and in the shadow along a book's fold.
+    /// adaptive threshold), so text stays readable on shaded paper and in the shadow along a book's fold,
+    /// and black wherever it is dark in itself, so a bar, a logo or a bold heading stays solid instead of
+    /// keeping only its outline (inside a large dark area the surroundings are as dark as the point).
     /// </summary>
     /// <param name="bgra">The pixels, changed in place.</param>
     /// <param name="width">Width in pixels.</param>
@@ -69,11 +71,18 @@ internal static class ImageCleaner
                 var at = (y * width + x) * 4;
                 var lum = Luminance(bgra, at);
                 // 15 % darker than the surroundings is ink; very bright points never are (paper noise).
-                var value = (byte)(lum < mean * 0.85 && lum < 200 ? 0 : 255);
+                var ink = lum < SolidInk || (lum < mean * 0.85 && lum < 200);
+                var value = (byte)(ink ? 0 : 255);
                 bgra[at] = bgra[at + 1] = bgra[at + 2] = value;
             }
         });
     }
+
+    /// <summary>
+    /// Brightness below which a point is ink whatever surrounds it: darker than any paper or shadow a
+    /// scanner lets through, but lighter than dark colours such as a blue bar or a red stamp.
+    /// </summary>
+    private const int SolidInk = 100;
 
     private static int Luminance(byte[] bgra, int at) => (bgra[at] * 29 + bgra[at + 1] * 150 + bgra[at + 2] * 77) >> 8;
 

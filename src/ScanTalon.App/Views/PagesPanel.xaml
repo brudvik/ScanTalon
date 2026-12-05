@@ -58,7 +58,6 @@
             <ListBox.ItemContainerStyle>
                 <!-- Selected page: an accent frame instead of a filled block, so the thumbnail stays readable -->
                 <Style TargetType="ListBoxItem">
-                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                     <Setter Property="Cursor" Value="Hand" />
                     <Setter Property="Template">

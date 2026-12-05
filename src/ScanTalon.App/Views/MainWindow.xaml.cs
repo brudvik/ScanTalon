@@ -33,7 +33,9 @@ public partial class MainWindow : FluentWindow
         themes.Apply(viewModel.Appearance.SelectedTheme.Value, this);
 
         RestoreSize(viewModel.WindowPlacement);
-        Loaded += async (_, _) => await _viewModel.InitializeAsync();
+        // After the first frame is on screen, not on Loaded: the window is still hidden then, and the
+        // "restore unsaved pages" question would appear on its own, with no app behind it.
+        ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
     }
 
     /// <summary>Shows the copy cursor when files are dragged over the window, so it is clear they can be dropped.</summary>

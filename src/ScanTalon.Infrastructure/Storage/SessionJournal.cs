@@ -104,7 +104,11 @@ internal sealed class SessionJournal(DiskPageStore store, ILogger<SessionJournal
     {
         try
         {
-            return JsonSerializer.Deserialize<List<Entry>>(File.ReadAllText(Path.Combine(folder, DiskPageStore.JournalFileName))) ?? [];
+            var entries = JsonSerializer.Deserialize<List<Entry?>>(File.ReadAllText(Path.Combine(folder, DiskPageStore.JournalFileName))) ?? [];
+            // A damaged entry (no file name, or a path instead of a name) is skipped rather than failing the start-up.
+            return entries.OfType<Entry>()
+                .Where(e => !string.IsNullOrEmpty(e.File) && e.File == Path.GetFileName(e.File))
+                .ToList();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {

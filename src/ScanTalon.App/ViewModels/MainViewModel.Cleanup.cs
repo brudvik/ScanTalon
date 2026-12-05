@@ -21,11 +21,10 @@ public sealed partial class MainViewModel
 
     /// <summary>Selects every page, so the page commands work on the whole document (Ctrl+A in the list does the same).</summary>
     [RelayCommand(CanExecute = nameof(HasPages))]
-    private void SelectAllPages()
-    {
-        foreach (var page in Pages) page.IsSelected = true;
-        OnPageSelectionChanged();
-    }
+    private void SelectAllPages() => SelectAllRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raised by <see cref="SelectAllPagesCommand"/>; the page list selects every page, which updates the view models.</summary>
+    public event EventHandler? SelectAllRequested;
 
     /// <summary>Cleans the selected pages and says how many; undo brings the originals back.</summary>
     private Task CleanAsync(CleanupMode mode) => RunAsync(() => Strings.Busy_Cleaning, async ct =>

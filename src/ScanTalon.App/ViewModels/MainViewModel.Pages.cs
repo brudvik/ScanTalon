@@ -164,7 +164,7 @@ public sealed partial class MainViewModel
     /// </summary>
     /// <remarks>
     /// Existing page view models are reused and moved; new pages get a new one; a page whose image
-    /// was replaced (straightened) gets a fresh one, because it loads its image once. The newest
+    /// was replaced (straightened, cleaned up) loads the new image into its view model. The newest
     /// added page is selected, so the user follows the scan as pages arrive.
     /// </remarks>
     private async Task RefreshDocumentAsync()
@@ -176,15 +176,8 @@ public sealed partial class MainViewModel
         for (var i = 0; i < document.Pages.Count; i++)
         {
             var dto = document.Pages[i];
-            if (existing.TryGetValue(dto.Id, out var vm) && vm.ImagePath != dto.ImagePath)
-            {
-                // Replacing the item clears the list's selection, so restore it.
-                var wasSelected = SelectedPage == vm;
-                var replacement = new PageViewModel(dto.Id, dto.ImagePath) { IsSelected = vm.IsSelected };
-                Pages[Pages.IndexOf(vm)] = replacement;
-                vm = replacement;
-                if (wasSelected) SelectedPage = vm;
-            }
+            // A new image (straightened, cleaned up, undone) is loaded into the same view model, so the selection stays.
+            if (existing.TryGetValue(dto.Id, out var vm) && vm.ImagePath != dto.ImagePath) vm.ReplaceImage(dto.ImagePath);
             if (vm is null)
             {
                 vm = new PageViewModel(dto.Id, dto.ImagePath);

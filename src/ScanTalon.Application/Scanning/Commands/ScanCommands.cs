@@ -64,6 +64,7 @@ internal sealed class ScanCommandHandlers(
     IPageStore store,
     IDocumentSession session,
     PagePostProcessor postProcessor,
+    DocumentHistory history,
     IPublisher publisher) :
     IRequestHandler<ScanPagesCommand, ScanResult>,
     IRequestHandler<ScanDuplexFrontsCommand, ScanResult>,
@@ -172,6 +173,8 @@ internal sealed class ScanCommandHandlers(
             await foreach (var page in ScanToStoreAsync(request.Scanner, request.Settings, cancellationToken))
             {
                 backs.Add(page);
+                // Turn before reading which way up it is, so "turn pages upright" sees the back as it will be shown.
+                if (request.RotateBacks180) page.Rotate(180);
                 // Straighten now, while the page is not yet shared; blank removal waits for the merge.
                 var result = await postProcessor.ProcessAsync(page, options with { RemoveBlankPages = false }, allowRemove: false, cancellationToken);
                 if (result.Straightened) straightened++;
@@ -187,7 +190,7 @@ internal sealed class ScanCommandHandlers(
         DuplexMismatch? mismatch;
         try
         {
-            lock (session.Lock) mismatch = session.Document.MergeDuplexBacks(backs, backsAreReversed: true, request.RotateBacks180);
+            lock (session.Lock) mismatch = session.Document.MergeDuplexBacks(backs, backsAreReversed: true, rotateBacks180: false);
         }
         catch
         {
@@ -242,7 +245,7 @@ internal sealed class ScanCommandHandlers(
 
             if (!(await postProcessor.AnalyzeAsync(page, cancellationToken)).IsBlank) continue;
             lock (session.Lock) session.Document.Remove(id);
-            store.Delete(page.ImagePath);
+            history.Release(page.ImagePath); // undo can bring the page back, so its image stays while a state shows it
             removed++;
         }
         return removed;

@@ -36,6 +36,17 @@ public class CleanupTests
     }
 
     [Fact]
+    public void Black_and_white_keeps_a_large_dark_area_solid()
+    {
+        // A dark bar 60 px high: far wider than the neighbourhood, so only its own darkness keeps it black.
+        var page = GreyPage(200, 200, (_, y) => y is >= 40 and < 100 ? 80 : 230);
+        ImageCleaner.BlackAndWhite(page, 200, 200, 150);
+
+        Assert.Equal(0, Grey(page, 200, 100, 70)); // the middle of the bar
+        Assert.Equal(255, Grey(page, 200, 100, 150));
+    }
+
+    [Fact]
     public void Black_and_white_keeps_text_on_a_shadow_and_clears_the_shadow()
     {
         // The left half of the page lies in a shadow (100) that is darker than the ink on white elsewhere would be.

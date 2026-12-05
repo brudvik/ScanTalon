@@ -23,12 +23,31 @@ public partial class PagesPanel : UserControl
     public PagesPanel()
     {
         InitializeComponent();
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is MainViewModel old) old.SelectAllRequested -= SelectAll;
+            if (e.NewValue is MainViewModel vm) vm.SelectAllRequested += SelectAll;
+        };
     }
+
+    /// <summary>Edit -> Select all pages: the list does it, so its own selection stays the one that counts.</summary>
+    private void SelectAll(object? sender, EventArgs e) => PageList.SelectAll();
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 
     /// <summary>Click, Ctrl/Shift-click or Ctrl+A changed which pages are selected: the commands follow.</summary>
-    private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e) => ViewModel?.OnPageSelectionChanged();
+    /// <remarks>
+    /// The list's <see cref="ListBox.SelectedItems"/> is copied to the page view models here instead of
+    /// binding each item's IsSelected: the list only makes items for the pages in view, so a binding
+    /// would miss pages selected by Shift-click or Ctrl+A further down.
+    /// </remarks>
+    private void PageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ViewModel is not { } vm) return;
+        var selected = PageList.SelectedItems.Cast<PageViewModel>().ToHashSet();
+        foreach (var page in vm.Pages) page.IsSelected = selected.Contains(page);
+        vm.OnPageSelectionChanged();
+    }
 
     /// <summary>Ctrl+Up/Down move the selected page.</summary>
     private void PageList_PreviewKeyDown(object sender, KeyEventArgs e)

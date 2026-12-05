@@ -38,8 +38,20 @@ public sealed partial class PageViewModel : ObservableObject
     /// <summary>The page's id in the document.</summary>
     public Guid Id { get; }
 
-    /// <summary>The image file this view model shows.</summary>
-    public string ImagePath { get; }
+    /// <summary>The image file this view model shows; changes when the page is straightened or cleaned up.</summary>
+    public string ImagePath { get; private set; }
+
+    /// <summary>
+    /// Shows a new image for the same page (straightened, cleaned up, undone). The view model stays, so
+    /// the list keeps its selection, including several selected pages.
+    /// </summary>
+    /// <param name="imagePath">The page's new image file.</param>
+    public void ReplaceImage(string imagePath)
+    {
+        ImagePath = imagePath;
+        _ = LoadThumbnailAsync();
+        if (_largeRequested) _ = LoadLargeAsync();
+    }
 
     /// <summary>Small image for the list; null until decoded (or when the file cannot be read).</summary>
     [ObservableProperty]
@@ -69,17 +81,29 @@ public sealed partial class PageViewModel : ObservableObject
     public partial int Rotation { get; set; }
 
     /// <summary>
-    /// Selected in the page list (Ctrl/Shift-click selects several). Bound to the list item, so the
-    /// selection survives when the list is refreshed and a page gets a new view model.
+    /// Selected in the page list (Ctrl/Shift-click selects several). Copied from the list's selection
+    /// whenever it changes (see PagesPanel), so the view model knows it without asking the list.
     /// </summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 
     partial void OnThumbnailChanged(BitmapImage? value) => OnPropertyChanged(nameof(Large));
 
-    private async Task LoadThumbnailAsync() => Thumbnail = await Task.Run(() => Load(ImagePath, ThumbnailWidth));
+    /// <summary>Loads the thumbnail; a load for an image that was replaced meanwhile is dropped.</summary>
+    private async Task LoadThumbnailAsync()
+    {
+        var path = ImagePath;
+        var image = await Task.Run(() => Load(path, ThumbnailWidth));
+        if (path == ImagePath) Thumbnail = image;
+    }
 
-    private async Task LoadLargeAsync() => Large = await Task.Run(() => Load(ImagePath, LargeWidth));
+    /// <summary>Loads the large image; a load for an image that was replaced meanwhile is dropped.</summary>
+    private async Task LoadLargeAsync()
+    {
+        var path = ImagePath;
+        var image = await Task.Run(() => Load(path, LargeWidth));
+        if (path == ImagePath) Large = image;
+    }
 
     /// <summary>Decodes <paramref name="path"/> at <paramref name="decodeWidth"/> pixels wide; null if it cannot be read.</summary>
     private static BitmapImage? Load(string path, int decodeWidth)

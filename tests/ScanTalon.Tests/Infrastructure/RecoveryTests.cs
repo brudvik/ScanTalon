@@ -99,6 +99,18 @@ public sealed class RecoveryTests : IDisposable
         Assert.Empty(Journal(second).FindRecoverable());
     }
 
+    [Fact]
+    public void Damaged_entries_are_skipped()
+    {
+        Directory.CreateDirectory(_root);
+        var folder = CrashedRun(("a.jpg", 0));
+        File.WriteAllText(Path.Combine(folder, DiskPageStore.JournalFileName),
+            """[null,{"File":null,"Resolution":300,"Rotation":0},{"File":"../x.jpg","Resolution":300,"Rotation":0},{"File":"a.jpg","Resolution":300,"Rotation":0}]""");
+        using var store = NewStore();
+
+        Assert.Equal(1, Assert.Single(Journal(store).FindRecoverable()).PageCount);
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
