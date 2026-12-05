@@ -8,12 +8,12 @@ namespace ScanTalon.Infrastructure;
 
 /// <summary>
 /// Registers the infrastructure implementations of the application's abstractions
-/// (scanner client and discovery, page storage, image analysis, OCR and PDF export).
+/// (scanner client and discovery for network and Windows scanners, page storage, image analysis, OCR and PDF export).
 /// </summary>
 public static class DependencyInjection
 {
     /// <summary>
-    /// Adds the eSCL scanner client, mDNS discovery, the disk page store, the Windows imaging and OCR
+    /// Adds the scanner clients (eSCL and WIA) and discovery, the disk page store, the Windows imaging and OCR
     /// services and the PDFsharp exporter to <paramref name="services"/>.
     /// </summary>
     /// <param name="services">The service collection of the host.</param>
@@ -36,8 +36,14 @@ public static class DependencyInjection
                 ServerCertificateCustomValidationCallback = (request, _, _, errors) => LocalCertificatePolicy.Accept(request.RequestUri, errors)
             });
 
-        services.AddSingleton<IScannerClient, EsclScannerClient>();
-        services.AddSingleton<IScannerDiscovery, EsclDiscovery>();
+        // Network scanners (eSCL) and scanners installed in Windows (WIA, e.g. USB) behind one client
+        // and one discovery; the router picks the implementation from the scanner's address.
+        services.AddSingleton<EsclScannerClient>();
+        services.AddSingleton<Wia.WiaScannerClient>();
+        services.AddSingleton<IScannerClient, ScannerClientRouter>();
+        services.AddSingleton<EsclDiscovery>();
+        services.AddSingleton<Wia.WiaDiscovery>();
+        services.AddSingleton<IScannerDiscovery, CombinedScannerDiscovery>();
         services.AddSingleton<IPageStore, DiskPageStore>();
         services.AddSingleton<IPdfExporter, PdfSharpExporter>();
         services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();

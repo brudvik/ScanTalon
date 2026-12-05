@@ -85,9 +85,15 @@ public sealed record ScannerStatus(ScannerState State, bool FeederLoaded, string
 
 /// <summary>A scanner found on the network or entered by the user.</summary>
 /// <param name="Name">Human-readable name, e.g. the <c>ty</c> (model) entry of the mDNS service record.</param>
-/// <param name="BaseUri">The eSCL root, e.g. <c>http://192.168.1.119/eSCL/</c>; request paths are relative to it.</param>
+/// <param name="BaseUri">
+/// The scanner's address: the eSCL root of a network scanner, e.g. <c>http://192.168.1.20/eSCL/</c>
+/// (request paths are relative to it), or a <c>wia://</c> address for a scanner installed in Windows.
+/// </param>
 public sealed record ScannerInfo(string Name, Uri BaseUri)
 {
-    /// <summary>The name with the host, so two scanners of the same model can be told apart in a list.</summary>
-    public override string ToString() => $"{Name} ({BaseUri.Host})";
+    /// <summary>
+    /// The name with the host for a network scanner, so two scanners of the same model can be told apart
+    /// in a list; just the name for a scanner installed in Windows, whose address has no meaningful host.
+    /// </summary>
+    public override string ToString() => BaseUri.Scheme is "http" or "https" ? $"{Name} ({BaseUri.Host})" : Name;
 }

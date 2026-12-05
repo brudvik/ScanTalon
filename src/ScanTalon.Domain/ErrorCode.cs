@@ -82,6 +82,12 @@ public enum ErrorCode
     /// <summary>The scanner accepted the connection but did not answer in time. Argument {0}: host.</summary>
     ScannerNoAnswer,
 
+    /// <summary>
+    /// A scanner reached through its Windows driver (USB, or a network scanner installed in Windows) is
+    /// switched off, unplugged or no longer installed.
+    /// </summary>
+    ScannerDisconnected,
+
     // ── Text recognition ───────────────────────────────────────────────────
 
     /// <summary>The Windows OCR language pack is not installed. Argument {0}: the language tag.</summary>

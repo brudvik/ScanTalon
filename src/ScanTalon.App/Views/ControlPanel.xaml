@@ -33,8 +33,15 @@
                             <DataTemplate>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding BaseUri.Host}" FontSize="11"
-                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <TextBlock FontSize="11"
+                                               Foreground="{DynamicResource TextFillColorTertiaryBrush}">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource ScannerConnection}">
+                                                <Binding Path="BaseUri" />
+                                                <Binding Source="{x:Static loc:Localizer.Instance}" Path="Culture" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>

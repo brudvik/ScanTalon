@@ -5,6 +5,7 @@ using ScanTalon.App.Localization;
 using ScanTalon.App.Services;
 using ScanTalon.Domain.Scanning;
 using ScanTalon.Infrastructure.Escl;
+using ScanTalon.Infrastructure.Wia;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -95,7 +96,8 @@ public sealed partial class MainViewModel : ObservableObject,
         await RefreshDocumentAsync();
         await LoadOcrLanguagesAsync();
 
-        if (_settings.ScannerAddress is not null && ScannerAddress.TryParse(_settings.ScannerAddress, out var saved))
+        // A network scanner is remembered by its eSCL address, a Windows scanner by its wia: address.
+        if (WiaAddress.TryParse(_settings.ScannerAddress, out var saved) || ScannerAddress.TryParse(_settings.ScannerAddress, out saved))
         {
             var known = new ScannerInfo(_settings.ScannerName ?? saved.Host, saved);
             Scanners.Add(known);

@@ -3,11 +3,20 @@ using ScanTalon.Domain.Scanning;
 
 namespace ScanTalon.Application.Abstractions;
 
-/// <summary>Talks to one network scanner over eSCL (AirScan).</summary>
+/// <summary>
+/// Talks to scanners: network scanners over eSCL (AirScan), and scanners installed in Windows through
+/// WIA (USB scanners). The scanner's address (<see cref="ScannerInfo.BaseUri"/>) says which.
+/// </summary>
 /// <remarks>
+/// <para>
+/// The method documentation describes the eSCL resources, which the app was modelled on; the WIA
+/// implementation provides the same information from the Windows scanner service.
+/// </para>
+/// <para>
 /// Failures the user can act on (scanner unreachable, busy, feeder empty, settings refused, …) are
 /// thrown as <see cref="ScanTalon.Domain.DomainException"/>; anything else is a bug or an unexpected
 /// condition and surfaces as an ordinary exception.
+/// </para>
 /// </remarks>
 public interface IScannerClient
 {
@@ -41,10 +50,13 @@ public interface IScannerClient
     IAsyncEnumerable<byte[]> ScanAsync(Uri scanner, ScanSettings settings, CancellationToken cancellationToken);
 }
 
-/// <summary>Finds eSCL scanners on the local network.</summary>
+/// <summary>Finds scanners: on the local network (eSCL) and installed in Windows (WIA).</summary>
 public interface IScannerDiscovery
 {
-    /// <summary>Looks for scanners advertising the eSCL service over mDNS (Bonjour, <c>_uscan._tcp</c>).</summary>
+    /// <summary>
+    /// Looks for scanners advertising eSCL over mDNS (Bonjour, <c>_uscan._tcp</c> and <c>_uscans._tcp</c>)
+    /// and lists the scanners installed in Windows.
+    /// </summary>
     /// <param name="timeout">How long to listen for answers.</param>
     /// <param name="cancellationToken">Stops the search early.</param>
     /// <returns>The scanners found, without duplicates; empty when none answered.</returns>

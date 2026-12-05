@@ -34,7 +34,7 @@
   <data name="Status_FeederEmpty" xml:space="preserve"><value>feeder is empty</value></data>
   <data name="Msg_ScannerNotFound_Title" xml:space="preserve"><value>Scanner not found</value></data>
   <data name="Msg_NoScanners_Title" xml:space="preserve"><value>No scanners found</value></data>
-  <data name="Msg_NoScanners" xml:space="preserve"><value>Check that the printer is on the same network, or enter its IP address under “Add by address”.</value></data>
+  <data name="Msg_NoScanners" xml:space="preserve"><value>Check that the scanner is switched on, and that it is on the same network or connected to this PC with USB. A network scanner can also be added by its IP address under “Add by address”.</value></data>
   <data name="Msg_InvalidAddress_Title" xml:space="preserve"><value>Invalid address</value></data>
   <data name="Msg_InvalidAddress" xml:space="preserve"><value>Enter the printer's IP address or name, for example 192.168.1.119.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
@@ -219,4 +219,6 @@
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Two-sided</value></data>
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Scanning both sides from the document feeder …</value></data>
+  <data name="Scanner_ViaWindows" xml:space="preserve"><value>Windows scanner driver</value></data>
+  <data name="Error_ScannerDisconnected" xml:space="preserve"><value>The scanner is not available. Check that it is switched on and connected to this PC.</value></data>
 </root>

@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using ScanTalon.App.Resources;
 using ScanTalon.App.ViewModels;
+using ScanTalon.Infrastructure.Wia;
 
 namespace ScanTalon.App.Converters;
 
@@ -58,6 +60,31 @@ public sealed class OptionTextConverter : IMultiValueConverter
     /// <inheritdoc />
     public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) =>
         values.Length > 0 && values[0] is IOption option ? option.Text : values.FirstOrDefault()?.ToString() ?? "";
+
+    /// <summary>Not supported: the text is display only.</summary>
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>
+/// How a scanner in the list is reached, shown under its name: the host of a network scanner
+/// ("192.168.1.20", with "· HTTPS" when it is reached over HTTPS), or "Windows scanner driver" for a
+/// scanner installed in Windows (USB).
+/// </summary>
+/// <remarks>
+/// A multi-binding like <see cref="OptionTextConverter"/>: the second value is the current culture,
+/// which makes the text follow a language change.
+/// </remarks>
+public sealed class ScannerConnectionConverter : IMultiValueConverter
+{
+    /// <inheritdoc />
+    public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) => values.FirstOrDefault() switch
+    {
+        Uri uri when WiaAddress.IsWia(uri) => Strings.Scanner_ViaWindows,
+        Uri { Scheme: "https" } uri => $"{uri.Host} · HTTPS",
+        Uri uri => uri.Host,
+        _ => ""
+    };
 
     /// <summary>Not supported: the text is display only.</summary>
     public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>

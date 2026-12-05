@@ -24,6 +24,7 @@
             <conv:NullToVisibilityConverter x:Key="NullToCollapsed" />
             <conv:NullToVisibilityConverter x:Key="NotNullToCollapsed" Invert="True" />
             <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:ScannerConnectionConverter x:Key="ScannerConnection" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

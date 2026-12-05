@@ -34,7 +34,7 @@
   <data name="Status_FeederEmpty" xml:space="preserve"><value>materen er tom</value></data>
   <data name="Msg_ScannerNotFound_Title" xml:space="preserve"><value>Fant ikke skanneren</value></data>
   <data name="Msg_NoScanners_Title" xml:space="preserve"><value>Fant ingen skannere</value></data>
-  <data name="Msg_NoScanners" xml:space="preserve"><value>Sjekk at skriveren er på samme nettverk, eller skriv inn IP-adressen under «Legg til med adresse».</value></data>
+  <data name="Msg_NoScanners" xml:space="preserve"><value>Sjekk at skanneren er slått på, og at den er på samme nettverk eller koblet til denne PC-en med USB. En nettverksskanner kan også legges til med IP-adressen under «Legg til med adresse».</value></data>
   <data name="Msg_InvalidAddress_Title" xml:space="preserve"><value>Ugyldig adresse</value></data>
   <data name="Msg_InvalidAddress" xml:space="preserve"><value>Skriv inn IP-adressen eller navnet til skriveren, for eksempel 192.168.1.119.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Innstillinger</value></data>
@@ -219,4 +219,6 @@
   <data name="Common_Close" xml:space="preserve"><value>Lukk</value></data>
   <data name="Duplex_ToggleOnePass" xml:space="preserve"><value>Tosidig</value></data>
   <data name="Busy_ScanDuplex" xml:space="preserve"><value>Skanner begge sider fra dokumentmateren …</value></data>
+  <data name="Scanner_ViaWindows" xml:space="preserve"><value>Windows-skannerdriver</value></data>
+  <data name="Error_ScannerDisconnected" xml:space="preserve"><value>Skanneren er ikke tilgjengelig. Sjekk at den er slått på og koblet til denne PC-en.</value></data>
 </root>

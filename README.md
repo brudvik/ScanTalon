@@ -1,13 +1,15 @@
 # ScanTalon
 
 A simple scanning app for Windows that talks directly to network scanners over **eSCL**
-(the protocol behind AirScan/Mopria). It needs no vendor driver, WIA or TWAIN.
+(the protocol behind AirScan/Mopria), without any vendor driver. USB scanners and other scanners
+installed in Windows work too, through the Windows scanner service (WIA).
 Built and tested against a current multifunction printer, and it should work with most recent network scanners.
 
 ## Features
 
 - Finds scanners on the network automatically, over HTTP and HTTPS (mDNS `_uscan._tcp` and `_uscans._tcp`), or add one by
   IP address. Self-signed scanner certificates are accepted for local addresses only.
+- **USB scanners** and other scanners installed in Windows (WIA) are listed next to the network scanners
 - Glass (up to 1200 dpi) and document feeder (up to 35 sheets, max 300 dpi)
 - **Preview with cropping**: a quick 75 dpi scan of the glass; drag to mark the area
 - **Two-sided with the feeder**: in one pass when the feeder can scan both sides; otherwise scan the fronts, turn the
@@ -43,7 +45,7 @@ language packs (Settings → Time & language → Language); Norwegian is picked 
 src/
   ScanTalon.Domain          Document and pages (ScanDocument), scan settings, duplex merge, error codes
   ScanTalon.Application     CQRS with MediatR: commands, queries, notifications, logging pipeline
-  ScanTalon.Infrastructure  eSCL client, mDNS discovery, page store on disk, PDF (PDFsharp),
+  ScanTalon.Infrastructure  eSCL client and mDNS discovery, WIA client (Windows scanners), page store on disk, PDF (PDFsharp),
                             image analysis (blank page, skew, rotation), OCR (Windows.Media.Ocr)
   ScanTalon.App             WPF + WPF-UI (Fluent/Mica), MVVM with CommunityToolkit.Mvvm, localization
 tests/
