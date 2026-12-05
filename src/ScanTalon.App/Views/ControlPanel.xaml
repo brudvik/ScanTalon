@@ -130,6 +130,9 @@
                     <ui:ToggleSwitch Margin="0,10,0,0" Content="{loc:Tr Post_CutOutPhotos}" IsChecked="{Binding CutOutPhotos}"
                                      ToolTip="{loc:Tr Post_CutOutPhotos_Tooltip}"
                                      Visibility="{Binding IsFeeder, Converter={StaticResource InverseBoolToVisibility}}" />
+                    <ui:ToggleSwitch Margin="0,10,0,0" Content="{loc:Tr Post_TurnUpright}" IsChecked="{Binding TurnUpright}"
+                                     IsEnabled="{Binding HasOcr}" ToolTip="{loc:Tr Post_TurnUpright_Tooltip}"
+                                     ToolTipService.ShowOnDisabled="True" />
                     <ui:ToggleSwitch Margin="0,10,0,0" Content="{loc:Tr Post_Searchable}" IsChecked="{Binding SearchablePdf}"
                                      IsEnabled="{Binding CanMakeSearchable}" ToolTip="{loc:Tr Post_Searchable_Tooltip}"
                                      ToolTipService.ShowOnDisabled="True" />

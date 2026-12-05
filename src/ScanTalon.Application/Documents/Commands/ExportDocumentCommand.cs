@@ -45,7 +45,10 @@ public enum ExportStage
     ReadingText,
 
     /// <summary>Looking for separator sheets to split the stack at.</summary>
-    FindingSeparators
+    FindingSeparators,
+
+    /// <summary>Reading a page to see which way up it is (see <see cref="TurnUprightCommand"/>).</summary>
+    TurningUpright
 }
 
 /// <summary>Published per page while a save does slow work (text recognition, looking for separator sheets).</summary>

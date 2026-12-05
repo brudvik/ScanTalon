@@ -163,6 +163,14 @@ public interface ITextRecognizer
     /// <see cref="ScanTalon.Domain.ErrorCode.OcrLanguageMissing"/> when the language pack is not installed.
     /// </exception>
     Task<RecognizedText> RecognizeAsync(string imagePath, int rotation, string languageTag, CancellationToken cancellationToken);
+
+    /// <summary>How far a page must be turned for its text to read upright.</summary>
+    /// <param name="imagePath">The page's image file.</param>
+    /// <param name="rotation">The page's current rotation (0/90/180/270).</param>
+    /// <param name="languageTag">The <see cref="OcrLanguage.Tag"/> to read with.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>Degrees clockwise to add (0, 90, 180 or 270); 0 when the page has too little text to tell.</returns>
+    Task<int> FindUprightTurnAsync(string imagePath, int rotation, string languageTag, CancellationToken cancellationToken);
 }
 
 /// <summary>The document currently being built. Access it through <see cref="Lock"/>.</summary>

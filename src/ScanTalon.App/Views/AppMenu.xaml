@@ -59,6 +59,7 @@
             <MenuItem Header="{loc:Tr Menu_RotateAll}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding RotateAllCommand}" />
             <MenuItem Header="{loc:Tr Menu_Straighten}" Icon="{ui:SymbolIcon Wand24}" Command="{Binding StraightenPageCommand}" />
             <MenuItem Header="{loc:Tr Menu_CropPhotos}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding CropPhotosCommand}" />
+            <MenuItem Header="{loc:Tr Menu_TurnUpright}" Icon="{ui:SymbolIcon TextDirectionRotate90Right24}" Command="{Binding TurnPagesUprightCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_MoveUp}" Icon="{ui:SymbolIcon ArrowUp24}" InputGestureText="Ctrl+↑"
                       Command="{Binding MoveUpCommand}" />

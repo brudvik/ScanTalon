@@ -45,7 +45,7 @@ public sealed partial class MainViewModel
             : () => Strings.Busy_Scan;
         return RunAsync(busy, async ct =>
         {
-            var command = new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions(), RotateBacks180);
+            var command = new ScanPagesCommand(SelectedScanner!.BaseUri, BuildSettings(), CurrentScanOptions(), RotateBacks180 && !TurnsUpright);
             var before = await PagesBeforeGlassScanAsync(ct);
             var result = await _mediator.Send(command, ct);
             CloseInfo();
@@ -74,7 +74,7 @@ public sealed partial class MainViewModel
     private Task ScanBacksAsync() => RunAsync(() => Strings.Busy_ScanBacks, async ct =>
     {
         var result = await _mediator.Send(
-            new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180, CurrentScanOptions()), ct);
+            new ScanDuplexBacksCommand(SelectedScanner!.BaseUri, BuildSettings(), RotateBacks180 && !TurnsUpright, CurrentScanOptions()), ct);
         var summary = PostProcessingSummary(result);
         if (result.Mismatch is { } mismatch)
         {

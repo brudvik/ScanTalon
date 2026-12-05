@@ -321,4 +321,16 @@
   <data name="Recovery_Discard" xml:space="preserve"><value>Slett dem</value></data>
   <data name="Recovery_Done_Title" xml:space="preserve"><value>Sider hentet tilbake</value></data>
   <data name="Recovery_Done" xml:space="preserve"><value>{0} ble lagt til i dokumentet.</value></data>
+  <data name="Post_TurnUpright" xml:space="preserve"><value>Snu sider riktig vei</value></data>
+  <data name="Post_TurnUpright_Tooltip" xml:space="preserve"><value>Leser teksten på hver skannede side og snur sider som ligger opp-ned eller på siden. Tar et øyeblikk per side. Krever et tekstgjenkjenningsspråk i Windows.</value></data>
+  <data name="Menu_TurnUpright" xml:space="preserve"><value>S_nu sider riktig vei</value></data>
+  <data name="Ribbon_TurnUpright" xml:space="preserve"><value>Snu riktig vei</value></data>
+  <data name="Tip_TurnUpright" xml:space="preserve"><value>Snu sider der teksten ligger opp-ned eller på siden</value></data>
+  <data name="Busy_TurningUpright" xml:space="preserve"><value>Sjekker hvilken vei sidene ligger …</value></data>
+  <data name="Busy_TurningUprightPage" xml:space="preserve"><value>Sjekker retningen: side {0} av {1} …</value></data>
+  <data name="Msg_AllUpright_Title" xml:space="preserve"><value>Alle sidene ligger riktig vei</value></data>
+  <data name="Msg_AllUpright" xml:space="preserve"><value>Ingen sider måtte snus. Sider med lite tekst blir som de er.</value></data>
+  <data name="Msg_TurnedUpright_Title" xml:space="preserve"><value>Sider snudd</value></data>
+  <data name="Msg_TurnedUpright_One" xml:space="preserve"><value>1 side ble snudd så teksten leses riktig vei.</value></data>
+  <data name="Msg_TurnedUpright_Many" xml:space="preserve"><value>{0} sider ble snudd så teksten leses riktig vei.</value></data>
 </root>

@@ -112,6 +112,48 @@ internal sealed class WindowsTextRecognizer : ITextRecognizer
         }
     }
 
+    /// <summary>The largest side used to find the reading direction: enough to read body text, and quick.</summary>
+    private const int OrientationSide = 1600;
+
+    /// <summary>Fewer well-formed words than this, and the page is left as it is: too little text to judge.</summary>
+    private const int MinWords = 6;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The page is read the way it is shown and turned half a turn; only when neither gives text are the
+    /// quarter turns tried. Text read the wrong way round comes out as few words, mostly not words at all,
+    /// so the direction with clearly the most real words wins. It must beat the others by half again,
+    /// or the page is left alone: turning a page wrongly is worse than not turning it.
+    /// </remarks>
+    public async Task<int> FindUprightTurnAsync(string imagePath, int rotation, string languageTag, CancellationToken cancellationToken)
+    {
+        var engine = _engines.GetOrAdd(languageTag, tag =>
+            OcrEngine.TryCreateFromLanguage(new Language(tag))
+            ?? throw new DomainException(ErrorCode.OcrLanguageMissing, tag));
+
+        var scores = new Dictionary<int, int>();
+        foreach (var turn in new[] { 0, 180 })
+            scores[turn] = await ScoreAsync(engine, imagePath, (rotation + turn) % 360, cancellationToken);
+        if (scores.Values.Max() < MinWords)
+            foreach (var turn in new[] { 90, 270 })
+                scores[turn] = await ScoreAsync(engine, imagePath, (rotation + turn) % 360, cancellationToken);
+
+        var ranked = scores.OrderByDescending(s => s.Value).ToList();
+        var best = ranked[0];
+        return best.Value >= MinWords && best.Value >= ranked[1].Value * 1.5 ? best.Key : 0;
+    }
+
+    /// <summary>The number of real-looking words (three or more letters, nothing else) read at <paramref name="rotation"/>.</summary>
+    private static async Task<int> ScoreAsync(OcrEngine engine, string imagePath, int rotation, CancellationToken cancellationToken)
+    {
+        var (bitmap, _) = await WindowsImageCodec.LoadForOcrAsync(imagePath, rotation, OrientationSide, cancellationToken);
+        using (bitmap)
+        {
+            var result = await engine.RecognizeAsync(bitmap).AsTask(cancellationToken);
+            return result.Lines.SelectMany(l => l.Words).Count(w => w.Text.Length >= 3 && w.Text.All(char.IsLetter));
+        }
+    }
+
     /// <summary>Upper-cases the first letter, using the current culture's casing rules.</summary>
     private static string Capitalize(string name) =>
         name.Length == 0 ? name : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];

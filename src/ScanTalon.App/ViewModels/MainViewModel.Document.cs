@@ -181,7 +181,12 @@ public sealed partial class MainViewModel
     public void Receive(ExportProgressMessage message)
     {
         if (!IsBusy || _cts?.IsCancellationRequested == true) return;
-        var text = message.Stage == ExportStage.FindingSeparators ? Strings.Busy_FindingSeparators : Strings.Busy_ReadingTextPage;
+        var text = message.Stage switch
+        {
+            ExportStage.FindingSeparators => Strings.Busy_FindingSeparators,
+            ExportStage.TurningUpright => Strings.Busy_TurningUprightPage,
+            _ => Strings.Busy_ReadingTextPage
+        };
         SetBusyText(() => Text.Format(text, message.Page, message.PageCount));
     }
 }

@@ -46,6 +46,9 @@ public sealed class AppSettings
     /// <summary>Remove blank pages when scanning from the feeder. Off by default, so nothing disappears unasked.</summary>
     public bool RemoveBlankPages { get; set; }
 
+    /// <summary>Turn pages whose text lies upside down or sideways. Off by default (it reads every page).</summary>
+    public bool TurnUpright { get; set; }
+
     /// <summary>Cut the photos on a glass scan out as separate pages. Off by default.</summary>
     public bool CutOutPhotos { get; set; }
 

@@ -179,6 +179,7 @@ public sealed partial class MainViewModel
         SaveAsCommand.NotifyCanExecuteChanged();
         AppendToPdfCommand.NotifyCanExecuteChanged();
         CropPhotosCommand.NotifyCanExecuteChanged();
+        TurnPagesUprightCommand.NotifyCanExecuteChanged();
         _ = UpdateSizeEstimateAsync();
         RotateAllCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();

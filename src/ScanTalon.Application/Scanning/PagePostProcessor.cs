@@ -23,6 +23,7 @@ internal sealed class PagePostProcessor(
     IPageStore store,
     IDocumentSession session,
     DocumentHistory history,
+    ITextRecognizer recognizer,
     ILogger<PagePostProcessor> logger)
 {
     /// <summary>Analyses the page's image for blankness and skew.</summary>
@@ -68,14 +69,18 @@ internal sealed class PagePostProcessor(
 
     /// <summary>Applies <paramref name="options"/> to a page that just came from the scanner.</summary>
     /// <param name="page">The new page, not yet in the document.</param>
-    /// <param name="options">Whether to remove blank pages and to straighten.</param>
+    /// <param name="options">Whether to remove blank pages, to straighten and to turn upright.</param>
     /// <param name="allowRemove">False for the glass: a page put there is always wanted. Also false for duplex passes, whose blank pages are removed only after merging.</param>
     /// <param name="cancellationToken">Cancels the analysis or rotation.</param>
-    /// <returns>What happened; when <see cref="PostProcessResult.Removed"/> the page's image is already deleted.</returns>
+    /// <returns>
+    /// What happened; when <see cref="PostProcessResult.Removed"/> the page's image is already deleted.
+    /// A page turned upright counts as straightened.
+    /// </returns>
     public async Task<PostProcessResult> ProcessAsync(ScannedPage page, ScanOptions options, bool allowRemove, CancellationToken cancellationToken)
     {
         // Skip the (slow) analysis entirely when nothing would use it.
-        if (!options.Straighten && !(options.RemoveBlankPages && allowRemove)) return PostProcessResult.Unchanged;
+        if (!options.Straighten && !(options.RemoveBlankPages && allowRemove))
+            return new PostProcessResult(false, await TurnUprightAsync(page, options.UprightLanguage, cancellationToken));
 
         var analysis = await AnalyzeAsync(page, cancellationToken);
         if (analysis.IsBlank && options.RemoveBlankPages && allowRemove)
@@ -85,7 +90,26 @@ internal sealed class PagePostProcessor(
         }
 
         var straightened = options.Straighten && await StraightenAsync(page, analysis, cancellationToken) != 0;
-        return new PostProcessResult(Removed: false, straightened);
+        // A blank page has no text to read the direction from.
+        var turned = !analysis.IsBlank && await TurnUprightAsync(page, options.UprightLanguage, cancellationToken);
+        return new PostProcessResult(Removed: false, straightened || turned);
+    }
+
+    /// <summary>Turns the page by quarter turns so its text reads upright; lossless, only the rotation changes.</summary>
+    /// <param name="page">The page; under the lock when it is already in the document.</param>
+    /// <param name="language">The OCR language to read with; null does nothing.</param>
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <returns>True when the page was turned.</returns>
+    public async Task<bool> TurnUprightAsync(ScannedPage page, string? language, CancellationToken cancellationToken)
+    {
+        if (language is null) return false;
+        int rotation;
+        lock (session.Lock) rotation = page.Rotation;
+        var turn = await recognizer.FindUprightTurnAsync(page.ImagePath, rotation, language, cancellationToken);
+        if (turn == 0) return false;
+        lock (session.Lock) page.Rotate(turn);
+        logger.LogInformation("Page turned {Degrees}° to read upright", turn);
+        return true;
     }
 }
 

@@ -321,4 +321,16 @@
   <data name="Recovery_Discard" xml:space="preserve"><value>Delete them</value></data>
   <data name="Recovery_Done_Title" xml:space="preserve"><value>Pages restored</value></data>
   <data name="Recovery_Done" xml:space="preserve"><value>{0} were added to the document.</value></data>
+  <data name="Post_TurnUpright" xml:space="preserve"><value>Turn pages upright</value></data>
+  <data name="Post_TurnUpright_Tooltip" xml:space="preserve"><value>Reads the text on every scanned page and turns pages that lie upside down or sideways. Takes a moment per page. Needs a text recognition language in Windows.</value></data>
+  <data name="Menu_TurnUpright" xml:space="preserve"><value>Turn pages _upright</value></data>
+  <data name="Ribbon_TurnUpright" xml:space="preserve"><value>Turn upright</value></data>
+  <data name="Tip_TurnUpright" xml:space="preserve"><value>Turn pages whose text lies upside down or sideways</value></data>
+  <data name="Busy_TurningUpright" xml:space="preserve"><value>Checking which way up the pages are …</value></data>
+  <data name="Busy_TurningUprightPage" xml:space="preserve"><value>Checking which way up: page {0} of {1} …</value></data>
+  <data name="Msg_AllUpright_Title" xml:space="preserve"><value>All pages are upright</value></data>
+  <data name="Msg_AllUpright" xml:space="preserve"><value>No page needed turning. Pages with little text are left as they are.</value></data>
+  <data name="Msg_TurnedUpright_Title" xml:space="preserve"><value>Pages turned</value></data>
+  <data name="Msg_TurnedUpright_One" xml:space="preserve"><value>1 page was turned so its text reads upright.</value></data>
+  <data name="Msg_TurnedUpright_Many" xml:space="preserve"><value>{0} pages were turned so their text reads upright.</value></data>
 </root>

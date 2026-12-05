@@ -41,8 +41,8 @@ public sealed partial class MainViewModel
     /// <summary>True when Windows can recognise text in at least one language.</summary>
     public bool HasOcr => OcrLanguages.Count > 0;
 
-    /// <summary>The language choice is only worth showing when there is more than one.</summary>
-    public bool ShowOcrLanguage => SearchablePdf && OcrLanguages.Count > 1;
+    /// <summary>The language choice is only worth showing when text is read (searchable PDF or turning upright) and there is more than one.</summary>
+    public bool ShowOcrLanguage => (SearchablePdf || TurnUpright) && OcrLanguages.Count > 1;
 
     partial void OnStraightenChanged(bool value) => _settings.Straighten = value;
 
@@ -77,6 +77,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(HasOcr));
         OnPropertyChanged(nameof(CanMakeSearchable));
         OnPropertyChanged(nameof(ShowOcrLanguage));
+        TurnPagesUprightCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>The post-processing to apply to the next scan.</summary>
@@ -88,7 +89,8 @@ public sealed partial class MainViewModel
     private ScanOptions CurrentScanOptions() => new(
         // When the stack is split at blank pages, those pages are the separators and must be kept.
         RemoveBlankPages: RemoveBlankPages && IsFeeder && Split != SplitMode.BlankPages,
-        Straighten: Straighten && SelectedIntent?.Value != ScanIntent.Photo);
+        Straighten: Straighten && SelectedIntent?.Value != ScanIntent.Photo,
+        UprightLanguage: TurnsUpright ? SelectedOcrLanguage?.Tag : null);
 
     /// <summary>"2 blank pages removed, 1 page straightened.", or null when post-processing did nothing.</summary>
     private static string? PostProcessingSummary(ScanResult result)

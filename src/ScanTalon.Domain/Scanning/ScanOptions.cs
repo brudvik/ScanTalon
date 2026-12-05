@@ -6,7 +6,11 @@ namespace ScanTalon.Domain.Scanning;
 /// duplex blank pages are removed only after the backs are merged in, so the front/back pairs do not shift.
 /// </param>
 /// <param name="Straighten">Straighten pages that were fed in slightly skewed.</param>
-public sealed record ScanOptions(bool RemoveBlankPages = false, bool Straighten = false)
+/// <param name="UprightLanguage">
+/// Turn pages whose text lies upside down or sideways, judged by reading it in this OCR language; null
+/// to leave the pages as they come.
+/// </param>
+public sealed record ScanOptions(bool RemoveBlankPages = false, bool Straighten = false, string? UprightLanguage = null)
 {
     /// <summary>No post-processing: every page is kept exactly as the scanner delivered it.</summary>
     public static ScanOptions None { get; } = new();
