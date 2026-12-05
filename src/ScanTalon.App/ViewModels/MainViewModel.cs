@@ -48,6 +48,8 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Marking.cs</c> – cropping and erasing a marked part of a page.</item>
 ///   <item><c>MainViewModel.ScanToFolder.cs</c> – "Scan to folder" and the global shortcut.</item>
 ///   <item><c>MainViewModel.ScannerButton.cs</c> – starting a scan from the scanner's own panel.</item>
+///   <item><c>MainViewModel.Payment.cs</c> – correcting the document details, and copying them for payment.</item>
+///   <item><c>MainViewModel.Background.cs</c> – running in the notification area, and starting with Windows.</item>
 ///   <item><c>MainViewModel.Insights.cs</c> – reading the text ahead, and the document details.</item>
 ///   <item><c>MainViewModel.Archive.cs</c> – filing saved documents by the archive rules.</item>
 ///   <item><c>MainViewModel.MessageActions.cs</c> – "Undo" and "Try again" in the message bar.</item>
@@ -110,6 +112,8 @@ public sealed partial class MainViewModel : ObservableObject,
         PdfAuthor = _settings.PdfAuthor;
         UseGlobalShortcut = _settings.GlobalShortcut;
         UseArchiveRules = _settings.UseArchiveRules;
+        WriteDocumentFacts = _settings.WriteDocumentFacts;
+        LoadBackgroundOptions();
         // No scanner is chosen yet, so this offers nothing; choosing the scanner at start-up makes the offer.
         UseScannerButton = _settings.ScannerButton;
         LoadOutputSettings();

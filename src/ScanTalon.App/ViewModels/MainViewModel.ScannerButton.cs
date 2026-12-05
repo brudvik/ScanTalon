@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ScanTalon.App.Services;
+using ScanTalon.Application.Abstractions;
 using ScanTalon.App.Localization;
 using ScanTalon.App.Resources;
 using ScanTalon.Domain;
@@ -7,8 +10,28 @@ using Microsoft.Extensions.Logging;
 
 namespace ScanTalon.App.ViewModels;
 
+/// <summary>A profile in the "Profiles on the panel" menu: whether it gets an entry of its own on the scanner's panel.</summary>
+/// <param name="key">The profile's key (see <see cref="MainViewModel.ProfileKey"/>).</param>
+/// <param name="text">The profile's name as shown.</param>
+/// <param name="isOn">Whether it is on the panel now.</param>
+/// <param name="changed">Called when the user ticks or unticks it.</param>
+public sealed partial class PanelProfileChoice(string key, string text, bool isOn, Action<PanelProfileChoice> changed) : ObservableObject
+{
+    /// <summary>The profile's key.</summary>
+    public string Key { get; } = key;
+
+    /// <summary>The profile's name.</summary>
+    public string Text { get; } = text;
+
+    /// <summary>Whether the profile has an entry on the panel.</summary>
+    [ObservableProperty]
+    public partial bool IsOn { get; set; } = isOn;
+
+    partial void OnIsOnChanged(bool value) => changed(this);
+}
+
 // Starting a scan at the scanner: ScanTalon appears on the scanner's panel under "Scan to computer",
-// and picking it there runs "Scan to folder" here.
+// and picking it there runs "Scan to folder" here; chosen profiles get entries of their own.
 public sealed partial class MainViewModel
 {
     /// <summary>ScanTalon on the panel of the chosen scanner, or null when it is not offered there.</summary>
@@ -21,14 +44,49 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     public partial bool UseScannerButton { get; set; }
 
-    /// <summary>The name on the panel: the program, the computer and the user, so several computers (and users) are told apart.</summary>
-    private static string PanelName
+    /// <summary>The profiles, each with whether it has its own entry on the panel (the Scan menu lists them).</summary>
+    public ObservableCollection<PanelProfileChoice> PanelProfileChoices { get; } = [];
+
+    /// <summary>How a profile is remembered: a built-in one by its text key, so it survives a change of language.</summary>
+    internal static string ProfileKey(ScanProfile profile) => profile.NameKey ?? profile.Name;
+
+    /// <summary>
+    /// A name on the panel, with the computer and the user, so several computers (and users) are told
+    /// apart. Plain ASCII punctuation: scanner screens do not all have every character.
+    /// </summary>
+    private static string PanelName(string? profile)
     {
-        get
+        var name = profile is null
+            ? $"ScanTalon {Environment.MachineName} ({Environment.UserName})"
+            : $"{profile} - {Environment.MachineName} ({Environment.UserName})";
+        return name.Length <= 48 ? name : name[..48];
+    }
+
+    /// <summary>The entries: the plain one with the settings chosen in the app, then one per chosen profile.</summary>
+    private List<PanelDestination> PanelDestinations() =>
+    [
+        new("", PanelName(null)),
+        .. PanelProfileChoices.Where(c => c.IsOn).Select(c => new PanelDestination(c.Key, PanelName(c.Text)))
+    ];
+
+    /// <summary>Fills the menu from the profiles; called whenever the list of profiles is rebuilt.</summary>
+    private void RebuildPanelChoices()
+    {
+        PanelProfileChoices.Clear();
+        foreach (var option in Profiles.Where(p => p.Value is not null))
         {
-            var name = $"ScanTalon {Environment.MachineName} ({Environment.UserName})";
-            return name.Length <= 48 ? name : name[..48];
+            var key = ProfileKey(option.Value!);
+            PanelProfileChoices.Add(new PanelProfileChoice(key, option.Text, _settings.PanelProfiles.Contains(key), OnPanelProfileChanged));
         }
+        // A deleted profile leaves the panel too.
+        if (_settings.PanelProfiles.RemoveAll(k => PanelProfileChoices.All(c => c.Key != k)) > 0) _ = UpdatePanelOfferAsync();
+    }
+
+    private void OnPanelProfileChanged(PanelProfileChoice choice)
+    {
+        _settings.PanelProfiles.Remove(choice.Key);
+        if (choice.IsOn) _settings.PanelProfiles.Add(choice.Key);
+        _ = UpdatePanelOfferAsync();
     }
 
     partial void OnUseScannerButtonChanged(bool value)
@@ -52,7 +110,7 @@ public sealed partial class MainViewModel
             if (!UseScannerButton || SelectedScanner is not { } scanner || !ScannerAddress.TryParse(scanner.BaseUri.ToString(), out _)) return;
             try
             {
-                _panelOffer = await _scannerPanel.OfferAsync(scanner.BaseUri.Host, PanelName, OnPanelPressedAsync, CancellationToken.None);
+                _panelOffer = await _scannerPanel.OfferAsync(scanner.BaseUri.Host, PanelDestinations(), OnPanelPressedAsync, CancellationToken.None);
             }
             catch (DomainException ex)
             {
@@ -92,12 +150,33 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The user picked this computer on the scanner's panel (on a background thread): scan to the folder
-    /// as with Ctrl+Alt+S, after a moment for the scanner to finish showing its own screen.
+    /// The user picked one of this computer's entries on the scanner's panel (on a background thread):
+    /// scan to the folder as with Ctrl+Alt+S, after a moment for the scanner to finish showing its own
+    /// screen. A profile's entry scans with that profile, and the choices in the app are put back after.
     /// </summary>
-    private Task OnPanelPressedAsync() => System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
+    /// <param name="key">The entry's key: empty for the plain entry, else a profile's key.</param>
+    private Task OnPanelPressedAsync(string key) => System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
     {
         await Task.Delay(TimeSpan.FromSeconds(1));
-        await ScanToFolderFromShortcutAsync();
+        var profile = Profiles.Select(p => p.Value).FirstOrDefault(p => p is not null && ProfileKey(p) == key);
+        if (profile is null || IsBusy)
+        {
+            await ScanToFolderFromShortcutAsync();
+            return;
+        }
+
+        var before = CurrentAsProfile("");
+        var selectedBefore = SelectedProfile;
+        Apply(profile);
+        try
+        {
+            await ScanToFolderFromShortcutAsync();
+        }
+        finally
+        {
+            Apply(before);
+            SelectMatchingProfile();
+            if (selectedBefore?.Value is not null && SelectedProfile != selectedBefore && Profiles.Contains(selectedBefore)) SelectedProfile = selectedBefore;
+        }
     }).Task.Unwrap();
 }

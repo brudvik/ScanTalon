@@ -99,7 +99,9 @@ public sealed partial class MainViewModel
         // The text is read for the name whenever the pattern needs it and Windows can read text,
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
         // Filing by the archive rules needs the kind and sender too.
-        var naming = (FileNameTemplate.NeedsText(FileNamePattern) || ArchiveReadsText) && HasOcr ? SelectedOcrLanguage?.Tag : null;
+        // So do the facts written into a PDF's properties.
+        var facts = WriteDocumentFacts && format is DocumentFormat.Pdf or DocumentFormat.PdfA;
+        var naming = (FileNameTemplate.NeedsText(FileNamePattern) || ArchiveReadsText || facts) && HasOcr ? SelectedOcrLanguage?.Tag : null;
 
         // Changes that arrive while the file is written are not in it, so remember where it started. The
         // change messages of what came just before (the pages of "Scan to folder") are queued on the
@@ -108,7 +110,7 @@ public sealed partial class MainViewModel
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
         var snapshot = _changes;
         var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only,
-            ReadInsights: ArchiveReadsText), ct);
+            ReadInsights: ArchiveReadsText || facts, Hints: _settings.FieldHints.ToList()), ct);
         if (plan.Parts.Count == 0) return false;
 
         var targets = AskTargets(plan, format, folder);
@@ -119,7 +121,8 @@ public sealed partial class MainViewModel
         try
         {
             foreach (var (part, path) in targets)
-                results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds, Details: details), ct));
+                results.Add(await _mediator.Send(new ExportDocumentCommand(path, format, quality, searchable, part.PageIds,
+                    Details: DetailsFor(details, part, wholeDocument: only is null && targets.Count == 1)), ct));
         }
         catch when (results.Count > 0)
         {

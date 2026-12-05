@@ -46,7 +46,7 @@ public class WsdTests
         foreach (var message in new[]
                  {
                      WsdSoap.Probe(),
-                     WsdSoap.Subscribe("http://s/", "", "http://pc:5000/x", "urn:uuid:1", "ScanTalon (PC & co)", "ctx", "PT1H"),
+                     WsdSoap.Subscribe("http://s/", "", "http://pc:5000/x", "urn:uuid:1", [("ScanTalon (PC & co)", "ctx"), ("Receipt", "ctx2")], "PT1H"),
                      WsdSoap.Renew("http://s/", "", "PT1H"),
                      WsdSoap.Unsubscribe("http://s/", "")
                  })
@@ -59,5 +59,5 @@ public class WsdTests
     [Fact]
     public void The_destination_name_is_escaped() =>
         Assert.Contains("<sca:ClientDisplayName>A &amp; B</sca:ClientDisplayName>",
-            WsdSoap.Subscribe("http://s/", "", "http://pc/", "urn:uuid:1", "A & B", "c", "PT1H"));
+            WsdSoap.Subscribe("http://s/", "", "http://pc/", "urn:uuid:1", [("A & B", "c")], "PT1H"));
 }

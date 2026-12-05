@@ -31,37 +31,50 @@ public sealed record DocumentInsights(
     /// </summary>
     /// <param name="pages">The recognized text of the pages, in order; null for a page that could not be read.</param>
     /// <param name="today">For telling a real date from a number that looks like one.</param>
-    public static DocumentInsights Read(IReadOnlyList<RecognizedText?> pages, DateOnly today)
+    /// <param name="hints">
+    /// Labels learned from the user's corrections (see <see cref="FieldHint"/>); those of the document's
+    /// sender are tried before the general rules.
+    /// </param>
+    public static DocumentInsights Read(IReadOnlyList<RecognizedText?> pages, DateOnly today, IEnumerable<FieldHint>? hints = null)
     {
         var read = pages.Where(p => p is not null).Select(p => (Text: p!, Lines: DocumentFacts.Lines(p!))).ToList();
         if (read.Count == 0) return None;
         var first = read[0];
+        var sender = DocumentFacts.Sender(first.Lines, first.Text.ImageHeight);
 
         T? FirstFound<T>(Func<IReadOnlyList<TextLine>, T?> find) =>
             read.Select(p => find(p.Lines)).FirstOrDefault(v => v is not null);
 
-        return new DocumentInsights(
+        var insights = new DocumentInsights(
             DocumentFacts.Kind(first.Lines),
-            DocumentFacts.Sender(first.Lines, first.Text.ImageHeight),
+            sender,
             DocumentFacts.FindDate(first.Text, today),
-            FirstFound(FieldReader.DueDate),
-            FirstFound(FieldReader.Amount),
-            FirstFound(FieldReader.Kid),
-            FirstFound(FieldReader.Account),
-            FirstFound(FieldReader.InvoiceNumber),
-            FirstFound(FieldReader.OrganisationNumber));
+            FirstFound(l => FieldReader.DueDate(l)),
+            FirstFound(l => FieldReader.Amount(l)),
+            FirstFound(l => FieldReader.Kid(l)),
+            FirstFound(l => FieldReader.Account(l)),
+            FirstFound(l => FieldReader.InvoiceNumber(l)),
+            FirstFound(l => FieldReader.OrganisationNumber(l)));
+
+        // What the sender's own labels give replaces the general guess; where they give nothing, the guess stays.
+        foreach (var hint in FieldHint.For(hints ?? [], sender))
+            if (FirstFound(l => FieldLearner.Read(hint.Field, l, [hint.Label])) is { } learned)
+                insights = InsightValues.With(insights, hint.Field, learned);
+        return insights;
     }
 }
 
 /// <summary>Reads what the document is and the numbers on it (see <see cref="DocumentInsights"/>).</summary>
 /// <param name="Language">The OCR language to read pages in.</param>
 /// <param name="PageIds">Only these pages; null for the whole document.</param>
+/// <param name="Hints">Labels learned per sender from the user's corrections; null for none.</param>
 /// <param name="OnlyIfRead">
 /// Do not read any page now: use the text read already (by the background reading), and return
 /// <see cref="DocumentInsights.None"/> while the first page is not read yet. For refreshing the details
 /// shown next to the pages without competing with a scan.
 /// </param>
-public sealed record DocumentInsightsQuery(string Language, IReadOnlyList<Guid>? PageIds = null, bool OnlyIfRead = false)
+public sealed record DocumentInsightsQuery(
+    string Language, IReadOnlyList<Guid>? PageIds = null, bool OnlyIfRead = false, IReadOnlyList<FieldHint>? Hints = null)
     : IRequest<DocumentInsights>;
 
 /// <summary>Handles <see cref="DocumentInsightsQuery"/>.</summary>
@@ -88,6 +101,6 @@ internal sealed class DocumentInsightsHandler(IDocumentSession session, PageText
             if (request.OnlyIfRead && !textReader.IsRead(page, request.Language)) break;
             texts.Add(await textReader.ReadAsync(page, request.Language, cancellationToken));
         }
-        return DocumentInsights.Read(texts, DateOnly.FromDateTime(clock.GetLocalNow().DateTime));
+        return DocumentInsights.Read(texts, DateOnly.FromDateTime(clock.GetLocalNow().DateTime), request.Hints);
     }
 }

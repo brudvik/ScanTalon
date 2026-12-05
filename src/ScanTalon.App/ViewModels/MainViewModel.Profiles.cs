@@ -52,6 +52,7 @@ public sealed partial class MainViewModel
         foreach (var profile in ScanProfile.BuiltIn.Concat(_settings.Profiles))
             Profiles.Add(new Option<ScanProfile?>(profile, profile.NameKey, profile.Name));
         Profiles.Add(CustomProfile);
+        RebuildPanelChoices();
     }
 
     private void OnSettingChangedForProfile(object? sender, PropertyChangedEventArgs e)
@@ -148,11 +149,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var profile = new ScanProfile(name, null,
-            SelectedSource?.Value ?? _settings.Source, SelectedColorMode?.Value ?? _settings.ColorMode,
-            SelectedResolution?.Value ?? _settings.Resolution, SelectedIntent?.Value ?? _settings.Intent,
-            SelectedSize is { IsSelection: false } size ? size.Key : _settings.PaperSize,
-            IsDuplex, Straighten, RemoveBlankPages, SearchablePdf, CutOutPhotos, Format, Quality, Split, FileNamePattern);
+        var profile = CurrentAsProfile(name);
         _settings.Profiles.RemoveAll(p => string.Equals(p.Name, name, StringComparison.CurrentCultureIgnoreCase));
         _settings.Profiles.Add(profile);
 
@@ -192,4 +189,11 @@ public sealed partial class MainViewModel
     }
 
     private bool CanDeleteProfile() => SelectedProfile?.Value is { IsBuiltIn: false };
+
+    /// <summary>The current choices as a profile named <paramref name="name"/>: to save them, or to put them back after a scan with another profile.</summary>
+    private ScanProfile CurrentAsProfile(string name) => new(name, null,
+        SelectedSource?.Value ?? _settings.Source, SelectedColorMode?.Value ?? _settings.ColorMode,
+        SelectedResolution?.Value ?? _settings.Resolution, SelectedIntent?.Value ?? _settings.Intent,
+        SelectedSize is { IsSelection: false } size ? size.Key : _settings.PaperSize,
+        IsDuplex, Straighten, RemoveBlankPages, SearchablePdf, CutOutPhotos, Format, Quality, Split, FileNamePattern);
 }

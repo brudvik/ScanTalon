@@ -29,9 +29,11 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Crop a page** to the part you mark, and **scan to folder**: scan, name and save in one click, also with
   `Ctrl+Alt+S` from any program
 - **Search the scanned pages** (`Ctrl+F`) with the hits marked on the page
-- **Start a scan from the scanner's own panel** ("Scan to computer") on network scanners that offer it
-- **Document details** read from the page: sender, sum, due date, account, KID and invoice number, ready to copy,
-  and **archive rules** that file documents in folders by kind and sender
+- **Start a scan from the scanner's own panel** ("Scan to computer") on network scanners that offer it, with an
+  entry per profile if you like, and **run in the background** by the clock, also from the start of Windows
+- **Document details** read from the page: sender, sum, due date, account, KID and invoice number, ready to copy
+  (or all at once for the online bank), corrected with a click and learned per sender, written into the PDF's
+  properties, and **archive rules** that file documents in folders by kind and sender
 - **Zoom in** on a page (`Ctrl` + mouse wheel, `Ctrl` + plus / minus, `Ctrl+0` to fit)
 - **Windows notifications** for scans started from another program, and "Undo" or "Try again" right in the messages
 - **Erase** stamps, fingers and notes, and **remove punch holes** along the edges

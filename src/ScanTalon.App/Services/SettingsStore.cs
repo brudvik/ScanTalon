@@ -103,6 +103,18 @@ public sealed class AppSettings
     /// <summary>ScanTalon is offered as a destination on the scanner's own panel ("Scan to computer").</summary>
     public bool ScannerButton { get; set; }
 
+    /// <summary>Write what was read from a document into the PDF's properties.</summary>
+    public bool WriteDocumentFacts { get; set; } = true;
+
+    /// <summary>Labels learned per sender from the user's corrections of the document details.</summary>
+    public List<FieldHint> FieldHints { get; set; } = [];
+
+    /// <summary>The profiles offered as entries of their own on the scanner's panel, by profile key.</summary>
+    public List<string> PanelProfiles { get; set; } = [];
+
+    /// <summary>Closing the window keeps ScanTalon running in the notification area.</summary>
+    public bool KeepRunning { get; set; }
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

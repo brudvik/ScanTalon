@@ -63,6 +63,11 @@
             <MenuItem Header="{loc:Tr Menu_ShowInFolder}" Icon="{ui:SymbolIcon FolderOpen24}"
                       Command="{Binding ShowLastFileInFolderCommand}" />
             <Separator />
+            <MenuItem Header="{loc:Tr Menu_KeepRunning}" IsCheckable="True" IsChecked="{Binding KeepRunning}"
+                      ToolTip="{loc:Tr Menu_KeepRunning_Tooltip}" />
+            <MenuItem Header="{loc:Tr Menu_StartWithWindows}" IsCheckable="True" IsChecked="{Binding StartsWithWindows}"
+                      IsEnabled="{Binding CanStartWithWindows}" ToolTip="{loc:Tr Menu_StartWithWindows_Tooltip}" />
+            <Separator />
             <MenuItem Header="{loc:Tr Menu_Exit}" InputGestureText="Alt+F4" Click="Exit_Click" />
         </MenuItem>
 
@@ -109,6 +114,17 @@
                       ToolTip="{loc:Tr Menu_GlobalShortcut_Tooltip}" />
             <MenuItem Header="{loc:Tr Menu_ScannerButton}" IsCheckable="True" IsChecked="{Binding UseScannerButton}"
                       ToolTip="{loc:Tr Menu_ScannerButton_Tooltip}" />
+            <MenuItem Header="{loc:Tr Menu_PanelProfiles}" ToolTip="{loc:Tr Menu_PanelProfiles_Tooltip}"
+                      IsEnabled="{Binding UseScannerButton}" ItemsSource="{Binding PanelProfileChoices}">
+                <MenuItem.ItemContainerStyle>
+                    <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="{Binding Text}" />
+                        <Setter Property="IsCheckable" Value="True" />
+                        <Setter Property="IsChecked" Value="{Binding IsOn, Mode=TwoWay}" />
+                        <Setter Property="StaysOpenOnClick" Value="True" />
+                    </Style>
+                </MenuItem.ItemContainerStyle>
+            </MenuItem>
             <Separator />
             <MenuItem Header="{loc:Tr Menu_ScanFronts}" Icon="{ui:SymbolIcon DocumentOnePage24}" Command="{Binding ScanFrontsCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />

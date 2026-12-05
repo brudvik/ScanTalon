@@ -10,7 +10,8 @@ namespace ScanTalon.App.Views;
 
 /// <summary>
 /// The main window: applies the theme, opens centered with the size it had last time, and asks
-/// before closing with unsaved pages. Everything else is in the view model and the three panels.
+/// before closing with unsaved pages. Everything else is in the view model and the three panels;
+/// running in the background is in <c>MainWindow.Background.cs</c>.
 /// </summary>
 public partial class MainWindow : FluentWindow
 {
@@ -40,13 +41,11 @@ public partial class MainWindow : FluentWindow
         themes.Apply(viewModel.Appearance.SelectedTheme.Value, this);
 
         RestoreSize(viewModel.WindowPlacement);
-        // After the first frame is on screen, not on Loaded: the window is still hidden then, and the
-        // "restore unsaved pages" question would appear on its own, with no app behind it.
-        ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
-
         _shortcut = new GlobalShortcut(OnShortcutPressed);
-        ContentRendered += (_, _) => UpdateShortcut();
         viewModel.GlobalShortcutChanged += (_, _) => UpdateShortcut();
+        // Start-up work after the first frame is on screen, not on Loaded: the window is still hidden then,
+        // and the "restore unsaved pages" question would appear on its own, with no app behind it.
+        InitializeBackground();
         Closed += (_, _) =>
         {
             _shortcut.Dispose();
@@ -87,8 +86,7 @@ public partial class MainWindow : FluentWindow
             else _dialogs.ShowInFolder(file);
             return;
         }
-        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-        Activate();
+        ShowFromTray();
     }
 
     /// <summary>Shows the copy cursor when files are dragged over the window, so it is clear they can be dropped.</summary>
@@ -115,7 +113,7 @@ public partial class MainWindow : FluentWindow
         var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
         _viewModel.WindowPlacement = new WindowPlacement(bounds.Width, bounds.Height, WindowState == WindowState.Maximized);
         _viewModel.SaveSettings();
-        if (_closeConfirmed || !_viewModel.HasUnsavedPages) return;
+        if (HideInsteadOfClosing(e) || _closeConfirmed || !_viewModel.HasUnsavedPages) return;
 
         // The dialog is asynchronous, so cancel this close and close again if the user agrees.
         e.Cancel = true;

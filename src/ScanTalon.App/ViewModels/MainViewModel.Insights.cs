@@ -7,15 +7,24 @@ using ScanTalon.App.Localization;
 using ScanTalon.App.Resources;
 using ScanTalon.Application.Documents.Commands;
 using ScanTalon.Application.Documents.Insights;
+using ScanTalon.Domain.Documents;
 using Microsoft.Extensions.Logging;
 
 namespace ScanTalon.App.ViewModels;
 
 /// <summary>One line in the document details: what it is, the value shown, and the value copied.</summary>
+/// <param name="Field">Which number it is, for correcting it.</param>
 /// <param name="Label">"Amount", "KID", …</param>
-/// <param name="Value">As shown: "12 500,00".</param>
+/// <param name="Value">As shown: "12 500,00"; empty when it was not found.</param>
 /// <param name="CopyValue">As pasted into the bank: "12500,00", digits without spaces for a KID.</param>
-public sealed record InsightRow(string Label, string Value, string CopyValue);
+public sealed record InsightRow(InsightField Field, string Label, string Value, string CopyValue)
+{
+    /// <summary>The number was not found; the row is there so the user can fill it in.</summary>
+    public bool IsMissing => Value.Length == 0;
+
+    /// <summary>"Not found" for a missing value, else the value.</summary>
+    public string Shown => IsMissing ? Strings.Insight_NotFound : Value;
+}
 
 // Reading the pages' text in the background while scanning, and the details read from it: what the
 // document is, who sent it and the numbers needed to pay it, each with a copy button.
@@ -29,14 +38,14 @@ public sealed partial class MainViewModel
 
     /// <summary>What was read from the document; <see cref="DocumentInsights.None"/> before its text is read.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(InsightRows), nameof(InsightHeadline), nameof(HasInsights))]
+    [NotifyPropertyChangedFor(nameof(ShownInsights), nameof(InsightRows), nameof(InsightHeadline), nameof(HasInsights), nameof(CanPay))]
     public partial DocumentInsights Insights { get; set; } = DocumentInsights.None;
 
     /// <summary>True when there is anything to show in the details.</summary>
     public bool HasInsights => InsightHeadline.Length > 0 || InsightRows.Count > 0;
 
     /// <summary>"Faktura from Example AS", "Example AS" or "Faktura".</summary>
-    public string InsightHeadline => (Insights.Kind, Insights.Sender) switch
+    public string InsightHeadline => (ShownInsights.Kind, ShownInsights.Sender) switch
     {
         ({ } kind, { } sender) => Text.Format(Strings.Insight_KindFrom, kind, sender),
         ({ } kind, null) => kind,
@@ -49,17 +58,23 @@ public sealed partial class MainViewModel
     {
         get
         {
-            var i = Insights;
+            var i = ShownInsights;
             var culture = CultureInfo.CurrentCulture;
+            // On an invoice, the four numbers a payment needs are always listed, so a missing one can be filled in.
+            var invoice = i.HasPaymentDetails;
             var rows = new List<InsightRow>();
-            if (i.Amount is { } amount)
-                rows.Add(new(Strings.Insight_Amount, amount.ToString("N2", culture), amount.ToString("0.00", culture)));
-            if (i.DueDate is { } due) rows.Add(new(Strings.Insight_DueDate, due.ToString("d", culture), due.ToString("d", culture)));
-            if (i.Account is { } account) rows.Add(new(Strings.Insight_Account, account, account.Replace(".", "")));
-            if (i.Kid is { } kid) rows.Add(new(Strings.Insight_Kid, kid, kid));
-            if (i.InvoiceNumber is { } number) rows.Add(new(Strings.Insight_InvoiceNumber, number, number));
-            if (i.Date is { } date) rows.Add(new(Strings.Insight_Date, date.ToString("d", culture), date.ToString("d", culture)));
-            if (i.OrganisationNumber is { } org) rows.Add(new(Strings.Insight_OrganisationNumber, org, org.Replace(" ", "")));
+            void Add(InsightField which, string label, string? shown, string? copy, bool always = false)
+            {
+                if (shown is not null) rows.Add(new(which, label, shown, copy ?? shown));
+                else if (always && invoice) rows.Add(new(which, label, "", ""));
+            }
+            Add(InsightField.Amount, Strings.Insight_Amount, i.Amount?.ToString("N2", culture), i.Amount?.ToString("0.00", culture), always: true);
+            Add(InsightField.DueDate, Strings.Insight_DueDate, i.DueDate?.ToString("d", culture), null, always: true);
+            Add(InsightField.Account, Strings.Insight_Account, i.Account, i.Account?.Replace(".", ""), always: true);
+            Add(InsightField.Kid, Strings.Insight_Kid, i.Kid, null, always: true);
+            Add(InsightField.InvoiceNumber, Strings.Insight_InvoiceNumber, i.InvoiceNumber, null);
+            Add(InsightField.Date, Strings.Insight_Date, i.Date?.ToString("d", culture), null);
+            Add(InsightField.OrganisationNumber, Strings.Insight_OrganisationNumber, i.OrganisationNumber, i.OrganisationNumber?.Replace(" ", ""));
             return rows;
         }
     }
@@ -68,7 +83,7 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void CopyInsight(InsightRow? row)
     {
-        if (row is null) return;
+        if (row is null || row.IsMissing) return;
         try
         {
             Clipboard.SetText(row.CopyValue);
@@ -101,6 +116,7 @@ public sealed partial class MainViewModel
     private async Task ReadAheadAsync()
     {
         _readAheadTimer!.Stop();
+        ForgetCorrectionsOfOtherDocument();
         if (Pages.Count == 0 || !HasOcr || SelectedOcrLanguage is not { } language)
         {
             Insights = DocumentInsights.None;
@@ -112,9 +128,10 @@ public sealed partial class MainViewModel
         try
         {
             // What is read already shows at once; the rest follows when the reading is done.
-            Insights = await _mediator.Send(new DocumentInsightsQuery(language.Tag, OnlyIfRead: true), cts.Token);
+            var query = new DocumentInsightsQuery(language.Tag, OnlyIfRead: true, Hints: _settings.FieldHints.ToList());
+            Insights = await _mediator.Send(query, cts.Token);
             if (await _mediator.Send(new ReadTextAheadCommand(language.Tag), cts.Token) > 0)
-                Insights = await _mediator.Send(new DocumentInsightsQuery(language.Tag, OnlyIfRead: true), cts.Token);
+                Insights = await _mediator.Send(query, cts.Token);
         }
         catch (OperationCanceledException)
         {

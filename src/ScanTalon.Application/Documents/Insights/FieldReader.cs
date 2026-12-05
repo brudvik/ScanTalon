@@ -24,14 +24,18 @@ namespace ScanTalon.Application.Documents.Insights;
 internal static partial class FieldReader
 {
     /// <summary>The sum to pay, or null.</summary>
-    public static decimal? Amount(IReadOnlyList<TextLine> lines)
+    /// <param name="lines">The page's lines.</param>
+    /// <param name="labels">Only next to these labels (learned for the sender); null for the general rules.</param>
+    public static decimal? Amount(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null)
     {
+        static decimal? On(string line) => Amounts(line, needsMarker: false).LastOrDefault();
+        if (labels is not null) return Labelled(lines, labels, On) is { } learned and > 0 ? learned : null;
+
         var words = DocumentWords.Instance;
-        var due = Labelled(lines, words.AmountDueLabels, line => Amounts(line, needsMarker: false).LastOrDefault());
+        var due = Labelled(lines, words.AmountDueLabels, On);
         if (due is { } dueAmount and > 0) return dueAmount;
 
-        var labelled = LabelledAll(lines, words.AmountLabels, line => Amounts(line, needsMarker: false).LastOrDefault())
-            .Where(a => a > 0).ToList();
+        var labelled = LabelledAll(lines, words.AmountLabels, On).Where(a => a > 0).ToList();
         if (labelled.Count > 0) return labelled.Max();
 
         var marked = lines.SelectMany(l => Amounts(l.Text, needsMarker: true)).ToList();
@@ -39,37 +43,52 @@ internal static partial class FieldReader
     }
 
     /// <summary>The due date, or null.</summary>
-    public static DateOnly? DueDate(IReadOnlyList<TextLine> lines) =>
-        Labelled(lines, DocumentWords.Instance.DueLabels, line => DocumentFacts.FindDates(line).Select(d => (DateOnly?)d).FirstOrDefault());
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static DateOnly? DueDate(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null) =>
+        Labelled(lines, labels ?? DocumentWords.Instance.DueLabels, FirstDate);
+
+    /// <summary>The date next to one of <paramref name="labels"/>, or null; the general document date is <see cref="DocumentFacts.FindDate"/>.</summary>
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static DateOnly? Date(IReadOnlyList<TextLine> lines, IReadOnlyList<string> labels) => Labelled(lines, labels, FirstDate);
 
     /// <summary>The KID, digits only (and a final "-" for MOD11 check digit 10), or null.</summary>
-    public static string? Kid(IReadOnlyList<TextLine> lines) =>
-        Labelled(lines, DocumentWords.Instance.KidLabels, line =>
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static string? Kid(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null) =>
+        Labelled(lines, labels ?? DocumentWords.Instance.KidLabels, line =>
             DigitRun().Matches(line).Select(m => Digits(m.Value)).FirstOrDefault(NumberChecks.IsKid));
 
     /// <summary>The bank account as "1234.56.78903", or null. A labelled account wins; any valid one otherwise.</summary>
-    public static string? Account(IReadOnlyList<TextLine> lines)
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static string? Account(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null)
     {
         static string? Find(string line) => AccountNumber().Matches(line).Select(m => Digits(m.Value))
             .Where(NumberChecks.IsAccount).Select(d => $"{d[..4]}.{d[4..6]}.{d[6..]}").FirstOrDefault();
+        if (labels is not null) return Labelled(lines, labels, Find);
         return Labelled(lines, DocumentWords.Instance.AccountLabels, Find) ?? lines.Select(l => Find(l.Text)).FirstOrDefault(a => a is not null);
     }
 
     /// <summary>The invoice number as written, or null.</summary>
-    public static string? InvoiceNumber(IReadOnlyList<TextLine> lines) =>
-        Labelled(lines, DocumentWords.Instance.InvoiceNumberLabels, line =>
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static string? InvoiceNumber(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null)
+    {
+        var used = labels ?? DocumentWords.Instance.InvoiceNumberLabels;
+        return Labelled(lines, used, line =>
         {
             var lower = line.ToLowerInvariant();
-            var label = DocumentWords.Instance.InvoiceNumberLabels.Where(l => DocumentFacts.ContainsWord(lower, l)).MaxBy(l => l.Length);
+            var label = used.Where(l => DocumentFacts.ContainsWord(lower, l)).MaxBy(l => l.Length);
             var after = label is null ? line : line[(lower.IndexOf(label, StringComparison.Ordinal) + label.Length)..];
             return Reference().Matches(after).Select(m => m.Value).FirstOrDefault(v => v.Any(char.IsAsciiDigit));
         });
+    }
 
     /// <summary>The sender's organisation number as "987 654 321", or null; only next to a label.</summary>
-    public static string? OrganisationNumber(IReadOnlyList<TextLine> lines) =>
-        Labelled(lines, DocumentWords.Instance.OrganisationLabels, line =>
+    /// <inheritdoc cref="Amount" path="/param" />
+    public static string? OrganisationNumber(IReadOnlyList<TextLine> lines, IReadOnlyList<string>? labels = null) =>
+        Labelled(lines, labels ?? DocumentWords.Instance.OrganisationLabels, line =>
             OrganisationDigits().Matches(line).Select(m => Digits(m.Value)).Where(NumberChecks.IsOrganisationNumber)
                 .Select(d => $"{d[..3]} {d[3..6]} {d[6..]}").FirstOrDefault());
+
+    private static DateOnly? FirstDate(string line) => DocumentFacts.FindDates(line).Select(d => (DateOnly?)d).FirstOrDefault();
 
     /// <summary>The value on the first labelled line that has one, looking at the line below too.</summary>
     private static T? Labelled<T>(IReadOnlyList<TextLine> lines, IReadOnlyList<string> labels, Func<string, T?> find) =>
@@ -113,7 +132,8 @@ internal static partial class FieldReader
         return found;
     }
 
-    private static string Digits(string text) => new string(text.Where(c => char.IsAsciiDigit(c) || c == '-').ToArray()).TrimStart('-');
+    /// <summary>The digits of <paramref name="text"/>, keeping a "-" that stands for a check digit 10.</summary>
+    internal static string Digits(string text) => new string(text.Where(c => char.IsAsciiDigit(c) || c == '-').ToArray()).TrimStart('-');
 
     /// <summary>
     /// An amount: "kr 12 500,00", "12.500,00", "1,234.56", "450,-" or "NOK 99". Thousands may be grouped by

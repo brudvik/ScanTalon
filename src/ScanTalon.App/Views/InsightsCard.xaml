@@ -1,7 +1,8 @@
 <!--
   Under the page list: what the document is and the numbers read from it (sum, due date, account, KID,
-  …), each with a copy button, so an invoice can be paid in the bank without typing. Only shown when
-  something was found. Data context: MainViewModel (inherited).
+  …), each with a copy button and a pencil to correct it, and "Copy for payment" for all three at once,
+  so an invoice can be paid in the bank without typing. Only shown when something was found.
+  Data context: MainViewModel (inherited).
 -->
 <UserControl
     x:Class="ScanTalon.App.Views.InsightsCard"
@@ -34,20 +35,36 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Label}" />
-                                <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" />
+                                <TextBlock x:Name="ValueText" Text="{Binding Shown}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Shown}" />
                             </StackPanel>
                             <ui:Button Grid.Column="1" Appearance="Transparent" Padding="6" VerticalAlignment="Center"
+                                       Icon="{ui:SymbolIcon Edit16}"
+                                       ToolTip="{loc:Tr Insight_Edit_Tooltip}" AutomationProperties.Name="{loc:Tr Insight_Edit_Tooltip}"
+                                       Command="{Binding DataContext.EditInsightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       CommandParameter="{Binding}" />
+                            <ui:Button x:Name="CopyButton" Grid.Column="2" Appearance="Transparent" Padding="6" VerticalAlignment="Center"
                                        Icon="{ui:SymbolIcon Copy16}"
                                        ToolTip="{loc:Tr Insight_Copy_Tooltip}" AutomationProperties.Name="{loc:Tr Insight_Copy_Tooltip}"
                                        Command="{Binding DataContext.CopyInsightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                        CommandParameter="{Binding}" />
                         </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                                <Setter TargetName="ValueText" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                <Setter TargetName="ValueText" Property="FontStyle" Value="Italic" />
+                                <Setter TargetName="CopyButton" Property="Visibility" Value="Hidden" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <ui:Button Margin="0,8,0,0" HorizontalAlignment="Stretch" Appearance="Primary" Icon="{ui:SymbolIcon Payment24}"
+                       Content="{loc:Tr Pay_Button}" ToolTip="{loc:Tr Pay_Tooltip}" Command="{Binding PayCommand}"
+                       Visibility="{Binding CanPay, Converter={StaticResource BoolToVisibility}}" />
         </StackPanel>
     </Border>
 </UserControl>

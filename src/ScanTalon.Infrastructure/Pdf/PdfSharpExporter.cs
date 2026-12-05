@@ -63,6 +63,7 @@ internal sealed class PdfSharpExporter : IPdfExporter
             pdf.Info.Title = string.IsNullOrWhiteSpace(details.Title) ? Path.GetFileNameWithoutExtension(path) : details.Title.Trim();
         if (!string.IsNullOrWhiteSpace(details.Author)) pdf.Info.Author = details.Author.Trim();
         pdf.Info.Creator = "ScanTalon";
+        WriteFacts(pdf, details, options.PdfA && !appending);
         // PDF/A must open without a password, so there it is left out (the app also hides the field).
         if (details.HasPassword && !options.PdfA)
         {
@@ -163,6 +164,20 @@ internal sealed class PdfSharpExporter : IPdfExporter
         {
             throw new DomainException(ErrorCode.PdfCannotBeOpened, Path.GetFileName(path));
         }
+    }
+
+    /// <summary>
+    /// Writes the subject, the tags and the facts read from the document into the document information.
+    /// The facts go under names of their own (<c>/Sender</c>, <c>/Amount</c>, …), except in PDF/A, which
+    /// allows only properties its metadata describes.
+    /// </summary>
+    private static void WriteFacts(PdfDocument pdf, PdfDetails details, bool pdfA)
+    {
+        if (!string.IsNullOrWhiteSpace(details.Subject)) pdf.Info.Subject = details.Subject.Trim();
+        if (!string.IsNullOrWhiteSpace(details.Keywords)) pdf.Info.Keywords = details.Keywords.Trim();
+        if (pdfA || details.Properties is null) return;
+        foreach (var (name, value) in details.Properties)
+            if (name.All(char.IsAsciiLetterOrDigit)) pdf.Info.Elements.SetString("/" + name, value);
     }
 
     /// <summary>

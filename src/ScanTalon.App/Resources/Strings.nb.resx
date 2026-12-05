@@ -490,4 +490,34 @@
   <data name="Msg_ScannerButton_Title" xml:space="preserve"><value>Ikke på skannerens panel</value></data>
   <data name="Msg_ScannerButton_NoListen" xml:space="preserve"><value>ScanTalon kunne ikke ta imot meldinger fra nettverket. Gi ScanTalon tilgang i Windows Defender-brannmuren, og slå valget på igjen.</value></data>
   <data name="Error_ScannerPanelNotSupported" xml:space="preserve"><value>{0} har ikke «Skann til datamaskin» på panelet. Bruk Ctrl+Alt+S eller «Skann til mappe» i stedet.</value></data>
+  <data name="Insight_NotFound" xml:space="preserve"><value>Ikke funnet</value></data>
+  <data name="Insight_Edit_Tooltip" xml:space="preserve"><value>Rett denne verdien</value></data>
+  <data name="Insight_Edit_Title" xml:space="preserve"><value>Rett verdien</value></data>
+  <data name="Insight_Edit_Prompt" xml:space="preserve"><value>{0} slik det står på dokumentet. La feltet stå tomt for å fjerne verdien.</value></data>
+  <data name="Insight_Edit_Button" xml:space="preserve"><value>Rett</value></data>
+  <data name="Insight_Invalid_Title" xml:space="preserve"><value>Ugyldig verdi</value></data>
+  <data name="Insight_Invalid" xml:space="preserve"><value>«{0}» er ikke et gyldig {1}. Kontonummer, KID og organisasjonsnummer slutter med et kontrollsiffer, så ett feil siffer blir oppdaget.</value></data>
+  <data name="Insight_Corrected_Title" xml:space="preserve"><value>Rettet</value></data>
+  <data name="Insight_Corrected" xml:space="preserve"><value>{0} er rettet for dette dokumentet.</value></data>
+  <data name="Insight_Learned" xml:space="preserve"><value>{0} er rettet. ScanTalon har lært hvor {1} skriver det, og leser det derfra neste gang.</value></data>
+  <data name="Pay_Button" xml:space="preserve"><value>Kopier til betaling</value></data>
+  <data name="Pay_Tooltip" xml:space="preserve"><value>Legger konto, KID og beløp på utklippstavlen til nettbanken</value></data>
+  <data name="Pay_Ready_Title" xml:space="preserve"><value>Klar til betaling</value></data>
+  <data name="Pay_ReadyHistory" xml:space="preserve"><value>Kontonummeret er klart til å limes inn med Ctrl+V. KID og beløp ligger like under i utklippsloggen: trykk Win+V i nettbanken for å lime dem inn.</value></data>
+  <data name="Pay_ReadyText" xml:space="preserve"><value>Konto, KID og beløp er kopiert som én tekst. Slå på utklippsloggen i Windows-innstillingene (System → Utklippstavle) for å lime dem inn hver for seg med Win+V.</value></data>
+  <data name="Output_WriteFacts" xml:space="preserve"><value>Skriv dokumentdetaljene inn i PDF-en</value></data>
+  <data name="Output_WriteFacts_Tooltip" xml:space="preserve"><value>Type, avsender, beløp, forfall, KID og de andre detaljene blir egenskaper i PDF-en, så arkivet kan søkes og sorteres etter dem. Vises i PDF-lesere, og i Windows Utforsker når et tillegg for PDF-egenskaper er installert.</value></data>
+  <data name="Menu_PanelProfiles" xml:space="preserve"><value>Profiler på skannerens panel</value></data>
+  <data name="Menu_PanelProfiles_Tooltip" xml:space="preserve"><value>Hver profil som er krysset av her, får sin egen oppføring på skannerens panel, for eksempel «Kvittering - KONTOR-PC». Velger du den, skannes det med den profilen, og valgene i ScanTalon settes tilbake etterpå.</value></data>
+  <data name="Menu_KeepRunning" xml:space="preserve"><value>Fortsett å kjøre ved klokka når vinduet lukkes</value></data>
+  <data name="Menu_KeepRunning_Tooltip" xml:space="preserve"><value>Lukker du vinduet, blir ScanTalon liggende i systemstatusfeltet, så Ctrl+Alt+S og skannerens panel fortsatt virker. Fil → Avslutt avslutter programmet.</value></data>
+  <data name="Menu_StartWithWindows" xml:space="preserve"><value>Start med Windows, i bakgrunnen</value></data>
+  <data name="Menu_StartWithWindows_Tooltip" xml:space="preserve"><value>Starter ScanTalon ved klokka når du logger på, uten å åpne vinduet.</value></data>
+  <data name="Msg_StartWithWindows_Title" xml:space="preserve"><value>Kunne ikke endre oppstart med Windows</value></data>
+  <data name="Msg_StartWithWindows" xml:space="preserve"><value>Windows tillot ikke endringen. Oppstart av programmer med Windows kan også stilles inn under Innstillinger → Apper → Oppstart.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Åpne ScanTalon</value></data>
+  <data name="Tray_ScanToFolder" xml:space="preserve"><value>Skann til mappe</value></data>
+  <data name="Tray_Quit" xml:space="preserve"><value>Avslutt</value></data>
+  <data name="Tray_StillRunning_Title" xml:space="preserve"><value>ScanTalon kjører fortsatt</value></data>
+  <data name="Tray_StillRunning" xml:space="preserve"><value>Ctrl+Alt+S og skannerens panel virker fortsatt. Trykk på ikonet ved klokka for å åpne ScanTalon igjen.</value></data>
 </root>

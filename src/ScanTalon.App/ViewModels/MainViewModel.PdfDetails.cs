@@ -42,6 +42,15 @@ public sealed partial class MainViewModel
 
     partial void OnPdfAuthorChanged(string value) => _settings.PdfAuthor = value.Trim();
 
+    /// <summary>
+    /// Write what was read from the document (kind, sender, sum, due date, KID, …) into the PDF's
+    /// properties, so the archive can be searched and sorted by them. Remembered; on to begin with.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool WriteDocumentFacts { get; set; }
+
+    partial void OnWriteDocumentFactsChanged(bool value) => _settings.WriteDocumentFacts = value;
+
     /// <summary>The details for the next PDF.</summary>
     private PdfDetails CurrentPdfDetails() => new(PdfTitle, PdfAuthor, HasPdfPassword ? PdfPassword : null);
 }

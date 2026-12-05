@@ -21,6 +21,8 @@ public sealed partial class MainViewModel
         {
             foreach (var session in await _mediator.Send(new FindRecoverablePagesQuery()))
             {
+                // Started in the background (with Windows), the window is hidden: show it, so the question has an app behind it.
+                WindowWanted?.Invoke(this, EventArgs.Empty);
                 var message = Text.Format(Strings.Recovery_Message, Text.Pages(session.PageCount), session.LastChanged.ToString("g", CultureInfo.CurrentCulture));
                 switch (await _dialogs.ChooseAsync(Strings.Recovery_Title, message, Strings.Recovery_Restore, Strings.Recovery_Discard))
                 {

@@ -25,14 +25,24 @@ public sealed record PdfExportOptions(
 /// A password needed to open the file (AES-256 encryption); empty for none. Not allowed in PDF/A, which
 /// must stay readable without one, so it is ignored there.
 /// </param>
-public sealed record PdfDetails(string? Title = null, string? Author = null, string? Password = null)
+/// <param name="Subject">What the document is ("Faktura from Example AS"), shown as the subject in the file's properties.</param>
+/// <param name="Keywords">Words to find the file by ("Faktura; Example AS"), the file's tags.</param>
+/// <param name="Properties">
+/// Further facts read from the document (sender, sum, due date, KID, …) under their own names, so other
+/// programs and a later ScanTalon can read them from the file. Left out of PDF/A, which allows only
+/// properties it has a description for.
+/// </param>
+public sealed record PdfDetails(
+    string? Title = null, string? Author = null, string? Password = null,
+    string? Subject = null, string? Keywords = null, IReadOnlyDictionary<string, string>? Properties = null)
 {
     /// <summary>Whether a password is set.</summary>
     [System.Diagnostics.CodeAnalysis.MemberNotNullWhen(true, nameof(Password))]
     public bool HasPassword => !string.IsNullOrEmpty(Password);
 
     /// <summary>Hides the password, so it never ends up in a log.</summary>
-    public override string ToString() => $"PdfDetails {{ Title = {Title}, Author = {Author}, Password = {(HasPassword ? "***" : "")} }}";
+    public override string ToString() =>
+        $"PdfDetails {{ Title = {Title}, Author = {Author}, Password = {(HasPassword ? "***" : "")}, Subject = {Subject}, Keywords = {Keywords}, Properties = {Properties?.Count ?? 0} }}";
 }
 
 /// <summary>Writes the document as a PDF file.</summary>

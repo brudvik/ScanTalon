@@ -35,22 +35,25 @@ internal sealed class WsdScannerPanel(IHttpClientFactory httpFactory, ILogger<Ws
     private static readonly TimeSpan RenewEvery = TimeSpan.FromMinutes(40);
 
     /// <inheritdoc />
-    public async Task<IAsyncDisposable> OfferAsync(string host, string displayName, Func<Task> pressed, CancellationToken cancellationToken)
+    public async Task<IAsyncDisposable> OfferAsync(string host, IReadOnlyList<PanelDestination> destinations, Func<string, Task> pressed, CancellationToken cancellationToken)
     {
+        if (destinations.Count == 0) throw new ArgumentException("At least one destination is needed.", nameof(destinations));
         var http = httpFactory.CreateClient(HttpClientName);
         var address = await ResolveAsync(host, cancellationToken);
         var (device, xaddr) = await ProbeAsync(address, host, cancellationToken);
         var (service, serviceHeaders) = await FindScanServiceAsync(http, xaddr, device, host, cancellationToken);
 
-        var context = "ScanTalon-" + Guid.NewGuid().ToString("N");
+        // One context per entry, unique to this offer, so an event for another computer (or an older offer) is ignored.
+        var prefix = "ScanTalon-" + Guid.NewGuid().ToString("N") + "-";
+        var contexts = destinations.Select((d, i) => (d.DisplayName, Context: prefix + i)).ToList();
         var identifier = "urn:uuid:" + Guid.NewGuid();
-        var server = new WsdEventServer(LocalAddressFor(address), message => OnEventAsync(message, context, pressed), logger);
+        var server = new WsdEventServer(LocalAddressFor(address), message => OnEventAsync(message, prefix, destinations, pressed), logger);
         try
         {
             var notifyTo = $"http://{server.Endpoint}/{Guid.NewGuid():N}";
-            var answer = await WsdSoap.PostAsync(http, service, WsdSoap.Subscribe(service.ToString(), serviceHeaders, notifyTo, identifier, displayName, context, Expires), cancellationToken);
+            var answer = await WsdSoap.PostAsync(http, service, WsdSoap.Subscribe(service.ToString(), serviceHeaders, notifyTo, identifier, contexts, Expires), cancellationToken);
             var (managerAddress, managerHeaders) = SubscriptionManager(answer, service);
-            logger.LogInformation("On the panel of {Host} as {Name}, events to {NotifyTo}", host, displayName, notifyTo);
+            logger.LogInformation("On the panel of {Host} as {Names}, events to {NotifyTo}", host, string.Join(", ", contexts.Select(c => c.DisplayName)), notifyTo);
             return new Offer(http, server, managerAddress, managerHeaders, logger);
         }
         catch (Exception ex) when (ex is HttpRequestException or XmlException or UriFormatException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
@@ -86,13 +89,16 @@ internal sealed class WsdScannerPanel(IHttpClientFactory httpFactory, ILogger<Ws
         return (address, WsdSoap.Headers(reference));
     }
 
-    /// <summary>A ScanAvailableEvent for this computer: tells the app, which starts the scan.</summary>
-    private async Task OnEventAsync(XDocument message, string context, Func<Task> pressed)
+    /// <summary>A ScanAvailableEvent for one of this computer's entries: tells the app which, and it starts the scan.</summary>
+    private async Task OnEventAsync(XDocument message, string prefix, IReadOnlyList<PanelDestination> destinations, Func<string, Task> pressed)
     {
         var scanEvent = WsdSoap.Find(message, "ScanAvailableEvent");
-        if (scanEvent is null || WsdSoap.Find(scanEvent, "ClientContext")?.Value.Trim() != context) return;
-        logger.LogInformation("Scan to computer was picked on the scanner's panel");
-        await pressed();
+        var context = scanEvent is null ? null : WsdSoap.Find(scanEvent, "ClientContext")?.Value.Trim();
+        if (context is null || !context.StartsWith(prefix, StringComparison.Ordinal)
+            || !int.TryParse(context[prefix.Length..], System.Globalization.CultureInfo.InvariantCulture, out var index) || index < 0 || index >= destinations.Count)
+            return;
+        logger.LogInformation("{Name} was picked on the scanner's panel", destinations[index].DisplayName);
+        await pressed(destinations[index].Key);
     }
 
     private static async Task<IPAddress> ResolveAsync(string host, CancellationToken cancellationToken)

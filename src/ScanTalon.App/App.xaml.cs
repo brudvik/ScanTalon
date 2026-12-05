@@ -29,6 +29,9 @@ public partial class App : System.Windows.Application
 {
     private readonly IHost _host;
 
+    /// <summary>One ScanTalon per user session (see <see cref="SingleInstance"/>).</summary>
+    private SingleInstance? _instance;
+
     /// <summary>Builds the service container; nothing is shown yet.</summary>
     public App()
     {
@@ -60,10 +63,21 @@ public partial class App : System.Windows.Application
         _host = builder.Build();
     }
 
-    /// <summary>Applies the remembered language and shows the main window.</summary>
+    /// <summary>
+    /// Applies the remembered language and shows the main window; hidden when started with Windows
+    /// (<see cref="StartWithWindows.BackgroundArgument"/>). A second start shows the first ScanTalon instead.
+    /// </summary>
     protected override async void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += OnUnhandledException;
+
+        _instance = new SingleInstance(() => Dispatcher.BeginInvoke(() => (MainWindow as MainWindow)?.ShowFromTray()));
+        if (!_instance.IsFirst)
+        {
+            _instance.ShowFirst();
+            Shutdown();
+            return;
+        }
 
         // Before any window exists, so the first texts are already in the right language.
         Localizer.Instance.SetLanguage(_host.Services.GetRequiredService<SettingsStore>().Settings.Language);
@@ -72,7 +86,9 @@ public partial class App : System.Windows.Application
 
         var window = _host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;
-        window.Show();
+        if (e.Args.Contains(StartWithWindows.BackgroundArgument) && _host.Services.GetRequiredService<SettingsStore>().Settings.KeepRunning)
+            window.StartHidden();
+        else window.Show();
         base.OnStartup(e);
     }
 
@@ -81,6 +97,13 @@ public partial class App : System.Windows.Application
     {
         // Synchronously: after an await in an async void OnExit the process may already be gone, and
         // the services (the page store removing its folder) would never be disposed.
+        _instance?.Dispose();
+        if (_instance?.IsFirst == false)
+        {
+            // A second start that only showed the first one: nothing was started.
+            base.OnExit(e);
+            return;
+        }
         _host.StopAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
         _host.Dispose();
         base.OnExit(e);

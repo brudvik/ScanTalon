@@ -21,9 +21,10 @@ namespace ScanTalon.Application.Documents.Queries;
 /// Read each file's first pages also when the pattern does not need it, for the kind and sender the
 /// archive rules file it by (see <see cref="SavePart.Insights"/>).
 /// </param>
+/// <param name="Hints">Labels learned per sender from the user's corrections, for the numbers in <see cref="SavePart.Insights"/>.</param>
 public sealed record PlanSaveQuery(
     string Pattern, string FallbackTitle, string? OcrLanguage, string? Profile = null, SplitMode Split = SplitMode.None,
-    IReadOnlyList<Guid>? PageIds = null, bool ReadInsights = false)
+    IReadOnlyList<Guid>? PageIds = null, bool ReadInsights = false, IReadOnlyList<FieldHint>? Hints = null)
     : IRequest<SavePlan>;
 
 /// <summary>One file (or, for JPEG and PNG, one set of files) to write.</summary>
@@ -38,8 +39,9 @@ public sealed record SavePlan(IReadOnlyList<SavePart> Parts);
 
 /// <summary>Handles <see cref="PlanSaveQuery"/>.</summary>
 /// <remarks>
-/// Only the first page of each file is read, as that is where letters and invoices carry their sender,
-/// kind and date; the payment details shown next to the pages read further (see <see cref="DocumentInsightsQuery"/>). The text is cached (see <see cref="PageTextReader"/>), so making the PDF searchable
+/// Only the first page of each file is read now, as that is where letters and invoices carry their sender,
+/// kind and date; for the payment details, the next pages are used too when the background reading has
+/// read them already (see <see cref="DocumentInsightsQuery"/>). The text is cached (see <see cref="PageTextReader"/>), so making the PDF searchable
 /// afterwards does not read that page again.
 /// </remarks>
 internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader textReader, StackSplitter splitter, IPublisher publisher, TimeProvider clock)
@@ -71,7 +73,11 @@ internal sealed class PlanSaveHandler(IDocumentSession session, PageTextReader t
                 await publisher.Publish(new ExportProgressNotification(i + 1, groups.Count), cancellationToken);
                 if (await textReader.ReadAsync(groups[i][0], request.OcrLanguage!, cancellationToken) is { } first)
                 {
-                    insights = DocumentInsights.Read([first], today);
+                    // The giro may be on a later page: take those the background reading has read already.
+                    var more = new List<RecognizedText?> { first };
+                    foreach (var page in groups[i].Skip(1).Take(DocumentInsightsHandler.PagesRead - 1).TakeWhile(p => textReader.IsRead(p, request.OcrLanguage!)))
+                        more.Add(await textReader.ReadAsync(page, request.OcrLanguage!, cancellationToken));
+                    insights = DocumentInsights.Read(more, today, request.Hints);
                     title = DocumentFacts.GuessTitle(first);
                 }
             }

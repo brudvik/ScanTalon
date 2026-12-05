@@ -38,17 +38,17 @@ internal static class WsdSoap
     public static string GetMetadata(string device) =>
         Envelope(device, "http://schemas.xmlsoap.org/ws/2004/09/transfer/Get", "", "");
 
-    /// <summary>Subscribes to "Scan to computer" for one destination on the panel.</summary>
+    /// <summary>Subscribes to "Scan to computer" for the destinations on the panel.</summary>
     /// <param name="service">The scan service's address.</param>
     /// <param name="referenceHeaders">The service's reference properties, echoed as headers.</param>
     /// <param name="notifyTo">Where the scanner sends the event.</param>
     /// <param name="identifier">Ties the events and the subscription to this computer.</param>
-    /// <param name="displayName">The name on the panel.</param>
-    /// <param name="context">Sent back in the event, to recognise it.</param>
+    /// <param name="destinations">The names on the panel, each with the context sent back in its event, to recognise it.</param>
     /// <param name="expires">How long the subscription lasts, e.g. PT1H.</param>
-    public static string Subscribe(string service, string referenceHeaders, string notifyTo, string identifier, string displayName, string context, string expires) =>
+    public static string Subscribe(string service, string referenceHeaders, string notifyTo, string identifier,
+        IEnumerable<(string Name, string Context)> destinations, string expires) =>
         Envelope(service, Eventing + "/Subscribe", referenceHeaders,
-            $"""<wse:Subscribe><wse:EndTo><wsa:Address>{Escape(notifyTo)}</wsa:Address><wsa:ReferenceParameters><wse:Identifier>{identifier}</wse:Identifier></wsa:ReferenceParameters></wse:EndTo><wse:Delivery Mode="{Eventing}/DeliveryModes/Push"><wse:NotifyTo><wsa:Address>{Escape(notifyTo)}</wsa:Address><wsa:ReferenceParameters><wse:Identifier>{identifier}</wse:Identifier></wsa:ReferenceParameters></wse:NotifyTo></wse:Delivery><wse:Expires>{expires}</wse:Expires><wse:Filter Dialect="http://schemas.xmlsoap.org/ws/2006/02/devprof/Action">{ScanAvailableEvent}</wse:Filter><sca:ScanDestinations><sca:ScanDestination><sca:ClientDisplayName>{Escape(displayName)}</sca:ClientDisplayName><sca:ClientContext>{Escape(context)}</sca:ClientContext></sca:ScanDestination></sca:ScanDestinations></wse:Subscribe>""");
+            $"""<wse:Subscribe><wse:EndTo><wsa:Address>{Escape(notifyTo)}</wsa:Address><wsa:ReferenceParameters><wse:Identifier>{identifier}</wse:Identifier></wsa:ReferenceParameters></wse:EndTo><wse:Delivery Mode="{Eventing}/DeliveryModes/Push"><wse:NotifyTo><wsa:Address>{Escape(notifyTo)}</wsa:Address><wsa:ReferenceParameters><wse:Identifier>{identifier}</wse:Identifier></wsa:ReferenceParameters></wse:NotifyTo></wse:Delivery><wse:Expires>{expires}</wse:Expires><wse:Filter Dialect="http://schemas.xmlsoap.org/ws/2006/02/devprof/Action">{ScanAvailableEvent}</wse:Filter><sca:ScanDestinations>{string.Concat(destinations.Select(d => $"<sca:ScanDestination><sca:ClientDisplayName>{Escape(d.Name)}</sca:ClientDisplayName><sca:ClientContext>{Escape(d.Context)}</sca:ClientContext></sca:ScanDestination>"))}</sca:ScanDestinations></wse:Subscribe>""");
 
     /// <summary>Extends a subscription.</summary>
     public static string Renew(string manager, string managerHeaders, string expires) =>

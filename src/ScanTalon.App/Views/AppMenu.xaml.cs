@@ -15,5 +15,10 @@ public partial class AppMenu : UserControl
         InitializeComponent();
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e) => Window.GetWindow(this)?.Close();
+    private void Exit_Click(object sender, RoutedEventArgs e)
+    {
+        // Exit ends ScanTalon, also when closing the window would only hide it.
+        if (Window.GetWindow(this) is MainWindow main) main.Quit();
+        else Window.GetWindow(this)?.Close();
+    }
 }
