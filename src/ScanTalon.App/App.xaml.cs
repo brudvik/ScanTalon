@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using ScanTalon.App.Localization;
+using ScanTalon.App.Resources;
 using ScanTalon.App.Services;
 using ScanTalon.App.ViewModels;
 using ScanTalon.App.Views;
@@ -74,7 +75,9 @@ public partial class App : System.Windows.Application
         _instance = new SingleInstance(args => Dispatcher.BeginInvoke(() => OnLaterStart(args)));
         if (!_instance.IsFirst)
         {
-            SingleInstance.SendToFirst(e.Args);
+            // Said when it could not be handed over, so a scan asked for from a shortcut is not lost without a word.
+            if (!SingleInstance.SendToFirst(e.Args))
+                System.Windows.MessageBox.Show(Strings.Instance_NotReached, "ScanTalon", MessageBoxButton.OK, MessageBoxImage.Warning);
             Shutdown();
             return;
         }

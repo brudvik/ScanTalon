@@ -105,25 +105,32 @@ All calls are `POST`. Two kinds:
 Every call carries these headers:
 
 - `X-ScanTalon-Id`: the document's id.
-- `X-ScanTalon-Signature: sha256=<hex>`: only with a *signing secret*. It is the HMAC-SHA256 of the exact
-  body, with the secret as the key. Your receiver computes the same and compares, so it knows the call came
-  from your ScanTalon and was not changed on the way.
+- `X-ScanTalon-Timestamp` and `X-ScanTalon-Signature: sha256=<hex>`: only with a *signing secret*. The
+  timestamp is the time of the call in Unix seconds. The signature is the HMAC-SHA256, with the secret as the
+  key, of the timestamp, a dot and the exact body (`1765000000.{"id": …}`). Your receiver computes the same and
+  compares, so it knows the call came from your ScanTalon and was not changed on the way. By refusing
+  timestamps older than a few minutes, it also refuses a recorded call sent again.
 - Your own *headers*, such as `Authorization: Bearer …`.
 
 Headers and the secret are stored encrypted for your Windows user. A status outside 200–299 is shown with
-the start of the server's answer. When the answer is JSON with a `url` or `link`, or has a `Location`
+the start of the server's answer. Redirects are not followed, as they would carry your headers and the
+document to another address: a service that answers 301 or 308 needs its new address filled in. When the answer is JSON with a `url` or `link`, or has a `Location`
 header, ScanTalon offers to **Open** it, in the test and in the log.
 
 **Checking the signature** (Python, Flask):
 
 ```python
-import hashlib, hmac
+import hashlib, hmac, time
 from flask import Flask, request, abort
 app = Flask(__name__)
 
 @app.post("/scans")
 def scans():
-    expected = "sha256=" + hmac.new(b"my secret", request.get_data(), hashlib.sha256).hexdigest()
+    stamp = request.headers.get("X-ScanTalon-Timestamp", "")
+    if not stamp.isdigit() or abs(time.time() - int(stamp)) > 300:
+        abort(401)  # missing, or older than five minutes
+    signed = stamp.encode() + b"." + request.get_data()
+    expected = "sha256=" + hmac.new(b"my secret", signed, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, request.headers.get("X-ScanTalon-Signature", "")):
         abort(401)
     doc = request.get_json()
@@ -192,7 +199,11 @@ field is optional:
 ```
 
 - `name` is the file name without extension. Characters Windows does not allow are removed.
-- `folder` is a full path, or a folder under the save folder. It overrides the archive rules.
+- `folder` is a folder under the save folder (`Accounts\2026`), or a full path on a drive (`D:\Accounts`). It
+  overrides the archive rules. A network path (`\\server\share`), or a folder that climbs out of the save
+  folder with `..`, is not used, because the answer may come from a service or from recognised text. To
+  file on a network share, make it the save folder. A folder that cannot be made leaves the file in the save
+  folder.
 - `kind`, `sender`, `date`, `dueDate`, `amount`, `account`, `kid`, `invoiceNumber` and
   `organisationNumber` replace what ScanTalon read. `null` removes a detail.
 - Amounts must be a JSON number or `"12500.00"`, and dates must be `"2026-12-15"`. Accounts and KIDs must pass
@@ -242,7 +253,10 @@ saving are listed too, so you can see what your step answered.
 
 **Export …** in the actions dialog writes the actions to a JSON file. Passwords, signing secrets and the
 values of headers are left out, but header names are kept. **Import …** adds the actions of such a file on
-another computer; fill in the secrets there and press **Test**.
+another computer. They come in turned off, without any secret the file may carry: read through each one
+(it may run a program or send your documents somewhere), fill in your secrets, press **Test** and turn it
+on. Web addresses and arguments are exported as they are. Some services (Slack, Teams, Make, Home
+Assistant) put their key in the address itself, so look through the file before you share it.
 
 ## Control ScanTalon from other programs
 
@@ -274,7 +288,8 @@ Invoke-WebRequest http://localhost:47110/last/file -Headers @{ Authorization = "
 ```
 
 In Home Assistant, a `rest_command` with the URL `http://<this computer>:47110/scan` will not work, as
-the API only answers this computer. Run a small relay on it, or start the scan with the command line over
+the API only answers this computer. If another program already uses the port, on 127.0.0.1 or ::1, the
+API does not start, and ScanTalon tells you, so the key is never sent to that program. Run a small relay on it, or start the scan with the command line over
 SSH. A new key shuts out every program that has the old one.
 
 ## Conditions and order

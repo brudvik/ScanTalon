@@ -31,10 +31,13 @@ public sealed class IntegrationRunnerTests : IDisposable
         await new HttpAction(new Factory(capture)).RunAsync(new SaveAction("Hook", SaveActionKind.Http, "https://hooks.local/x", Secret: "s3cret"), saved, CancellationToken.None);
 
         Assert.Equal(saved.Id, capture.Header(HttpAction.IdHeader));
-        Assert.Equal(HttpAction.Sign("s3cret", capture.Bytes), capture.Header(HttpAction.SignatureHeader));
+        var timestamp = long.Parse(capture.Header(HttpAction.TimestampHeader)!, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.InRange(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - timestamp, 0, 60);
+        Assert.Equal(HttpAction.Sign("s3cret", timestamp, capture.Bytes), capture.Header(HttpAction.SignatureHeader));
         Assert.Equal("application/json", capture.ContentType);
-        // A receiver checks with its own copy of the secret: the HMAC of the body as received.
-        Assert.Equal("sha256=" + Convert.ToHexStringLower(System.Security.Cryptography.HMACSHA256.HashData("s3cret"u8, capture.Bytes)), capture.Header(HttpAction.SignatureHeader));
+        // A receiver checks with its own copy of the secret: the HMAC of "timestamp." and the body as received.
+        var signed = System.Text.Encoding.ASCII.GetBytes($"{timestamp}.").Concat(capture.Bytes).ToArray();
+        Assert.Equal("sha256=" + Convert.ToHexStringLower(System.Security.Cryptography.HMACSHA256.HashData("s3cret"u8, signed)), capture.Header(HttpAction.SignatureHeader));
     }
 
     [Fact]
@@ -111,6 +114,46 @@ public sealed class IntegrationRunnerTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     /// <summary>Answers every request with <paramref name="status"/> and keeps what was sent.</summary>
+    [Fact]
+    public async Task An_answer_in_an_unknown_character_set_is_read_as_utf8_and_cut_at_the_limit()
+    {
+        var content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(new string('x', HttpAction.MaxAnswer + 10)));
+        content.Headers.TryAddWithoutValidation("Content-Type", "text/plain; charset=bogus");
+        Assert.Equal(HttpAction.MaxAnswer, (await HttpAction.ReadAnswerAsync(content, CancellationToken.None)).Length);
+    }
+
+    [Fact]
+    public async Task A_connection_dropped_halfway_waits_in_the_queue_instead_of_escaping()
+    {
+        var action = new SaveAction("Hook", SaveActionKind.Http, "https://hooks.local/x");
+        var ex = await Assert.ThrowsAsync<DomainException>(() => SaveActionRunner.GuardAsync<int>(action, CancellationToken.None, () => throw new IOException("reset")));
+        Assert.Equal(ErrorCode.SaveActionUnavailable, ex.Code);
+        var odd = await Assert.ThrowsAsync<DomainException>(() => SaveActionRunner.GuardAsync<int>(action, CancellationToken.None, () => throw new InvalidOperationException("charset")));
+        Assert.Equal(ErrorCode.SaveActionFailed, odd.Code);
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => SaveActionRunner.GuardAsync<int>(action, stop.Token, () => throw new OperationCanceledException(stop.Token)));
+    }
+
+    [Fact]
+    public async Task A_mail_server_that_never_answers_gives_up_and_waits_in_the_queue()
+    {
+        var silent = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        silent.Start();
+        try
+        {
+            var port = ((IPEndPoint)silent.LocalEndpoint).Port;
+            var action = new SaveAction("Mail", SaveActionKind.Email, "to@example.com", Server: $"127.0.0.1:{port}", User: "from@example.com");
+            var mail = new MailAction { SendTimeout = TimeSpan.FromSeconds(1) };
+            var ex = await Assert.ThrowsAsync<DomainException>(() => mail.RunAsync(action, Saved(), CancellationToken.None)).WaitAsync(TimeSpan.FromSeconds(20));
+            Assert.True(ex.Code == ErrorCode.SaveActionUnavailable, string.Join(" | ", ex.Arguments));
+        }
+        finally
+        {
+            silent.Stop();
+        }
+    }
+
     private sealed class Capture(HttpStatusCode status, string answer = "") : HttpMessageHandler
     {
         private HttpRequestMessage? _request;

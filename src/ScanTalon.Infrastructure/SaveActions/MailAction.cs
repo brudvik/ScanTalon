@@ -26,6 +26,9 @@ namespace ScanTalon.Infrastructure.SaveActions;
 /// </remarks>
 internal sealed class MailAction
 {
+    /// <summary>How long a server may take to accept the mail before it counts as not answering.</summary>
+    internal TimeSpan SendTimeout { get; init; } = TimeSpan.FromSeconds(100);
+
     /// <summary>Sends the mail with the files attached.</summary>
     public async Task<SaveActionResult> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
     {
@@ -56,12 +59,26 @@ internal sealed class MailAction
         {
             EnableSsl = port != 25,
             DeliveryMethod = SmtpDeliveryMethod.Network,
-            Timeout = 100_000,
+            // A little over SendTimeout, so the cancellation below comes first and is reported as "did not answer".
+            Timeout = (int)(SendTimeout + TimeSpan.FromSeconds(15)).TotalMilliseconds,
             Credentials = action.Secret.Length > 0 ? new NetworkCredential(action.User.Trim(), action.Secret) : null
         };
+        // SendMailAsync does not honour Timeout, so a server that never answers (port 465 waits for TLS that
+        // never starts) would keep the save busy for good: give up after the same time instead.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(SendTimeout);
         try
         {
-            await client.SendMailAsync(message, cancellationToken);
+            await client.SendMailAsync(message, limit.Token);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new DomainException(ErrorCode.SaveActionUnavailable, action.Name, $"{host}:{port} did not answer in time");
+        }
+        catch (SmtpException) when (limit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            // The client noticed the cancellation as an error of its own: the server still did not answer.
+            throw new DomainException(ErrorCode.SaveActionUnavailable, action.Name, $"{host}:{port} did not answer in time");
         }
         catch (SmtpException ex)
         {

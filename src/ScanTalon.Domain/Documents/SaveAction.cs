@@ -64,10 +64,16 @@ public sealed record SaveAction(
     /// <summary>Whether this kind of action can run before saving: only those that can answer.</summary>
     public bool CanRunBeforeSave => Kind is SaveActionKind.Command or SaveActionKind.Http;
 
-    /// <summary>The action without its secrets (the password or signing secret, and the values of its headers), for sharing.</summary>
+    /// <summary>
+    /// The action without its secrets, for sharing: the password or signing secret, the values of its headers,
+    /// and a user name and password written into a web address (<c>https://user:pass@host/</c>).
+    /// </summary>
     public SaveAction WithoutSecrets() => this with
     {
         Secret = "",
+        Target = Kind == SaveActionKind.Http && Uri.TryCreate(Target.Trim(), UriKind.Absolute, out var address) && address.UserInfo.Length > 0
+            ? new UriBuilder(address) { UserName = "", Password = "" }.Uri.ToString()
+            : Target,
         Headers = string.Join(Environment.NewLine, Headers.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(line => line.IndexOf(':') is var colon and > 0 ? line[..(colon + 1)] + " " : line))
     };

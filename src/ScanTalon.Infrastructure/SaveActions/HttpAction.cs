@@ -23,8 +23,15 @@ namespace ScanTalon.Infrastructure.SaveActions;
 /// </para>
 /// <para>
 /// Every call carries the document's id in <see cref="IdHeader"/>. With a <see cref="SaveAction.Secret"/>,
-/// it also carries <see cref="SignatureHeader"/>: <c>sha256=</c> and the HMAC-SHA256 of the exact body with
-/// the secret, in hex, so the receiver can tell the call came from this ScanTalon and was not changed.
+/// it also carries <see cref="TimestampHeader"/> (Unix seconds) and <see cref="SignatureHeader"/>:
+/// <c>sha256=</c> and the HMAC-SHA256, with the secret, of the timestamp, a dot and the exact body, in hex.
+/// The receiver can tell the call came from this ScanTalon and was not changed, and by refusing old
+/// timestamps it also refuses a recorded call sent again.
+/// </para>
+/// <para>
+/// Redirects are not followed (see the HTTP client in the dependency injection): one would carry the
+/// headers, the signed body and the files to another host. Only the first <see cref="MaxAnswer"/> bytes of
+/// an answer are read, so a broken or hostile server cannot fill the memory.
 /// </para>
 /// <para>
 /// A status outside 200–299 counts as a failure, reported with the status and the start of the answer.
@@ -45,6 +52,12 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
     /// <summary>The header with the signature of the body, when the action has a secret.</summary>
     public const string SignatureHeader = "X-ScanTalon-Signature";
 
+    /// <summary>The header with the time the call was signed, in Unix seconds; part of what is signed.</summary>
+    public const string TimestampHeader = "X-ScanTalon-Timestamp";
+
+    /// <summary>The most of an answer that is read: enough for any status text, link or hook answer.</summary>
+    internal const int MaxAnswer = 1024 * 1024;
+
     /// <summary>Makes the call after saving.</summary>
     public async Task<SaveActionResult> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
     {
@@ -57,8 +70,9 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
             var (status, _, link) = await SendAsync(action, saved, content, cancellationToken);
             return new SaveActionResult(status, link);
         }
-        catch (IOException ex)
+        catch (IOException ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
+            // The saved file was moved or deleted: trying again would not help.
             throw new DomainException(ErrorCode.SaveActionFailed, action.Name, ex.Message);
         }
         finally
@@ -74,8 +88,18 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
     /// <summary>Whether a refusal with <paramref name="status"/> may pass: the server is busy, down or behind a gateway that is.</summary>
     internal static bool MayPass(int status) => status is 408 or 429 or >= 500;
 
-    /// <summary><c>sha256=</c> and the HMAC-SHA256 of <paramref name="body"/> with <paramref name="secret"/>, in lower-case hex.</summary>
-    internal static string Sign(string secret, byte[] body) => "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), body));
+    /// <summary>
+    /// <c>sha256=</c> and the HMAC-SHA256, with <paramref name="secret"/>, of <paramref name="timestamp"/>, a dot
+    /// and <paramref name="body"/>, in lower-case hex.
+    /// </summary>
+    internal static string Sign(string secret, long timestamp, byte[] body)
+    {
+        var prefix = Encoding.ASCII.GetBytes($"{timestamp}.");
+        var signed = new byte[prefix.Length + body.Length];
+        prefix.CopyTo(signed, 0);
+        body.CopyTo(signed, prefix.Length);
+        return "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), signed));
+    }
 
     /// <summary>Posts <paramref name="content"/> with the action's headers, the id and the signature; returns the status, the body and a link.</summary>
     private async Task<(string Status, string Body, string? Link)> SendAsync(SaveAction action, SavedDocument saved, HttpContent content, CancellationToken cancellationToken)
@@ -83,7 +107,8 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
         var values = saved.Values();
         if (!Uri.TryCreate(SaveActionText.Expand(action.Target.Trim(), values, Uri.EscapeDataString), UriKind.Absolute, out var address)
             || address.Scheme is not ("http" or "https"))
-            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"\"{action.Target}\" is not a web address (http:// or https://)");
+            // The address itself is left out: in some services it is the secret.
+            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, "not a web address (http:// or https://)");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, address);
         foreach (var line in action.Headers.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -104,15 +129,17 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
                 var signed = new ByteArrayContent(bytes);
                 foreach (var header in content.Headers) signed.Headers.TryAddWithoutValidation(header.Key, header.Value);
                 request.Content = signed;
-                request.Headers.TryAddWithoutValidation(SignatureHeader, Sign(action.Secret, bytes));
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                request.Headers.TryAddWithoutValidation(TimestampHeader, timestamp.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                request.Headers.TryAddWithoutValidation(SignatureHeader, Sign(action.Secret, timestamp, bytes));
                 content.Dispose();
             }
             // The request owns the content from here, and disposes it with itself.
             else request.Content = content;
 
             var http = httpFactory.CreateClient(HttpClientName);
-            using var response = await http.SendAsync(request, cancellationToken);
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            var body = await ReadAnswerAsync(response.Content, cancellationToken);
             var status = $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}";
             if (!response.IsSuccessStatusCode)
                 throw new DomainException(MayPass((int)response.StatusCode) ? ErrorCode.SaveActionUnavailable : ErrorCode.SaveActionFailed,
@@ -128,6 +155,29 @@ internal sealed class HttpAction(IHttpClientFactory httpFactory)
         {
             throw new DomainException(ErrorCode.SaveActionUnavailable, action.Name, $"{address.Host} did not answer in time ({ex.Message})");
         }
+    }
+
+    /// <summary>
+    /// The answer as text: at most <see cref="MaxAnswer"/> bytes, in the character set it names, or UTF-8
+    /// when it names none or one that is not known.
+    /// </summary>
+    internal static async Task<string> ReadAnswerAsync(HttpContent content, CancellationToken cancellationToken)
+    {
+        await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+        var buffer = new byte[MaxAnswer];
+        var length = 0;
+        int read;
+        while (length < buffer.Length && (read = await stream.ReadAsync(buffer.AsMemory(length), cancellationToken)) > 0) length += read;
+        var encoding = Encoding.UTF8;
+        try
+        {
+            if (content.Headers.ContentType?.CharSet is { Length: > 0 } charset) encoding = Encoding.GetEncoding(charset.Trim('"'));
+        }
+        catch (ArgumentException)
+        {
+            // An unknown character set: read it as UTF-8, which most servers mean anyway.
+        }
+        return encoding.GetString(buffer, 0, length);
     }
 
     /// <summary>Where the answer says the document went: <c>url</c> or <c>link</c> in a JSON answer, or the Location header; only http(s).</summary>

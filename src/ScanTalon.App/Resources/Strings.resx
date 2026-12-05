@@ -588,10 +588,10 @@
   <data name="Actions_BeforeSave_Hint" xml:space="preserve"><value>Gets the details, the text of the first pages and the suggested name as JSON, and answers with JSON such as {"name": "...", "folder": "...", "sender": "..."}. See the integration guide.</value></data>
   <data name="Actions_Export" xml:space="preserve"><value>Export …</value></data>
   <data name="Actions_Export_Tooltip" xml:space="preserve"><value>Save these actions to a file, without passwords, secrets and header values, to use on another computer or share</value></data>
-  <data name="Actions_Exported" xml:space="preserve"><value>{0} saved in {1}, without secrets.</value></data>
+  <data name="Actions_Exported" xml:space="preserve"><value>{0} saved in {1}, without passwords, secrets and header values. Web addresses and arguments are kept as they are: some services put their key in the address, so look through the file before sharing it.</value></data>
   <data name="Actions_Import" xml:space="preserve"><value>Import …</value></data>
   <data name="Actions_Import_Tooltip" xml:space="preserve"><value>Add the actions of a file exported from ScanTalon</value></data>
-  <data name="Actions_Imported" xml:space="preserve"><value>{0} added. Fill in passwords, secrets and header values, and press Test.</value></data>
+  <data name="Actions_Imported" xml:space="preserve"><value>{0} added, turned off. Look through each one, fill in passwords, secrets and header values, press Test, and turn it on.</value></data>
   <data name="Actions_ImportFailed" xml:space="preserve"><value>The file could not be read: {0}</value></data>
   <data name="Actions_MailTo" xml:space="preserve"><value>Send to (e-mail address)</value></data>
   <data name="Actions_MailSubject" xml:space="preserve"><value>Subject</value></data>
@@ -641,4 +641,5 @@
   <data name="Remote_PortTaken" xml:space="preserve"><value>Port {0} is used by another program. Pick another under File → Control from other programs.</value></data>
   <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>No such profile</value></data>
   <data name="Remote_UnknownProfile" xml:space="preserve"><value>There is no scan profile named "{0}".</value></data>
+  <data name="Instance_NotReached" xml:space="preserve"><value>ScanTalon is already running but did not answer, so the command was not carried out. Try again in a moment, or close ScanTalon and start it again.</value></data>
 </root>

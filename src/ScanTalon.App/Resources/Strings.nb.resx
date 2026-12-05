@@ -588,10 +588,10 @@
   <data name="Actions_BeforeSave_Hint" xml:space="preserve"><value>Får detaljene, teksten på de første sidene og navneforslaget som JSON, og svarer med JSON som {"name": "...", "folder": "...", "sender": "..."}. Se integrasjonsguiden.</value></data>
   <data name="Actions_Export" xml:space="preserve"><value>Eksporter …</value></data>
   <data name="Actions_Export_Tooltip" xml:space="preserve"><value>Lagre handlingene i en fil, uten passord, hemmeligheter og verdier i overskrifter, for å bruke dem på en annen PC eller dele dem</value></data>
-  <data name="Actions_Exported" xml:space="preserve"><value>{0} lagret i {1}, uten hemmeligheter.</value></data>
+  <data name="Actions_Exported" xml:space="preserve"><value>{0} lagret i {1}, uten passord, hemmeligheter og verdier i overskrifter. Nettadresser og argumenter beholdes som de er: noen tjenester har nøkkelen i selve adressen, så se gjennom filen før du deler den.</value></data>
   <data name="Actions_Import" xml:space="preserve"><value>Importer …</value></data>
   <data name="Actions_Import_Tooltip" xml:space="preserve"><value>Legg til handlingene fra en fil som er eksportert fra ScanTalon</value></data>
-  <data name="Actions_Imported" xml:space="preserve"><value>{0} lagt til. Fyll inn passord, hemmeligheter og verdier i overskrifter, og trykk Test.</value></data>
+  <data name="Actions_Imported" xml:space="preserve"><value>{0} lagt til, avslått. Se gjennom hver av dem, fyll inn passord, hemmeligheter og verdier i overskrifter, trykk Test, og slå dem på.</value></data>
   <data name="Actions_ImportFailed" xml:space="preserve"><value>Filen kunne ikke leses: {0}</value></data>
   <data name="Actions_MailTo" xml:space="preserve"><value>Send til (e-postadresse)</value></data>
   <data name="Actions_MailSubject" xml:space="preserve"><value>Emne</value></data>
@@ -641,4 +641,5 @@
   <data name="Remote_PortTaken" xml:space="preserve"><value>Port {0} brukes av et annet program. Velg en annen under Fil → Styring fra andre programmer.</value></data>
   <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>Ingen slik profil</value></data>
   <data name="Remote_UnknownProfile" xml:space="preserve"><value>Det finnes ingen skanneprofil som heter «{0}».</value></data>
+  <data name="Instance_NotReached" xml:space="preserve"><value>ScanTalon kjører allerede, men svarte ikke, så kommandoen ble ikke utført. Prøv igjen om litt, eller lukk ScanTalon og start den på nytt.</value></data>
 </root>

@@ -20,6 +20,23 @@ public class BeforeSaveTests
 {
     private static readonly DocumentInsights Read = DocumentInsights.None with { Kind = "Faktura", Sender = "Exmaple AS", Amount = 100m };
 
+    [Theory]
+    [InlineData(@"Accounts\2026", @"D:\Save\Accounts\2026")]
+    [InlineData("Accounts/2026", @"D:\Save\Accounts\2026")]
+    [InlineData(@"D:\Elsewhere", @"D:\Elsewhere")]
+    [InlineData(@"..\Outside", null)]
+    [InlineData(@"Accounts\..\..\Outside", null)]
+    [InlineData(@"\\attacker.example\share", null)]
+    [InlineData("//attacker.example/share", null)]
+    [InlineData(@"\\?\C:\Windows", null)]
+    [InlineData(@"\Windows", null)]
+    [InlineData("C:Windows", null)]
+    [InlineData("", null)]
+    public void A_folder_from_a_step_must_be_under_the_save_folder_or_a_full_path_on_a_drive(string given, string? expected)
+    {
+        Assert.Equal(expected, HookFolder.Resolve(given, @"D:\Save"));
+    }
+
     [Fact]
     public void An_answer_changes_what_it_names_and_keeps_the_rest()
     {
@@ -86,6 +103,9 @@ public class BeforeSaveTests
         var shared = new SaveAction("P", SaveActionKind.Http, "https://x", Headers: "Authorization: Token abc\nAccept: application/json", Secret: "s3cret").WithoutSecrets();
         Assert.Equal("", shared.Secret);
         Assert.Equal($"Authorization: {Environment.NewLine}Accept: ", shared.Headers);
+
+        var signedIn = new SaveAction("H", SaveActionKind.Http, "https://user:pa55@hooks.example/x?a=1").WithoutSecrets();
+        Assert.Equal("https://hooks.example/x?a=1", signedIn.Target);
     }
 
     [Fact]

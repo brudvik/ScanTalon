@@ -128,7 +128,14 @@ public partial class SaveActionsContent : UserControl
         }
     }
 
-    /// <summary>Adds the actions of a JSON file written by <see cref="Export_Click"/>; a name already used gets a number.</summary>
+    /// <summary>
+    /// Adds the actions of a JSON file written by <see cref="Export_Click"/>; a name already used gets a number.
+    /// </summary>
+    /// <remarks>
+    /// The file may come from someone else, and an action runs a program or sends every document somewhere,
+    /// so each one comes in turned off and without any secret the file carries: the user reads it, fills in
+    /// their own secrets and turns it on.
+    /// </remarks>
     private void Import_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog { Filter = Strings.Actions_ShareFilter, Title = Strings.Actions_Import };
@@ -141,7 +148,7 @@ public partial class SaveActionsContent : UserControl
             {
                 var name = action.Name.Trim();
                 for (var n = 2; _rows.Any(r => string.Equals(r.Name.Trim(), name, StringComparison.CurrentCultureIgnoreCase)); n++) name = $"{action.Name.Trim()} ({n})";
-                last = new SaveActionRow(action with { Name = name });
+                last = new SaveActionRow(action.WithoutSecrets() with { Name = name, Enabled = false });
                 _rows.Add(last);
             }
             if (last is not null) ActionList.SelectedItem = last;

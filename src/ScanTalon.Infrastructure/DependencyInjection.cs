@@ -59,7 +59,9 @@ public static class DependencyInjection
         services.AddHttpClient(Wsd.WsdScannerPanel.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddSingleton<IScannerPanel, Wsd.WsdScannerPanel>();
         // Handing saved documents on: programs, web addresses (uploads may be large and servers far away) and folders.
-        services.AddHttpClient(SaveActions.HttpAction.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(100));
+        // Redirects are not followed: one would carry the user's headers, the signed body and the files to another host.
+        services.AddHttpClient(SaveActions.HttpAction.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(100))
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.AddSingleton<SaveActions.ProgramAction>();
         services.AddSingleton<SaveActions.HttpAction>();
         services.AddSingleton<SaveActions.CopyAction>();

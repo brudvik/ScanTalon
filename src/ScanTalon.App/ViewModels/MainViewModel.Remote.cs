@@ -7,6 +7,7 @@ using ScanTalon.App.Resources;
 using ScanTalon.App.Services;
 using ScanTalon.Application.Documents.Actions;
 using ScanTalon.Domain.Documents;
+using ScanTalon.Infrastructure.Remote;
 using Microsoft.Extensions.Logging;
 
 namespace ScanTalon.App.ViewModels;
@@ -50,13 +51,14 @@ public sealed partial class MainViewModel
         StartLocalApi();
     }
 
-    /// <summary>The key of the local API; made the first time it is needed.</summary>
+    /// <summary>The key of the local API; made and saved the first time it is needed, so scripts keep it across starts.</summary>
     private string ApiKey()
     {
         var key = Secrets.Unprotect(_settings.RemoteKey);
         if (key.Length > 0) return key;
         key = NewApiKey();
         _settings.RemoteKey = Secrets.Protect(key);
+        SaveSettings();
         return key;
     }
 
@@ -75,8 +77,9 @@ public sealed partial class MainViewModel
                 System.Windows.Application.Current.Dispatcher.InvokeAsync(() => RouteApiAsync(request)).Task.Unwrap(), _logger);
             _logger.LogInformation("The local API listens on 127.0.0.1:{Port}", _settings.RemotePort);
         }
-        catch (SocketException ex)
+        catch (Exception ex) when (ex is SocketException or ArgumentOutOfRangeException)
         {
+            // Taken by another program, or a port outside 1-65535 written into the settings by hand.
             _logger.LogWarning(ex, "The local API could not use port {Port}", _settings.RemotePort);
             ShowWarning(() => Strings.Remote_PortTaken_Title, () => Text.Format(Strings.Remote_PortTaken, _settings.RemotePort));
         }
@@ -119,8 +122,12 @@ public sealed partial class MainViewModel
         string? name = null;
         try
         {
-            if (body.Trim().Length > 0 && JsonDocument.Parse(body).RootElement.TryGetProperty("profile", out var given) && given.ValueKind == JsonValueKind.String)
-                name = given.GetString();
+            if (body.Trim().Length > 0)
+            {
+                using var json = JsonDocument.Parse(body);
+                if (json.RootElement.ValueKind != JsonValueKind.Object) return LocalApiResponse.Error(400, "body is not a JSON object");
+                if (json.RootElement.TryGetProperty("profile", out var given) && given.ValueKind == JsonValueKind.String) name = given.GetString();
+            }
         }
         catch (JsonException)
         {

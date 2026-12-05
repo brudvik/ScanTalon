@@ -81,9 +81,23 @@ internal sealed class SingleInstance : IDisposable
             {
                 return;
             }
+            catch (UnauthorizedAccessException)
+            {
+                // Another Windows user made a pipe of this name first. Later starts cannot reach this one, and
+                // as their client only connects to a pipe of the same user, nothing reaches the other user.
+                return;
+            }
             catch (IOException)
             {
-                // A start that gave up halfway; wait for the next.
+                // A start that gave up halfway, or the pipe is busy: wait a moment, so a repeated failure does not spin.
+                try
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(250), _stop.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
         }
     }
