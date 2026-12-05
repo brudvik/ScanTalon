@@ -505,7 +505,7 @@
   <data name="Setup_Tips" xml:space="preserve"><value>Greit å vite: F5 skanner, Ctrl+S lagrer, Ctrl+Z angrer, Ctrl+F søker i sidene, og Ctrl + musehjul zoomer inn på en side. «Skann til mappe» skanner, gir navn og lagrer i ett.</value></data>
   <data name="Menu_Setup" xml:space="preserve"><value>Kom i gang …</value></data>
   <data name="Menu_ScannerButton" xml:space="preserve"><value>Start skanning fra skannerens panel</value></data>
-  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Setter denne datamaskinen på skannerens panel under «Skann til datamaskin». Velger du den der, skannes det rett til lagringsmappen med innstillingene som er valgt her. Windows kan spørre én gang om ScanTalon får ta imot meldinger fra nettverket.</value></data>
+  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Setter denne datamaskinen på skannerens panel under «Skann til datamaskin». Velger du den der, skannes det rett til lagringsmappen med innstillingene som er valgt her. Windows kan spørre én gang om ScanTalon får ta imot meldinger fra nettverket. Noen skannere viser bare produsentens egen programvare der; bruk da Hent inn skanninger fra en mappe sammen med skannerens Skann til nettverksmappe.</value></data>
   <data name="Msg_ScannerButton_Title" xml:space="preserve"><value>Ikke på skannerens panel</value></data>
   <data name="Msg_ScannerButton_NoListen" xml:space="preserve"><value>ScanTalon kunne ikke ta imot meldinger fra nettverket. Gi ScanTalon tilgang i Windows Defender-brannmuren, og slå valget på igjen.</value></data>
   <data name="Error_ScannerPanelNotSupported" xml:space="preserve"><value>{0} har ikke «Skann til datamaskin» på panelet. Bruk Ctrl+Alt+S eller «Skann til mappe» i stedet.</value></data>
@@ -661,4 +661,12 @@
   <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>Ingen slik profil</value></data>
   <data name="Remote_UnknownProfile" xml:space="preserve"><value>Det finnes ingen skanneprofil som heter «{0}».</value></data>
   <data name="Instance_NotReached" xml:space="preserve"><value>ScanTalon kjører allerede, men svarte ikke, så kommandoen ble ikke utført. Prøv igjen om litt, eller lukk ScanTalon og start den på nytt.</value></data>
+  <data name="Menu_WatchFolder" xml:space="preserve"><value>Hent inn skanninger fra en mappe</value></data>
+  <data name="Menu_WatchFolder_Tooltip" xml:space="preserve"><value>Dokumenter skanneren lagrer i den overvåkede mappen («Skann til nettverksmappe» på panelet), navngis og lagres i lagringsmappen, som med Skann til mappe. En undermappe med samme navn som en profil bruker den profilen. Originalen tas vare på i undermappen Imported.</value></data>
+  <data name="Menu_ChooseWatchFolder" xml:space="preserve"><value>Velg mappen som overvåkes …</value></data>
+  <data name="Busy_FromFolder" xml:space="preserve"><value>Henter inn en skanning fra mappen …</value></data>
+  <data name="Msg_WatchFolder_Title" xml:space="preserve"><value>Overvåket mappe</value></data>
+  <data name="Msg_WatchFolder_Missing" xml:space="preserve"><value>Finner ikke den overvåkede mappen {0}. Velg den på nytt i Skann-menyen.</value></data>
+  <data name="Msg_WatchFolder_Overlap" xml:space="preserve"><value>Den overvåkede mappen og lagringsmappen må være to forskjellige mapper, og ingen av dem kan ligge inni den andre: ellers ville hvert lagrede dokument blitt hentet inn igjen.</value></data>
+  <data name="Msg_WatchFolder_NoSaveFolder" xml:space="preserve"><value>En skanning kom til den overvåkede mappen, men det finnes ingen lagringsmappe å legge den i. Velg en under Lagre, og slå Hent inn skanninger fra en mappe av og på igjen. Filen venter i mappen.</value></data>
 </root>

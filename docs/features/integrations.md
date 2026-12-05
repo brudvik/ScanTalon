@@ -34,7 +34,7 @@ The receiver does not need to parse anything. Every action gets the same details
 ```
 
 - A detail that was not found is `null`. Dates are always `yyyy-MM-dd` and sums use a dot.
-- `source` says where the scan or save was started: `app`, `shortcut`, `panel`, `commandline` or `api`.
+- `source` says where the scan or save was started: `app`, `shortcut`, `panel`, `commandline`, `api` or `folder` (a file from the watched folder).
 - `id` is the SHA-256 of the file(s). The same document always has the same id, so a receiver can tell when
   it gets one twice (after **Try again**, or from the queue).
 - `text` is the recognised text of the pages ScanTalon has read: for the name, the details or a searchable

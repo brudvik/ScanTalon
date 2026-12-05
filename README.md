@@ -73,8 +73,8 @@ your own script or service decide the details, the name and the folder.
 
 ### [Working in the background](docs/features/background.md)
 
-Start scans from the **scanner's own panel**, with **`Ctrl+Alt+S`** from any program, or from scripts with
-`ScanTalon.exe --scan --profile "Receipt"` and a local API. ScanTalon can stay by the clock and start with
+Start scans from the **scanner's own panel** or its **Scan to network folder**, with **`Ctrl+Alt+S`** from any
+program, or from scripts with `ScanTalon.exe --scan --profile "Receipt"` and a local API. ScanTalon can stay by the clock and start with
 Windows.
 
 ### [The window, languages and themes](docs/features/interface.md)
@@ -106,7 +106,7 @@ The first start shows a short guide: pick the scanner, the save folder and what 
 | [Document details and archiving](docs/features/document-details.md) | Details, payment, archive rules |
 | [Saving](docs/features/saving.md) | Formats, file names, splitting, PDF details |
 | [Integrations](docs/features/integrations.md) | Actions after saving, before saving, queue, log, local API |
-| [Working in the background](docs/features/background.md) | The scanner's panel, the shortcut, the notification area |
+| [Working in the background](docs/features/background.md) | The scanner's panel, a watched folder, the shortcut, the notification area |
 | [The window, languages and themes](docs/features/interface.md) | Layout, shortcuts, languages, themes |
 | [Development](docs/development.md) | Building, the simulator, architecture, eSCL, dependencies |
 

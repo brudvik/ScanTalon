@@ -128,6 +128,10 @@
                     </Style>
                 </MenuItem.ItemContainerStyle>
             </MenuItem>
+            <MenuItem Header="{loc:Tr Menu_WatchFolder}" IsCheckable="True" IsChecked="{Binding UseWatchFolder}"
+                      ToolTip="{loc:Tr Menu_WatchFolder_Tooltip}" />
+            <MenuItem Header="{loc:Tr Menu_ChooseWatchFolder}" Icon="{ui:SymbolIcon FolderSearch24}" Command="{Binding ChooseWatchFolderCommand}"
+                      ToolTip="{Binding WatchFolder}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_ScanFronts}" Icon="{ui:SymbolIcon DocumentOnePage24}" Command="{Binding ScanFrontsCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />

@@ -62,6 +62,8 @@ The same can be started:
 - with **`Ctrl+Alt+S`** from any program, when the global shortcut is turned on;
 - from the **scanner's own panel** ("Scan to computer") on network scanners that offer it, with an entry for
   each profile if you like (see [Working in the background](background.md));
+- from the scanner's **Scan to network folder**, which ScanTalon picks up from a watched folder (see
+  [From a folder](background.md#from-a-folder));
 - from a script or another program, with `ScanTalon.exe --scan --profile "Receipt"` or the local API (see
   [Control ScanTalon from other programs](integrations.md#control-scantalon-from-other-programs)).
 

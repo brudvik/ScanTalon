@@ -7,6 +7,10 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Bring in scans from a folder:** Scan → Bring in scans from a folder watches a folder, typically one shared on the network as the destination of the scanner's own "Scan to network folder". Each scan that arrives is named, read and saved in the save folder like Scan to folder, with the archive rules and the actions after saving (source `folder`). A subfolder named after a profile uses that profile, so panel shortcuts such as "Receipt" or "Mail" can each have their own folder. A file is only taken once the scanner has finished writing it; the original is kept in the subfolder `Imported`, and files that cannot be read go to `Failed`. Scans that arrived while ScanTalon was closed are brought in at the next start. This starts a scan at the scanner also where its "Scan to computer" only lists the maker's own software.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added

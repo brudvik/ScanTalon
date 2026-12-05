@@ -22,7 +22,10 @@ public enum SaveSource
     CommandLine,
 
     /// <summary>The local API (<c>POST /scan</c>), from another program on this computer.</summary>
-    Api
+    Api,
+
+    /// <summary>A file that arrived in the watched folder, typically from the scanner's "Scan to network folder".</summary>
+    Folder
 }
 
 /// <summary>One saved document, as the actions after saving get it.</summary>

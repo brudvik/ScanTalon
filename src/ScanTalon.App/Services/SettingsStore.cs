@@ -112,6 +112,12 @@ public sealed class AppSettings
     /// <summary>The profiles offered as entries of their own on the scanner's panel, by profile key.</summary>
     public List<string> PanelProfiles { get; set; } = [];
 
+    /// <summary>Bring in the scans that arrive in <see cref="WatchFolder"/> (the scanner's "Scan to network folder").</summary>
+    public bool UseWatchFolder { get; set; }
+
+    /// <summary>The folder the scanner saves into, shared on the network; null until chosen.</summary>
+    public string? WatchFolder { get; set; }
+
     /// <summary>Look for new versions on GitHub by itself (see <see cref="UpdateService"/>).</summary>
     public bool CheckForUpdates { get; set; } = true;
 

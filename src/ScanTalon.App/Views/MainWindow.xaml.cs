@@ -53,6 +53,7 @@ public partial class MainWindow : FluentWindow
             // Off the scanner's panel, so it does not list a computer that is gone. Off the UI thread, as
             // the window is closing; a scanner that does not answer drops the entry when it expires.
             Task.Run(_viewModel.WithdrawPanelOfferAsync).Wait(TimeSpan.FromSeconds(4));
+            _viewModel.StopWatching();
         };
     }
 

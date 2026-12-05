@@ -48,6 +48,7 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Marking.cs</c> – cropping and erasing a marked part of a page.</item>
 ///   <item><c>MainViewModel.ScanToFolder.cs</c> – "Scan to folder" and the global shortcut.</item>
 ///   <item><c>MainViewModel.ScannerButton.cs</c> – starting a scan from the scanner's own panel.</item>
+///   <item><c>MainViewModel.WatchFolder.cs</c> – bringing in scans the scanner saves in a watched folder.</item>
 ///   <item><c>MainViewModel.Payment.cs</c> – correcting the document details, and copying them for payment.</item>
 ///   <item><c>MainViewModel.Background.cs</c> – running in the notification area, and starting with Windows.</item>
 ///   <item><c>MainViewModel.Insights.cs</c> – reading the text ahead, and the document details.</item>
@@ -77,6 +78,7 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly ScanTalon.Application.Documents.Actions.SaveActionLog _saveActionLog;
     private readonly ILogger<MainViewModel> _logger;
     private readonly UpdateService _updates;
+    private readonly ScanTalon.Application.Abstractions.IFolderInbox _inbox;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
     private readonly AppSettings _settings;
@@ -96,9 +98,11 @@ public sealed partial class MainViewModel : ObservableObject,
         ScanTalon.Application.Documents.Actions.SaveActionLog saveActionLog,
         AppearanceViewModel appearance,
         UpdateService updates,
+        ScanTalon.Application.Abstractions.IFolderInbox inbox,
         ILogger<MainViewModel> logger)
     {
         _updates = updates;
+        _inbox = inbox;
         _mediator = mediator;
         _settingsStore = settingsStore;
         _dialogs = dialogs;
@@ -172,6 +176,7 @@ public sealed partial class MainViewModel : ObservableObject,
         await search;
         _statusTimer.Start();
         _ready.TrySetResult();
+        StartWatchingAtStart();
     }
 
     /// <summary>

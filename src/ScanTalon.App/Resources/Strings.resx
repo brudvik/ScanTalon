@@ -505,7 +505,7 @@
   <data name="Setup_Tips" xml:space="preserve"><value>Good to know: F5 scans, Ctrl+S saves, Ctrl+Z undoes, Ctrl+F searches the pages, and Ctrl + mouse wheel zooms in on a page. "Scan to folder" scans, names and saves in one go.</value></data>
   <data name="Menu_Setup" xml:space="preserve"><value>Getting started …</value></data>
   <data name="Menu_ScannerButton" xml:space="preserve"><value>Start scans from the scanner's panel</value></data>
-  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Puts this computer on the scanner's panel under "Scan to computer". Picking it there scans straight to the save folder with the settings chosen here. Windows may ask once whether ScanTalon may receive messages from the network.</value></data>
+  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Puts this computer on the scanner's panel under "Scan to computer". Picking it there scans straight to the save folder with the settings chosen here. Windows may ask once whether ScanTalon may receive messages from the network. Some scanners only list their maker's own software there; then use Bring in scans from a folder with the scanner's Scan to network folder.</value></data>
   <data name="Msg_ScannerButton_Title" xml:space="preserve"><value>Not on the scanner's panel</value></data>
   <data name="Msg_ScannerButton_NoListen" xml:space="preserve"><value>ScanTalon could not receive messages from the network. Allow ScanTalon in Windows Defender Firewall and turn the option on again.</value></data>
   <data name="Error_ScannerPanelNotSupported" xml:space="preserve"><value>{0} does not offer "Scan to computer" from its panel. Use Ctrl+Alt+S or "Scan to folder" instead.</value></data>
@@ -661,4 +661,12 @@
   <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>No such profile</value></data>
   <data name="Remote_UnknownProfile" xml:space="preserve"><value>There is no scan profile named "{0}".</value></data>
   <data name="Instance_NotReached" xml:space="preserve"><value>ScanTalon is already running but did not answer, so the command was not carried out. Try again in a moment, or close ScanTalon and start it again.</value></data>
+  <data name="Menu_WatchFolder" xml:space="preserve"><value>Bring in scans from a folder</value></data>
+  <data name="Menu_WatchFolder_Tooltip" xml:space="preserve"><value>Documents the scanner saves in the watched folder ("Scan to network folder" on its panel) are named and saved in the save folder, like Scan to folder. A subfolder named after a profile uses that profile. The original is kept in the subfolder Imported.</value></data>
+  <data name="Menu_ChooseWatchFolder" xml:space="preserve"><value>Choose the watched folder …</value></data>
+  <data name="Busy_FromFolder" xml:space="preserve"><value>Bringing in a scan from the folder …</value></data>
+  <data name="Msg_WatchFolder_Title" xml:space="preserve"><value>Watched folder</value></data>
+  <data name="Msg_WatchFolder_Missing" xml:space="preserve"><value>The watched folder {0} cannot be found. Choose it again in the Scan menu.</value></data>
+  <data name="Msg_WatchFolder_Overlap" xml:space="preserve"><value>The watched folder and the save folder must be two different folders, and neither may lie inside the other: otherwise every saved document would be brought in again.</value></data>
+  <data name="Msg_WatchFolder_NoSaveFolder" xml:space="preserve"><value>A scan arrived in the watched folder, but there is no save folder to put it in. Choose one under Save, then turn Bring in scans from a folder off and on again. The file waits in the folder.</value></data>
 </root>

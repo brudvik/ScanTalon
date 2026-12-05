@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddSingleton<ISeparatorSheets, Separators.QrSeparatorSheets>();
         services.AddSingleton<IFileImporter, Imaging.FileImporter>();
         services.AddSingleton<IPhotoCropper, Imaging.PhotoCropper>();
+        // Scans that arrive in a folder, from the scanner's own "Scan to network folder".
+        services.AddSingleton<IFolderInbox, Storage.FolderInbox>();
         services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();
         services.AddSingleton<ITextRecognizer, Ocr.WindowsTextRecognizer>();
         // "Scan to computer" from the scanner's panel (WS-Scan); the device is on the local network, so it answers quickly.

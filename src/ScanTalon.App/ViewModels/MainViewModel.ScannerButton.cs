@@ -167,18 +167,21 @@ public sealed partial class MainViewModel
     /// settings, and the choices in the app are put back after. Used by the scanner's panel, the command
     /// line and the local API.
     /// </summary>
-    private async Task ScanToFolderWithProfileAsync(ScanProfile? profile, Application.Documents.Actions.SaveSource source)
-    {
-        if (profile is null || IsBusy)
-        {
-            await ScanToFolderFromShortcutAsync(source);
-            return;
-        }
+    private Task ScanToFolderWithProfileAsync(ScanProfile? profile, Application.Documents.Actions.SaveSource source) =>
+        profile is null || IsBusy
+            ? ScanToFolderFromShortcutAsync(source)
+            : WithProfileAsync(profile, () => ScanToFolderFromShortcutAsync(source));
 
+    /// <summary>
+    /// Runs <paramref name="work"/> with <paramref name="profile"/>'s settings, selected so the file name's
+    /// {profile} and the actions' profile condition see it, and puts the choices in the app back after.
+    /// </summary>
+    private async Task WithProfileAsync(ScanProfile profile, Func<Task> work)
+    {
         var before = CurrentAsProfile("");
         var selectedBefore = SelectedProfile;
         Apply(profile);
-        // Selected too (without applying it again), so the file name's {profile} and the actions' profile condition see it.
+        // Selected too, without applying it again.
         _applyingProfile = true;
         try
         {
@@ -190,7 +193,7 @@ public sealed partial class MainViewModel
         }
         try
         {
-            await ScanToFolderFromShortcutAsync(source);
+            await work();
         }
         finally
         {
