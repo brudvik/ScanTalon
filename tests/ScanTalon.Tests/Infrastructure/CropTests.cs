@@ -61,6 +61,39 @@ public class CropTests
     }
 
     [Fact]
+    public async Task A_page_shown_turned_is_cropped_to_the_marked_part_of_its_image()
+    {
+        // 200 × 100 pixels: a black left half and a white right half. Shown turned clockwise by 90°,
+        // the black half is at the top; marking the top half must keep exactly the black half.
+        var bgra = new byte[200 * 100 * 4];
+        for (var y = 0; y < 100; y++)
+        for (var x = 0; x < 200; x++)
+        {
+            var at = (y * 200 + x) * 4;
+            bgra[at] = bgra[at + 1] = bgra[at + 2] = (byte)(x < 100 ? 0 : 255);
+            bgra[at + 3] = 255;
+        }
+        var source = Path.Combine(Path.GetTempPath(), $"crop-{Guid.NewGuid():N}.jpg");
+        var target = Path.ChangeExtension(source, ".out.jpg");
+        try
+        {
+            await WindowsImageCodec.SaveJpegAsync(new WindowsImageCodec.Bgra(bgra, 200, 100), 300, source, CancellationToken.None);
+            var marked = new CropArea(0, 0, 1, 0.5);
+
+            await new WindowsPageImageProcessor().CropAsync(source, target, marked.InImage(90), 300, CancellationToken.None);
+
+            var cut = await WindowsImageCodec.LoadBgraAsync(target, null, CancellationToken.None);
+            Assert.Equal((100, 100), (cut.Width, cut.Height));
+            Assert.True(cut.Pixels.Where((_, i) => i % 4 == 1).Average(b => b) < 20); // all black
+        }
+        finally
+        {
+            File.Delete(source);
+            File.Delete(target);
+        }
+    }
+
+    [Fact]
     public void The_cut_is_never_empty_and_never_leaves_the_image()
     {
         var bgra = new byte[10 * 10 * 4];

@@ -39,7 +39,7 @@ public sealed partial class MainViewModel
     /// <summary>The chosen source.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFeeder), nameof(IsPlaten), nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(SettingsSummary))]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand), nameof(ScanToFolderCommand))]
     public partial Option<ScanSource>? SelectedSource { get; set; }
 
     /// <summary>The chosen color mode.</summary>
@@ -70,7 +70,7 @@ public sealed partial class MainViewModel
     /// <summary>Two-sided scanning: in one pass when the feeder can (<see cref="HasDuplexFeeder"/>), otherwise in two.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(SettingsSummary))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand), nameof(ScanToFolderCommand))]
     public partial bool IsDuplex { get; set; }
 
     /// <summary>The backs come out upside down, because the stack was turned over its short edge.</summary>

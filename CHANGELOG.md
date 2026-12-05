@@ -41,6 +41,11 @@ and the project uses [semantic versioning](https://semver.org/).
 - Pages edited while a scan runs are now undone together with the scan, in one step. Before, undo restored the list as it was at the edit, which also dropped the pages scanned after it.
 - "Cut out photos" has its own icon, so it is not confused with the new "Crop".
 
+### Fixed
+
+- "Quit without saving" did not close the window; it took a second try.
+- The question before quitting or starting anew said "1 page that are not saved as PDF". It now says the document has changes that are not saved, whatever the format.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

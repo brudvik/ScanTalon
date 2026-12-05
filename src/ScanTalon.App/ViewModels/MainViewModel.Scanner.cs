@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
     /// <summary>What the connected scanner can do; null until connected. The scan options are built from it.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDuplexFeeder), nameof(IsDuplexMode), nameof(IsOnePassDuplex), nameof(DuplexToggleText), nameof(SettingsSummary))]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand), nameof(ScanCommand), nameof(ScanFrontsCommand), nameof(ScanBacksCommand), nameof(ScanToFolderCommand))]
     public partial ScannerCapabilities? Capabilities { get; set; }
 
     /// <summary>One line about the scanner, e.g. "Ready · paper in the feeder".</summary>

@@ -121,10 +121,10 @@
   <data name="Msg_Failed_Title" xml:space="preserve"><value>That didn't work</value></data>
   <data name="Msg_Error_Title" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Confirm_NewDocument_Title" xml:space="preserve"><value>New document</value></data>
-  <data name="Confirm_NewDocument" xml:space="preserve"><value>The document has {0} that are not saved. Discard them?</value></data>
+  <data name="Confirm_NewDocument" xml:space="preserve"><value>The document ({0}) has changes that are not saved. Discard them?</value></data>
   <data name="Confirm_Discard" xml:space="preserve"><value>Discard</value></data>
   <data name="Confirm_Exit_Title" xml:space="preserve"><value>Quit?</value></data>
-  <data name="Confirm_Exit" xml:space="preserve"><value>The document has {0} that are not saved as PDF.</value></data>
+  <data name="Confirm_Exit" xml:space="preserve"><value>The document ({0}) has changes that are not saved.</value></data>
   <data name="Confirm_ExitButton" xml:space="preserve"><value>Quit without saving</value></data>
   <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Save the scanned document</value></data>
   <data name="Error_PageNotFound" xml:space="preserve"><value>The page no longer exists.</value></data>
@@ -391,6 +391,6 @@
   <data name="Ribbon_ScanToFolder" xml:space="preserve"><value>Scan to folder</value></data>
   <data name="Menu_ScanToFolder" xml:space="preserve"><value>Scan to f_older</value></data>
   <data name="Tip_ScanToFolder" xml:space="preserve"><value>Scan, name and save in one go, without questions: the new pages go straight into the folder under Save, named by the file name pattern, in the chosen format. When everything in the list is saved already, the list is cleared first.</value></data>
-  <data name="Output_FolderLabel" xml:space="preserve"><value>Folder for “Save without asking” and “Scan to folder”:</value></data>
-  <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Choose the folder files are saved in without asking</value></data>
+  <data name="Output_FolderLabel" xml:space="preserve"><value>Save folder</value></data>
+  <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Choose the folder that “Save without asking” and “Scan to folder” put files in</value></data>
 </root>

@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   The "Save" card in the left column: format, image quality, an estimate of the file size, the file
   name pattern and the folder to save in without asking.
   Data context: MainViewModel (inherited from the window).
@@ -62,7 +62,8 @@
             <!-- Save straight into a folder. The folder is always shown: "Scan to folder" uses it too. -->
             <ui:ToggleSwitch Margin="0,14,0,0" Content="{loc:Tr Output_AutoSave}" IsChecked="{Binding AutoSave}"
                              ToolTip="{loc:Tr Output_AutoSave_Tooltip}" />
-            <TextBlock Margin="0,10,0,0" Style="{StaticResource Hint}" Text="{loc:Tr Output_FolderLabel}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Output_FolderLabel}"
+                       ToolTip="{loc:Tr Output_ChooseFolder_Tooltip}" />
             <DockPanel Margin="0,4,0,0">
                 <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Tr Output_ChooseFolder}"
                            ToolTip="{loc:Tr Output_ChooseFolder_Tooltip}" Command="{Binding ChooseSaveFolderCommand}" />

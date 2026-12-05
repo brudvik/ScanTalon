@@ -121,10 +121,10 @@
   <data name="Msg_Failed_Title" xml:space="preserve"><value>Det gikk ikke</value></data>
   <data name="Msg_Error_Title" xml:space="preserve"><value>Noe gikk galt</value></data>
   <data name="Confirm_NewDocument_Title" xml:space="preserve"><value>Nytt dokument</value></data>
-  <data name="Confirm_NewDocument" xml:space="preserve"><value>Dokumentet har {0} som ikke er lagret. Vil du forkaste dem?</value></data>
+  <data name="Confirm_NewDocument" xml:space="preserve"><value>Dokumentet ({0}) har endringer som ikke er lagret. Vil du forkaste dem?</value></data>
   <data name="Confirm_Discard" xml:space="preserve"><value>Forkast</value></data>
   <data name="Confirm_Exit_Title" xml:space="preserve"><value>Avslutte?</value></data>
-  <data name="Confirm_Exit" xml:space="preserve"><value>Dokumentet har {0} som ikke er lagret som PDF.</value></data>
+  <data name="Confirm_Exit" xml:space="preserve"><value>Dokumentet ({0}) har endringer som ikke er lagret.</value></data>
   <data name="Confirm_ExitButton" xml:space="preserve"><value>Avslutt uten å lagre</value></data>
   <data name="Dialog_SavePdf_Title" xml:space="preserve"><value>Lagre det skannede dokumentet</value></data>
   <data name="Error_PageNotFound" xml:space="preserve"><value>Siden finnes ikke lenger.</value></data>
@@ -391,6 +391,6 @@
   <data name="Ribbon_ScanToFolder" xml:space="preserve"><value>Skann til mappe</value></data>
   <data name="Menu_ScanToFolder" xml:space="preserve"><value>Skann til _mappe</value></data>
   <data name="Tip_ScanToFolder" xml:space="preserve"><value>Skann, navngi og lagre i ett, uten spørsmål: de nye sidene havner rett i mappen under Lagre, med navn etter filnavnmønsteret og i valgt format. Er alt i listen lagret fra før, tømmes listen først.</value></data>
-  <data name="Output_FolderLabel" xml:space="preserve"><value>Mappe for «Lagre uten å spørre» og «Skann til mappe»:</value></data>
-  <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Velg mappen filer lagres i uten å spørre</value></data>
+  <data name="Output_FolderLabel" xml:space="preserve"><value>Lagringsmappe</value></data>
+  <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Velg mappen «Lagre uten å spørre» og «Skann til mappe» legger filene i</value></data>
 </root>
