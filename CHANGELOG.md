@@ -7,6 +7,8 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Added
 
 - **Installer and automatic updates:** `ScanTalon-Setup.exe` installs ScanTalon for the current user without administrator rights, with shortcuts and an entry under Settings → Apps; `ScanTalon-Portable.zip` runs without installing. An installed ScanTalon looks for new versions on GitHub after start and once a day, downloads them in the background (only what changed, when it can), and offers "Restart now"; otherwise the new version is used at the next start. Help → Check for updates looks at once, and the automatic looks can be turned off. Uninstalling keeps the settings and removes the start with Windows entry. Built with [Velopack](https://velopack.io); `tools/publish.ps1 -Release` builds and uploads all of it.
