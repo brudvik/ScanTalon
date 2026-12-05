@@ -124,6 +124,9 @@ Scanner quirks that are handled (seen on real hardware):
 
 ## Dependencies and licences
 
+ScanTalon itself is under the [MIT License](../LICENSE). `tools/publish.ps1` puts a copy, `LICENSE.txt`, next
+to the exe and in the zip.
+
 - **MediatR 12.5.0** (Apache 2.0). Version 13+ has a commercial licence, so 12.5 is pinned.
 - **PDFsharp 6.2.4** (MIT). Version 6.5+ is AGPL with a licence check, so 6.2.4 is pinned.
 - **WPF-UI** (MIT), **CommunityToolkit.Mvvm** (MIT), **Zeroconf** (MIT)

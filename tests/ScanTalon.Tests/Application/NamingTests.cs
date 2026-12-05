@@ -79,6 +79,27 @@ public class NamingTests
         Assert.Null(DocumentFacts.FindDate(page, new DateOnly(2026, 12, 5)));
     }
 
+    [Fact]
+    public void A_sender_on_the_same_row_as_the_document_word_is_found()
+    {
+        var page = Page(
+            ("Eksempel", 100, 80, 40), ("Kontor", 280, 80, 40), ("AS", 420, 80, 40),
+            ("Faktura", 900, 82, 40),
+            ("Storgata", 100, 150, 20), ("1", 260, 150, 20));
+
+        Assert.Equal("Faktura Eksempel Kontor AS", DocumentFacts.GuessTitle(page));
+    }
+
+    [Fact]
+    public void Of_two_lines_in_the_same_size_the_top_one_is_the_sender()
+    {
+        var page = Page(
+            ("Eksempel", 100, 80, 30), ("Kontor", 235, 80, 30), ("AS", 340, 80, 30),
+            ("Beskrivelse", 100, 500, 31), ("Antall", 600, 500, 31), ("Pris", 900, 500, 31));
+
+        Assert.Equal("Eksempel Kontor AS", DocumentFacts.GuessTitle(page));
+    }
+
     [Theory]
     [InlineData("Purring på faktura 1234", "Purring")]
     [InlineData("Kreditnota til faktura", "Kreditnota")]

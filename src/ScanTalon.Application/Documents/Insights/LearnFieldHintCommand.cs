@@ -34,7 +34,7 @@ internal sealed class LearnFieldHintHandler(IDocumentSession session, PageTextRe
         {
             if (await textReader.ReadAsync(page, request.Language, cancellationToken) is not { } text) continue;
             var lines = DocumentFacts.Lines(text);
-            sender ??= DocumentFacts.Sender(lines, text.ImageHeight);
+            sender ??= DocumentFacts.Sender(text);
             if (sender is null) return null; // nothing to tie the label to
             if (FieldLearner.LabelFor(lines, request.Field, request.Value) is { } label)
                 return new FieldHint(sender, request.Field, label);

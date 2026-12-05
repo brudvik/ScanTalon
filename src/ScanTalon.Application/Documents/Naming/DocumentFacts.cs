@@ -19,7 +19,7 @@ internal sealed record TextLine(string Text, double Top, double Height);
 /// The title: when a word for the kind of document appears ("Faktura", "Invoice", see
 /// <see cref="DocumentWords"/>), it leads the title. The sender is guessed as the line in the top part of
 /// the page with the largest letters, which on letters, invoices and receipts is the company name or the
-/// logo text.
+/// logo text (see <c>DocumentFacts.Sender.cs</c>).
 /// </para>
 /// <para>
 /// The date: dates are looked for as 05.12.2026, 5/12/26, 2026-12-05 and "5. desember 2026" or
@@ -30,30 +30,34 @@ internal sealed record TextLine(string Text, double Top, double Height);
 /// </remarks>
 internal static partial class DocumentFacts
 {
-    /// <summary>Only the top of the page is searched for the sender: below it is the body of the letter.</summary>
-    private const double SenderArea = 0.4;
-
     /// <summary>The longest title used; longer ones are cut at a word boundary.</summary>
     private const int MaxTitleLength = 60;
 
     /// <summary>Groups words into lines by how their boxes overlap vertically, top to bottom.</summary>
-    public static IReadOnlyList<TextLine> Lines(RecognizedText text)
+    public static IReadOnlyList<TextLine> Lines(RecognizedText text) => Rows(text).Select(ToLine).ToList();
+
+    /// <summary>
+    /// The words grouped into rows by how their boxes overlap vertically, top to bottom; each row's words
+    /// left to right.
+    /// </summary>
+    private static List<List<RecognizedWord>> Rows(RecognizedText text)
     {
-        var lines = new List<(double Top, double Bottom, List<RecognizedWord> Words)>();
+        var rows = new List<(double Top, double Bottom, List<RecognizedWord> Words)>();
         foreach (var word in text.Words.Where(w => !string.IsNullOrWhiteSpace(w.Text)).OrderBy(w => w.Y))
         {
             var middle = word.Y + word.Height / 2;
-            var line = lines.FindIndex(l => middle >= l.Top && middle <= l.Bottom);
-            if (line < 0) lines.Add((word.Y, word.Y + word.Height, [word]));
-            else lines[line].Words.Add(word);
+            var row = rows.FindIndex(l => middle >= l.Top && middle <= l.Bottom);
+            if (row < 0) rows.Add((word.Y, word.Y + word.Height, [word]));
+            else rows[row].Words.Add(word);
         }
-        return lines
-            .Select(l => new TextLine(
-                string.Join(" ", l.Words.OrderBy(w => w.X).Select(w => w.Text)),
-                l.Top,
-                l.Words.Select(w => w.Height).Order().ElementAt(l.Words.Count / 2)))
-            .ToList();
+        return rows.Select(r => r.Words.OrderBy(w => w.X).ToList()).ToList();
     }
+
+    /// <summary>A line from words given left to right; its height is the median of theirs, so one tall letter does not count.</summary>
+    private static TextLine ToLine(IReadOnlyList<RecognizedWord> words) => new(
+        string.Join(" ", words.Select(w => w.Text)),
+        words.Min(w => w.Y),
+        words.Select(w => w.Height).Order().ElementAt(words.Count / 2));
 
     /// <summary>"Faktura Acme AS", "Acme AS" or "Faktura"; null when the page gives nothing usable.</summary>
     public static string? GuessTitle(RecognizedText text)
@@ -62,7 +66,7 @@ internal static partial class DocumentFacts
         if (lines.Count == 0) return null;
 
         var kind = Kind(lines);
-        var sender = Sender(lines, text.ImageHeight);
+        var sender = Sender(text);
 
         var title = string.Join(" ", new[] { kind, sender }.Where(t => !string.IsNullOrWhiteSpace(t)));
         if (title.Length == 0) return null;
@@ -77,14 +81,6 @@ internal static partial class DocumentFacts
     /// <summary>The kind of document ("Faktura", "Invoice"): the first document type named, or null.</summary>
     public static string? Kind(IReadOnlyList<TextLine> lines) =>
         lines.Select(l => DocumentType(l.Text)).FirstOrDefault(k => k is not null);
-
-    /// <summary>The sender: the line in the top part of the page with the largest letters, or null.</summary>
-    /// <param name="lines">The page's lines.</param>
-    /// <param name="imageHeight">The height of the page in the same pixels as the lines.</param>
-    public static string? Sender(IReadOnlyList<TextLine> lines, int imageHeight) => lines
-        .Where(l => l.Top < imageHeight * SenderArea && Letters(l.Text) >= 3 && l.Text.Length <= 40)
-        .Where(l => DocumentType(l.Text) is null && FindDates(l.Text).Count == 0)
-        .MaxBy(l => l.Height)?.Text;
 
     /// <summary>The document's date, or null when none is found within a plausible range of <paramref name="today"/>.</summary>
     public static DateOnly? FindDate(RecognizedText text, DateOnly today)

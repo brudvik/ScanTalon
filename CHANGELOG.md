@@ -9,6 +9,7 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- **Open source under the MIT License:** the terms are in `LICENSE`, the README has a licence section, and `tools/publish.ps1` puts `LICENSE.txt` next to the exe and in the zip.
 - **Send by e-mail:** a new kind of action sends the saved file(s) as attachments through an SMTP server (port 587 with STARTTLS), for instance to the receipt inbox of an accounting program. The subject takes placeholders, and the password is stored encrypted. A server that cannot be reached or says it is busy waits in the queue, while a refusal is reported at once.
 - **Sent documents:** a log of the last 200 actions run, kept on disk. It shows when, which action, which file, how it went and what the receiver answered, including tests and steps before saving. For a selected entry it offers "Run again" (with the action as it is set up now), "Open file" and "Open" where the receiver put the document. It opens from a button in the Save card or from File → Sent documents.
 - **Before saving:** a program or web address can run before the file is written. It gets the details, the text of the first pages and the suggested name as JSON, and may answer with other details, a file name and a folder, which override the name pattern and the archive rules. The folder must be under the save folder or a full path on a drive: network paths and `..` are refused, since the answer may come from a service or from recognised text. Amounts and dates in an answer must be in the fixed form, and accounts and KIDs must pass their check digits, so a mistake cannot put a wrong sum or account on a payment. A step that fails leaves the save as planned and says so.
@@ -23,6 +24,9 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- The sender is found when it shares a row with the document type, as on invoices with the company name on the left and "Faktura" on the right: the row is now split where its words stand far apart, where before the whole row was skipped. Of several lines in about the same size, the top one is taken, so a table heading further down no longer wins over the company name.
+- The restore question after an unexpected exit said "1 page that were not saved"; it now has its own sentence for one page, in English and Norwegian.
+- The column headings in the archive rules dialog stood at different heights.
 - An action can no longer stop the save or the actions after it, whatever the receiver does (a broken character set, a connection dropped halfway): it fails or waits in the queue. A mail server that never answers gives up after 100 seconds instead of keeping ScanTalon busy, and a folder from a step before saving that cannot be made leaves the file in the save folder.
 - A scan with a profile from the scanner's panel (and now the command line and the local API) did not select that profile, so `{profile}` in the file name and the profile condition of actions saw the settings as "Custom".
 

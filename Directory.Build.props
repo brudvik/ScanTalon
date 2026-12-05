@@ -4,6 +4,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Product>ScanTalon</Product>
+    <!-- Shown in the file properties of ScanTalon.exe; the terms are in LICENSE (MIT). -->
+    <Copyright>Copyright (c) 2026 Kjell Arne R. Brudvik. MIT License.</Copyright>
     <!-- Keep in step with CHANGELOG.md -->
     <Version>0.3.0</Version>
   </PropertyGroup>

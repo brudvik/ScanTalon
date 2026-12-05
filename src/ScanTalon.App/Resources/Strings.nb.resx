@@ -314,7 +314,8 @@
   <data name="Tip_Redo" xml:space="preserve"><value>Gjør den angrede endringen igjen (Ctrl+Y)</value></data>
   <data name="Common_NotNow" xml:space="preserve"><value>Ikke nå</value></data>
   <data name="Recovery_Title" xml:space="preserve"><value>Hente tilbake usparte sider?</value></data>
-  <data name="Recovery_Message" xml:space="preserve"><value>ScanTalon ble avsluttet uventet sist ({1}). {0} som ikke ble lagret, kan hentes tilbake. «Ikke nå» tar vare på dem til neste oppstart.</value></data>
+  <data name="Recovery_Message_One" xml:space="preserve"><value>ScanTalon ble avsluttet uventet sist ({1}). 1 side som ikke ble lagret, kan hentes tilbake. «Ikke nå» tar vare på den til neste oppstart.</value></data>
+  <data name="Recovery_Message_Many" xml:space="preserve"><value>ScanTalon ble avsluttet uventet sist ({1}). {0} sider som ikke ble lagret, kan hentes tilbake. «Ikke nå» tar vare på dem til neste oppstart.</value></data>
   <data name="Recovery_Restore" xml:space="preserve"><value>Hent tilbake</value></data>
   <data name="Recovery_Discard" xml:space="preserve"><value>Slett dem</value></data>
   <data name="Recovery_Done_Title" xml:space="preserve"><value>Sider hentet tilbake</value></data>

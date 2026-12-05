@@ -48,5 +48,6 @@ The changelog, README and commit messages are written in English, like the code.
 
 ## 5. Licences
 
+ScanTalon is under the MIT License (see `LICENSE`); contributions are accepted under the same licence.
 MediatR stays on 12.x (Apache 2.0) and PDFsharp on 6.2.x (MIT); later versions have commercial or AGPL licences.
 New dependencies must have a permissive licence (MIT, Apache 2.0, BSD).

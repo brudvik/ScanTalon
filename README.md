@@ -12,6 +12,7 @@
   <img alt="eSCL and WIA" src="https://img.shields.io/badge/scanners-eSCL%20%7C%20WIA-55C9EE">
   <img alt="Version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-152334">
   <img alt="English and Norwegian" src="https://img.shields.io/badge/languages-English%20%7C%20Norsk-152334">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2EA043"></a>
 </p>
 
 **ScanTalon** is a scanning app for Windows that talks directly to network scanners over **eSCL** (the protocol
@@ -108,3 +109,9 @@ The first start shows a short guide: pick the scanner, the save folder and what 
 
 Changes per version are in [CHANGELOG.md](CHANGELOG.md). Rules for contributing, enforced by tests, are in
 [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+ScanTalon is open source under the [MIT License](LICENSE): use, change and share it freely, also in other
+products, as long as the copyright notice goes along. The libraries it uses are MIT or Apache 2.0 licensed;
+see [Dependencies and licences](docs/development.md#dependencies-and-licences).

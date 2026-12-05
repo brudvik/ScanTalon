@@ -40,7 +40,7 @@ public sealed record DocumentInsights(
         var read = pages.Where(p => p is not null).Select(p => (Text: p!, Lines: DocumentFacts.Lines(p!))).ToList();
         if (read.Count == 0) return None;
         var first = read[0];
-        var sender = DocumentFacts.Sender(first.Lines, first.Text.ImageHeight);
+        var sender = DocumentFacts.Sender(first.Text);
 
         T? FirstFound<T>(Func<IReadOnlyList<TextLine>, T?> find) =>
             read.Select(p => find(p.Lines)).FirstOrDefault(v => v is not null);

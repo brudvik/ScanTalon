@@ -23,7 +23,10 @@ public sealed partial class MainViewModel
             {
                 // Started in the background (with Windows), the window is hidden: show it, so the question has an app behind it.
                 WindowWanted?.Invoke(this, EventArgs.Empty);
-                var message = Text.Format(Strings.Recovery_Message, Text.Pages(session.PageCount), session.LastChanged.ToString("g", CultureInfo.CurrentCulture));
+                // One sentence per number, so the verb agrees with it ("1 page that was", "3 pages that were").
+                var message = Text.Format(
+                    session.PageCount == 1 ? Strings.Recovery_Message_One : Strings.Recovery_Message_Many,
+                    session.PageCount, session.LastChanged.ToString("g", CultureInfo.CurrentCulture));
                 switch (await _dialogs.ChooseAsync(Strings.Recovery_Title, message, Strings.Recovery_Restore, Strings.Recovery_Discard))
                 {
                     case Choice.Primary:

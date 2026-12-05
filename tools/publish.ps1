@@ -42,6 +42,9 @@ dotnet publish "$root\src\ScanTalon.App\ScanTalon.App.csproj" `
     -p:DebugType=none
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
 
+# The MIT licence asks for its notice to go with every copy, so it travels with the exe.
+Copy-Item (Join-Path $PSScriptRoot "..\LICENSE") (Join-Path $out "LICENSE.txt") -Force
+
 $zip = "$out.zip"
 if (Test-Path $zip) { Remove-Item -Force $zip }
 Compress-Archive -Path "$out\*" -DestinationPath $zip

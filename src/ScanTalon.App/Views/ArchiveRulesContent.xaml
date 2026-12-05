@@ -19,8 +19,12 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="40" />
             </Grid.ColumnDefinitions>
-            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Archive_When}" />
-            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Margin="8,0,0,0" Text="{loc:Tr Archive_Folder}" />
+            <!-- Both headings set their whole margin, so they stand on the same line above their columns
+                 (the style's own top margin would push only the one that does not override it). -->
+            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,0" VerticalAlignment="Bottom"
+                       TextWrapping="Wrap" Text="{loc:Tr Archive_When}" />
+            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Margin="8,0,0,0" VerticalAlignment="Bottom"
+                       TextWrapping="Wrap" Text="{loc:Tr Archive_Folder}" />
         </Grid>
 
         <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
