@@ -118,6 +118,15 @@ public sealed class AppSettings
     /// <summary>What is done with the files after saving; the header lines are stored encrypted (see <see cref="Secrets"/>).</summary>
     public List<SaveAction> SaveActions { get; set; } = [];
 
+    /// <summary>Whether other programs on this computer may control ScanTalon through the local API.</summary>
+    public bool RemoteApi { get; set; }
+
+    /// <summary>The port of the local API, on 127.0.0.1 only.</summary>
+    public int RemotePort { get; set; } = 47110;
+
+    /// <summary>The key a program must send to use the local API; stored encrypted (see <see cref="Secrets"/>).</summary>
+    public string RemoteKey { get; set; } = "";
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

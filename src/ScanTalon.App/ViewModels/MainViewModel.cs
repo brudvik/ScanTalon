@@ -74,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly IPrintService _printer;
     private readonly ScanTalon.Application.Abstractions.IScannerPanel _scannerPanel;
     private readonly ScanTalon.Application.Documents.Actions.SaveActionQueue _saveActionQueue;
+    private readonly ScanTalon.Application.Documents.Actions.SaveActionLog _saveActionLog;
     private readonly ILogger<MainViewModel> _logger;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
@@ -91,6 +92,7 @@ public sealed partial class MainViewModel : ObservableObject,
         IPrintService printer,
         ScanTalon.Application.Abstractions.IScannerPanel scannerPanel,
         ScanTalon.Application.Documents.Actions.SaveActionQueue saveActionQueue,
+        ScanTalon.Application.Documents.Actions.SaveActionLog saveActionLog,
         AppearanceViewModel appearance,
         ILogger<MainViewModel> logger)
     {
@@ -101,6 +103,7 @@ public sealed partial class MainViewModel : ObservableObject,
         _printer = printer;
         _scannerPanel = scannerPanel;
         _saveActionQueue = saveActionQueue;
+        _saveActionLog = saveActionLog;
         _logger = logger;
         _settings = settingsStore.Settings;
         Appearance = appearance;
@@ -143,6 +146,8 @@ public sealed partial class MainViewModel : ObservableObject,
     public async Task InitializeAsync()
     {
         await RefreshDocumentAsync();
+        // Listening from the start, so GET /status answers while the recovery question waits; a scan waits for start-up.
+        StartLocalApi();
         await OfferRecoveryAsync();
         await LoadOcrLanguagesAsync();
         // Not awaited: what waited from the last run is handed on while the network is searched for scanners.
@@ -162,6 +167,7 @@ public sealed partial class MainViewModel : ObservableObject,
         _settings.SetupDone = true;
         await search;
         _statusTimer.Start();
+        _ready.TrySetResult();
     }
 
     /// <summary>

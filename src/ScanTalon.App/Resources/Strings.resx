@@ -547,7 +547,7 @@
   <data name="Actions_TestNoFile" xml:space="preserve"><value>Save a document first; the test uses the file saved last.</value></data>
   <data name="Actions_TestOk" xml:space="preserve"><value>It worked with {1}: {0}</value></data>
   <data name="Actions_TestFailed" xml:space="preserve"><value>It did not work with {1}: {0}</value></data>
-  <data name="Actions_Placeholders" xml:space="preserve"><value>Placeholders: {file} {files} {folder} {name} {kind} {sender} {date} {duedate} {amount} {account} {kid} {invoice} {org} {profile} {pages} {source} {json}. Dates are written 2026-12-15 and sums 12500.00.</value></data>
+  <data name="Actions_Placeholders" xml:space="preserve"><value>Placeholders: {file} {files} {folder} {name} {kind} {sender} {date} {duedate} {amount} {account} {kid} {invoice} {org} {profile} {pages} {source} {id} {json}. Dates are written 2026-12-15 and sums 12500.00.</value></data>
   <data name="Actions_ProgramFilter" xml:space="preserve"><value>Programs and scripts|*.exe;*.ps1;*.bat;*.cmd|All files|*.*</value></data>
   <data name="Actions_Template_Program" xml:space="preserve"><value>Run a program</value></data>
   <data name="Actions_Template_PowerShell" xml:space="preserve"><value>Run a PowerShell script</value></data>
@@ -582,4 +582,63 @@
   <data name="Queue_GaveUp_ActionGone" xml:space="preserve"><value>the action was removed or turned off.</value></data>
   <data name="Queue_GaveUp_FileGone" xml:space="preserve"><value>the file was moved or deleted.</value></data>
   <data name="Error_SaveActionUnavailable" xml:space="preserve"><value>"{0}" could not be reached: {1}. The file itself is saved.</value></data>
+  <data name="Actions_BeforeFailed_Title" xml:space="preserve"><value>Saved without the step before saving</value></data>
+  <data name="Actions_BeforeFailed" xml:space="preserve"><value>"{0}" did not answer: {1}. The file was saved as ScanTalon named it.</value></data>
+  <data name="Actions_BeforeSave" xml:space="preserve"><value>Run before saving, and let the answer set the details, the name and the folder</value></data>
+  <data name="Actions_BeforeSave_Hint" xml:space="preserve"><value>Gets the details, the text of the first pages and the suggested name as JSON, and answers with JSON such as {"name": "...", "folder": "...", "sender": "..."}. See the integration guide.</value></data>
+  <data name="Actions_Export" xml:space="preserve"><value>Export …</value></data>
+  <data name="Actions_Export_Tooltip" xml:space="preserve"><value>Save these actions to a file, without passwords, secrets and header values, to use on another computer or share</value></data>
+  <data name="Actions_Exported" xml:space="preserve"><value>{0} saved in {1}, without secrets.</value></data>
+  <data name="Actions_Import" xml:space="preserve"><value>Import …</value></data>
+  <data name="Actions_Import_Tooltip" xml:space="preserve"><value>Add the actions of a file exported from ScanTalon</value></data>
+  <data name="Actions_Imported" xml:space="preserve"><value>{0} added. Fill in passwords, secrets and header values, and press Test.</value></data>
+  <data name="Actions_ImportFailed" xml:space="preserve"><value>The file could not be read: {0}</value></data>
+  <data name="Actions_MailTo" xml:space="preserve"><value>Send to (e-mail address)</value></data>
+  <data name="Actions_MailSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Actions_MailServer" xml:space="preserve"><value>Mail server (SMTP)</value></data>
+  <data name="Actions_MailFrom" xml:space="preserve"><value>From (your address, also the sign-in)</value></data>
+  <data name="Actions_MailPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="Actions_Mail_Hint" xml:space="preserve"><value>Use port 587. With Gmail and Outlook.com, make an app password in your account's security settings. The password is stored encrypted for your Windows user. Accounting programs such as Fiken, Tripletex and PowerOffice have an address for receipts and invoices.</value></data>
+  <data name="Actions_OpenLink" xml:space="preserve"><value>Open</value></data>
+  <data name="Actions_Secret" xml:space="preserve"><value>Signing secret (optional)</value></data>
+  <data name="Actions_Secret_Hint" xml:space="preserve"><value>When set, each call carries X-ScanTalon-Signature, so the receiver can check that it came from you. Stored encrypted.</value></data>
+  <data name="Actions_ShareFilter" xml:space="preserve"><value>ScanTalon actions|*.json|All files|*.*</value></data>
+  <data name="Actions_Template_Email" xml:space="preserve"><value>Send by e-mail (e.g. to accounting)</value></data>
+  <data name="Actions_Template_Hook" xml:space="preserve"><value>Name and file before saving (script)</value></data>
+  <data name="Actions_TestAnswer" xml:space="preserve"><value>It answered for {1}: {0}</value></data>
+  <data name="Busy_BeforeSave" xml:space="preserve"><value>Asking before saving …</value></data>
+  <data name="Log_Title" xml:space="preserve"><value>Sent documents</value></data>
+  <data name="Log_Intro" xml:space="preserve"><value>What was handed on, where, and what the receiver answered: the last 200. Select one to run it again, with the action as it is set up now.</value></data>
+  <data name="Log_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Log_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Log_File" xml:space="preserve"><value>File</value></data>
+  <data name="Log_Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Log_Detail" xml:space="preserve"><value>Answer</value></data>
+  <data name="Log_Empty" xml:space="preserve"><value>Nothing has been handed on yet.</value></data>
+  <data name="Log_RunAgain" xml:space="preserve"><value>Run again</value></data>
+  <data name="Log_OpenFile" xml:space="preserve"><value>Open file</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Log_Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Log_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Log_Queued" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Log_GivenUp" xml:space="preserve"><value>Gave up</value></data>
+  <data name="Log_TestOk" xml:space="preserve"><value>Test, OK</value></data>
+  <data name="Log_TestFailed" xml:space="preserve"><value>Test, failed</value></data>
+  <data name="Log_Answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="Menu_SaveActionLog" xml:space="preserve"><value>Sent documents …</value></data>
+  <data name="Menu_Remote" xml:space="preserve"><value>Control from other programs …</value></data>
+  <data name="Remote_Title" xml:space="preserve"><value>Control from other programs</value></data>
+  <data name="Remote_Intro" xml:space="preserve"><value>Start a scan from a script, a shortcut, a Stream Deck button, Home Assistant or Power Automate Desktop. The command line always works: ScanTalon.exe --scan, with --profile "Name" for a scan profile. The local API lets programs on this computer also read the status and get the saved file.</value></data>
+  <data name="Remote_Enable" xml:space="preserve"><value>Turn on the local API (only for programs on this computer)</value></data>
+  <data name="Remote_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Remote_Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Remote_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Remote_NewKey" xml:space="preserve"><value>New key</value></data>
+  <data name="Remote_Key_Hint" xml:space="preserve"><value>Programs send the key as "Authorization: Bearer &lt;key&gt;". A new key shuts out every program that has the old one.</value></data>
+  <data name="Remote_Examples" xml:space="preserve"><value>Examples</value></data>
+  <data name="Remote_Routes" xml:space="preserve"><value>GET /status, POST /scan (answers when the file is saved, with its details), GET /last and GET /last/file. See the integration guide.</value></data>
+  <data name="Remote_PortTaken_Title" xml:space="preserve"><value>The local API could not start</value></data>
+  <data name="Remote_PortTaken" xml:space="preserve"><value>Port {0} is used by another program. Pick another under File → Control from other programs.</value></data>
+  <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>No such profile</value></data>
+  <data name="Remote_UnknownProfile" xml:space="preserve"><value>There is no scan profile named "{0}".</value></data>
 </root>

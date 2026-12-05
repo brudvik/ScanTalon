@@ -1,7 +1,11 @@
-# Integrations: handing saved documents on
+# Integrations
 
-ScanTalon can hand every saved document on to another program, a web service or a folder. That
-includes saves from the window, from **Scan to folder**, from **Ctrl+Alt+S** and from the scanner's panel.
+ScanTalon can hand every saved document on: to another program, a web service, an e-mail address or a
+folder. That includes saves from the window, from **Scan to folder**, from **Ctrl+Alt+S**, from the scanner's
+panel, from the command line and from the local API. A step **before saving** can also decide the details,
+the file name and the folder. Other programs can start scans themselves (see
+[Control ScanTalon from other programs](#control-scantalon-from-other-programs)).
+
 Set it up under **Save → After saving → Set up …** (also in the File menu). Pick a template, fill in your
 address or program, and press **Test with the last saved file**.
 
@@ -9,7 +13,8 @@ The receiver does not need to parse anything. Every action gets the same details
 
 ```json
 {
-  "files": ["D:\Archive\2026-12-01 Faktura Example AS.pdf"],
+  "id": "cc353dbbb930a1f3efb8354c784f1a80cdff22f869cb86d448d425fb57561cad",
+  "files": ["D:\\Archive\\2026-12-01 Faktura Example AS.pdf"],
   "kind": "Faktura",
   "sender": "Example AS",
   "date": "2026-12-01",
@@ -21,16 +26,22 @@ The receiver does not need to parse anything. Every action gets the same details
   "organisationNumber": "987654325",
   "profile": "Document",
   "pages": 2,
-  "source": "panel"
+  "source": "panel",
+  "text": "Faktura\nExample AS\n…"
 }
 ```
 
-A detail that was not found is `null`. Dates are always `yyyy-MM-dd` and sums use a dot. `source` says
-where the scan or save was started: `app`, `shortcut` or `panel`.
+- A detail that was not found is `null`. Dates are always `yyyy-MM-dd` and sums use a dot.
+- `source` says where the scan or save was started: `app`, `shortcut`, `panel`, `commandline` or `api`.
+- `id` is the SHA-256 of the file(s). The same document always has the same id, so a receiver can tell when
+  it gets one twice (after **Try again**, or from the queue).
+- `text` is the recognised text of the pages ScanTalon has read: for the name, the details or a searchable
+  PDF. It is `null` when none was read. Reading costs nothing extra; turn on **Searchable PDF** for the text
+  of every page.
 
 ## Placeholders
 
-These can be used in arguments, web addresses, form fields, header values and folders:
+These can be used in arguments, web addresses, form fields, header values, e-mail subjects and folders:
 
 | Placeholder | Value |
 |---|---|
@@ -40,8 +51,8 @@ These can be used in arguments, web addresses, form fields, header values and fo
 | `{kind}`, `{sender}` | "Faktura", "Example AS" |
 | `{date}`, `{duedate}` | `2026-12-01`, `2026-12-15` |
 | `{amount}`, `{account}`, `{kid}`, `{invoice}`, `{org}` | the numbers, without spaces or dots |
-| `{profile}`, `{pages}`, `{source}` | the scan profile, the page count, where it was started |
-| `{json}` | all of the above as JSON |
+| `{profile}`, `{pages}`, `{source}`, `{id}` | the scan profile, the page count, where it was started, the id |
+| `{json}` | all of the above as JSON, without the text |
 
 In a web address, values are URL-encoded. In a folder, characters a folder name cannot have are removed.
 
@@ -91,8 +102,33 @@ All calls are `POST`. Two kinds:
   `multipart/form-data` together with the *form fields* (`name=value`, one per line). Without form fields,
   the JSON goes along in a field named `metadata`.
 
-*Headers* such as `Authorization: Bearer …` are stored encrypted for your Windows user. A status outside
-200–299 is shown with the start of the server's answer.
+Every call carries these headers:
+
+- `X-ScanTalon-Id`: the document's id.
+- `X-ScanTalon-Signature: sha256=<hex>`: only with a *signing secret*. It is the HMAC-SHA256 of the exact
+  body, with the secret as the key. Your receiver computes the same and compares, so it knows the call came
+  from your ScanTalon and was not changed on the way.
+- Your own *headers*, such as `Authorization: Bearer …`.
+
+Headers and the secret are stored encrypted for your Windows user. A status outside 200–299 is shown with
+the start of the server's answer. When the answer is JSON with a `url` or `link`, or has a `Location`
+header, ScanTalon offers to **Open** it, in the test and in the log.
+
+**Checking the signature** (Python, Flask):
+
+```python
+import hashlib, hmac
+from flask import Flask, request, abort
+app = Flask(__name__)
+
+@app.post("/scans")
+def scans():
+    expected = "sha256=" + hmac.new(b"my secret", request.get_data(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, request.headers.get("X-ScanTalon-Signature", "")):
+        abort(401)
+    doc = request.get_json()
+    return {"url": f"https://dms.example/documents/{doc['id']}"}, 201
+```
 
 **Paperless-ngx** (template included):
 
@@ -116,17 +152,71 @@ app.MapPost("/scans", async (HttpRequest request) =>
 });
 ```
 
+## Send by e-mail
+
+This sends the file(s) as attachments through your mail provider's SMTP server. It suits the receipt
+inbox of an accounting program (Fiken, Tripletex, PowerOffice Go and Conta each have an address for
+receipts and invoices), a document archive that takes mail, or a person.
+
+| Field | Value |
+|---|---|
+| Send to | one or more addresses, separated by commas |
+| Mail server | `host:port`, such as `smtp.gmail.com:587` or `smtp.office365.com:587` |
+| From | your address, which is also the sign-in |
+| Password | with Gmail and Outlook.com, an *app password* from your account's security settings |
+| Subject | placeholders welcome, such as `{kind} {sender} {amount}`; empty uses the file name |
+
+Port 587 uses STARTTLS, as providers ask. Port 25 is for a relay on your own network, without
+encryption. Port 465 is not supported; providers offer 587 too. Limit the action to invoices with
+*Only when kind or sender contains* `Faktura`, and receipts go to accounting by themselves.
+
 ## Copy to a folder
 
 This copies the file to another folder: a cloud folder, a network share, or the inbox of a program that
 picks up files by itself. The folder may use placeholders, for example `D:\OneDrive\Bills\{sender}`. An
 existing file is never replaced; the copy gets a number, "(2)".
 
+## Before saving: decide the details, the name and the folder
+
+Tick **Run before saving** on a program or web address, and ScanTalon asks it about each file before the
+file is written. You can plug in your own classification, a customer register, or an AI service, and
+ScanTalon does not need to know any of them.
+
+The question is the JSON above, without `files` (nothing is written yet), with `"stage": "before"` and
+`name`, the suggested file name. A program reads it on standard input and writes its answer to standard
+output. A web address gets it as the body and answers in its response. The answer is JSON, and every
+field is optional:
+
+```json
+{ "name": "2026-12-01 Example AS 2026-0417", "folder": "Accounts\\2026\\Example AS", "kind": "Faktura", "sender": "Example AS", "dueDate": "2026-12-15", "amount": "12500.00" }
+```
+
+- `name` is the file name without extension. Characters Windows does not allow are removed.
+- `folder` is a full path, or a folder under the save folder. It overrides the archive rules.
+- `kind`, `sender`, `date`, `dueDate`, `amount`, `account`, `kid`, `invoiceNumber` and
+  `organisationNumber` replace what ScanTalon read. `null` removes a detail.
+- Amounts must be a JSON number or `"12500.00"`, and dates must be `"2026-12-15"`. Accounts and KIDs must pass
+  their check digits. A value that does not is left out, so a mistake in the step can never put a wrong
+  sum or account on a payment.
+- Other lines a program writes before the JSON are ignored.
+
+If the step fails or does not answer, the file is saved as ScanTalon would have named it, and you are
+told. Several steps run in order, and each gets the details as the previous one left them.
+
+```powershell
+# C:\Scripts\name.ps1 — files invoices from known customers in their own folder
+$q = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$customers = @{ '987654325' = 'Example AS' }
+$name = $customers[$q.organisationNumber]
+if ($name) { @{ sender = $name; folder = "Customers\$name" } | ConvertTo-Json -Compress }
+```
+
 ## When the receiver cannot be reached
 
-If a web address or a folder cannot be reached right now, the document waits in a queue and is handed
-on later by itself. That covers no network, a server that is off, busy or down (HTTP 408, 429 and 5xx),
-and a network share or disk that is gone. Your receiver can answer 503 to say "try again later".
+If a web address, a mail server or a folder cannot be reached right now, the document waits in a queue
+and is handed on later by itself. That covers no network, a server that is off, busy or down (HTTP 408, 429
+and 5xx, SMTP 4xx), and a network share or disk that is gone. Your receiver can answer 503 to say "try
+again later".
 
 - It is tried again after 1, 5 and 15 minutes, then every hour, and at once when the network comes back.
 - The queue is kept on disk (`%LOCALAPPDATA%\ScanTalon\action-queue.json`, without any tokens), so it
@@ -137,9 +227,55 @@ and a network share or disk that is gone. Your receiver can answer 503 to say "t
 - The Save card shows what is waiting, with **Try now** and **Discard**.
 
 An action is tried again as it is set up at that moment, so a corrected address or token applies.
-Programs are not queued: a program that fails is reported at once. Use a webhook or a folder when the
-receiver may be away. Because a call can be made again, a receiver that must never get the same document
-twice can recognise it by the file path in the JSON.
+Programs are not queued: a program that fails is reported at once. Use a webhook, e-mail or a folder when
+the receiver may be away. Because a call can be made again, a receiver that must never get the same
+document twice can recognise it by its `id`.
+
+## Sent documents
+
+**Save → After saving → the clock button** (or **File → Sent documents …**) lists the last 200 runs: when,
+which action, which file, how it went and what the receiver answered. Select one to **Run again** (with the
+action as it is set up now), **Open file**, or **Open** where the receiver put it. Tests and steps before
+saving are listed too, so you can see what your step answered.
+
+## Sharing a setup
+
+**Export …** in the actions dialog writes the actions to a JSON file. Passwords, signing secrets and the
+values of headers are left out, but header names are kept. **Import …** adds the actions of such a file on
+another computer; fill in the secrets there and press **Test**.
+
+## Control ScanTalon from other programs
+
+**The command line** always works, also while ScanTalon runs in the background:
+
+```
+ScanTalon.exe --scan
+ScanTalon.exe --scan --profile "Receipt"
+```
+
+The scan goes into the save folder, named and handed on as with Ctrl+Alt+S. This suits a desktop shortcut,
+a Stream Deck button ("Open" action), AutoHotkey or Task Scheduler.
+
+**The local API** must be turned on under **File → Control from other programs …**. It listens on
+`localhost` only (port 47110 unless you change it), so nothing on the network can reach it. Every request
+needs the key shown there, as `Authorization: Bearer <key>` or `X-ScanTalon-Key: <key>`.
+
+| Request | Answer |
+|---|---|
+| `GET /status` | `{"version", "scanner", "canScan", "busy", "waiting", "profiles"}` |
+| `POST /scan` | scans into the save folder and answers when the file is saved, with its JSON. The body `{"profile": "Receipt"}` is optional. Answers 409 when busy or without a scanner, and 404 for an unknown profile. |
+| `GET /last` | the JSON of the last saved document |
+| `GET /last/file` | the last saved file itself |
+
+```powershell
+$key = '<key>'
+$doc = Invoke-RestMethod -Method Post http://localhost:47110/scan -Headers @{ Authorization = "Bearer $key" } -Body '{"profile":"Receipt"}'
+Invoke-WebRequest http://localhost:47110/last/file -Headers @{ Authorization = "Bearer $key" } -OutFile "$env:TEMP\scan.pdf"
+```
+
+In Home Assistant, a `rest_command` with the URL `http://<this computer>:47110/scan` will not work, as
+the API only answers this computer. Run a small relay on it, or start the scan with the command line over
+SSH. A new key shuts out every program that has the old one.
 
 ## Conditions and order
 

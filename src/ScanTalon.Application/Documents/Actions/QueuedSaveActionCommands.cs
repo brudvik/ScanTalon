@@ -44,7 +44,7 @@ public sealed record QueueRoundResult(int Sent, int Waiting, IReadOnlyList<Given
 public sealed record RetrySaveActionsCommand(IReadOnlyList<SaveAction> Actions, bool AllNow = false) : IRequest<QueueRoundResult>;
 
 /// <summary>Handles <see cref="RetrySaveActionsCommand"/>.</summary>
-internal sealed class RetrySaveActionsHandler(SaveActionQueue queue, ISaveActionRunner runner, ILogger<RetrySaveActionsHandler> logger)
+internal sealed class RetrySaveActionsHandler(SaveActionQueue queue, ISaveActionRunner runner, SaveActionLog log, ILogger<RetrySaveActionsHandler> logger)
     : IRequestHandler<RetrySaveActionsCommand, QueueRoundResult>
 {
     /// <summary>Tries each due action once; the ones that still cannot reach their receiver wait longer.</summary>
@@ -71,8 +71,9 @@ internal sealed class RetrySaveActionsHandler(SaveActionQueue queue, ISaveAction
                 {
                     try
                     {
-                        await runner.RunAsync(action!, item.Document, cancellationToken);
+                        var result = await runner.RunAsync(action!, item.Document, cancellationToken);
                         logger.LogInformation("{Action} worked on try {Attempt}", item.ActionName, item.Attempts + 1);
+                        log.Add(item.ActionName, item.Document, SaveActionLogKind.Retry, true, result.Detail, result.Link);
                         await queue.RemoveAsync([item.Id]);
                         sent++;
                         continue;
@@ -96,6 +97,7 @@ internal sealed class RetrySaveActionsHandler(SaveActionQueue queue, ISaveAction
                 }
                 logger.LogWarning("Gave up {Action} for {File} ({Reason}): {Detail}", item.ActionName, item.Document.Files.FirstOrDefault(), reason, item.LastError);
                 await queue.RemoveAsync([item.Id]);
+                log.Add(item.ActionName, item.Document, SaveActionLogKind.GivenUp, false, item.LastError);
                 givenUp.Add(new GivenUpSaveAction(item, reason.Value));
             }
             return new QueueRoundResult(sent, (await queue.ItemsAsync()).Count, givenUp);

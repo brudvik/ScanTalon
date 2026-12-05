@@ -31,7 +31,11 @@ public sealed record PlanSaveQuery(
 /// <param name="PageIds">The pages, in document order.</param>
 /// <param name="Name">The suggested file name, without folder and extension.</param>
 /// <param name="Insights">What the file is and who sent it, when its text was read; null otherwise.</param>
-public sealed record SavePart(IReadOnlyList<Guid> PageIds, string Name, DocumentInsights? Insights = null);
+/// <param name="Folder">
+/// Where a step before saving said the file goes: a full path, or a folder under the save folder; null
+/// leaves it to the archive rules and the save folder.
+/// </param>
+public sealed record SavePart(IReadOnlyList<Guid> PageIds, string Name, DocumentInsights? Insights = null, string? Folder = null);
 
 /// <summary>What saving will produce.</summary>
 /// <param name="Parts">The files to write, in order; one unless the stack is split.</param>

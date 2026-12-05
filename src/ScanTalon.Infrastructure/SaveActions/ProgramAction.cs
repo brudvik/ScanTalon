@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using ScanTalon.Application.Abstractions;
 using ScanTalon.Application.Documents.Actions;
 using ScanTalon.Domain;
 using ScanTalon.Domain.Documents;
@@ -30,8 +31,28 @@ internal sealed class ProgramAction
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(5);
     private static readonly char[] BatchSpecial = ['&', '|', '<', '>', '^', '%', '!', '"', '(', ')'];
 
-    /// <summary>Runs the program and waits for it.</summary>
-    public async Task<string> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
+    /// <summary>Runs the program with the document's JSON on standard input, and waits for it.</summary>
+    public async Task<SaveActionResult> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
+    {
+        var (exitCode, output, errors) = await ExecuteAsync(action, saved, saved.Json(), cancellationToken);
+        var said = LastLine(errors) ?? LastLine(output);
+        if (exitCode != 0)
+            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"exit code {exitCode}{(said is null ? "" : ": " + said)}");
+        return new SaveActionResult(said is null ? "Exit code 0" : $"Exit code 0: {said}");
+    }
+
+    /// <summary>A step before saving: runs the program with <paramref name="json"/> on standard input, and returns what it wrote to standard output.</summary>
+    public async Task<string> AskAsync(SaveAction action, string json, SavedDocument document, CancellationToken cancellationToken)
+    {
+        var (exitCode, output, errors) = await ExecuteAsync(action, document, json, cancellationToken);
+        var said = LastLine(errors) ?? LastLine(output);
+        if (exitCode != 0)
+            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"exit code {exitCode}{(said is null ? "" : ": " + said)}");
+        return output;
+    }
+
+    /// <summary>Starts the program with the arguments, the environment and <paramref name="input"/> on standard input, and waits for it.</summary>
+    private async Task<(int ExitCode, string Output, string Errors)> ExecuteAsync(SaveAction action, SavedDocument saved, string input, CancellationToken cancellationToken)
     {
         var values = saved.Values();
         var target = SaveActionText.Expand(action.Target.Trim().Trim('"'), values);
@@ -78,7 +99,7 @@ internal sealed class ProgramAction
         try
         {
             // A program that does not read its input must not block the run.
-            await process.StandardInput.WriteAsync(saved.Json().AsMemory(), cancellationToken);
+            await process.StandardInput.WriteAsync(input.AsMemory(), cancellationToken);
             process.StandardInput.Close();
         }
         catch (IOException)
@@ -99,10 +120,7 @@ internal sealed class ProgramAction
             throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"{Path.GetFileName(target)} did not finish within {Timeout.TotalMinutes:0} minutes");
         }
 
-        var said = LastLine(await errors) ?? LastLine(await output);
-        if (process.ExitCode != 0)
-            throw new DomainException(ErrorCode.SaveActionFailed, action.Name, $"exit code {process.ExitCode}{(said is null ? "" : ": " + said)}");
-        return said is null ? "Exit code 0" : $"Exit code 0: {said}";
+        return (process.ExitCode, await output, await errors);
     }
 
     private static string? LastLine(string text)

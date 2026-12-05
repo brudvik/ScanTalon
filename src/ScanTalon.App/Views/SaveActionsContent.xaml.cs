@@ -1,7 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using ScanTalon.App.Localization;
 using ScanTalon.App.Resources;
 using ScanTalon.Domain.Documents;
 
@@ -14,13 +19,13 @@ namespace ScanTalon.App.Views;
 public partial class SaveActionsContent : UserControl
 {
     private readonly ObservableCollection<SaveActionRow> _rows;
-    private readonly Func<SaveAction, Task<string>> _test;
+    private readonly Func<SaveAction, Task<(string Text, string? Link)>> _test;
 
     /// <summary>Creates the view.</summary>
     /// <param name="actions">The actions now, with readable headers.</param>
     /// <param name="profileNames">The scan profiles, offered for the profile condition.</param>
-    /// <param name="test">Runs an action with the last saved file and says what happened.</param>
-    public SaveActionsContent(IEnumerable<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<string>> test)
+    /// <param name="test">Runs an action with the last saved file and says what happened, with where the receiver put it when it said so.</param>
+    public SaveActionsContent(IEnumerable<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<(string Text, string? Link)>> test)
     {
         ProfileNames = profileNames;
         _test = test;
@@ -87,13 +92,74 @@ public partial class SaveActionsContent : UserControl
         var button = (Button)sender;
         button.IsEnabled = false;
         row.TestResult = Strings.Actions_Testing;
+        row.TestLink = null;
         try
         {
-            row.TestResult = await _test(row.ToAction());
+            (row.TestResult, row.TestLink) = await _test(row.ToAction());
         }
         finally
         {
             button.IsEnabled = true;
         }
     }
+
+    /// <summary>Opens where the receiver put the document in the last test.</summary>
+    private void OpenLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected?.TestLink is { } link) Process.Start(new ProcessStartInfo(link) { UseShellExecute = true });
+    }
+
+    /// <summary>
+    /// Writes the actions to a JSON file to use on another computer or share with others: without the
+    /// passwords, signing secrets and header values, which each user fills in for themselves.
+    /// </summary>
+    private void Export_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { Filter = Strings.Actions_ShareFilter, FileName = "ScanTalon actions.json", Title = Strings.Actions_Export };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        try
+        {
+            File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(Actions.Select(a => a.WithoutSecrets()).ToList(), ShareOptions));
+            Tell(Text.Format(Strings.Actions_Exported, _rows.Count, Path.GetFileName(dialog.FileName)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Tell(ex.Message);
+        }
+    }
+
+    /// <summary>Adds the actions of a JSON file written by <see cref="Export_Click"/>; a name already used gets a number.</summary>
+    private void Import_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = Strings.Actions_ShareFilter, Title = Strings.Actions_Import };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        try
+        {
+            var imported = JsonSerializer.Deserialize<List<SaveAction>>(File.ReadAllText(dialog.FileName), ShareOptions) ?? [];
+            SaveActionRow? last = null;
+            foreach (var action in imported.Where(a => a is not null && !string.IsNullOrWhiteSpace(a.Name)))
+            {
+                var name = action.Name.Trim();
+                for (var n = 2; _rows.Any(r => string.Equals(r.Name.Trim(), name, StringComparison.CurrentCultureIgnoreCase)); n++) name = $"{action.Name.Trim()} ({n})";
+                last = new SaveActionRow(action with { Name = name });
+                _rows.Add(last);
+            }
+            if (last is not null) ActionList.SelectedItem = last;
+            Tell(Text.Format(Strings.Actions_Imported, imported.Count));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
+        {
+            Tell(Text.Format(Strings.Actions_ImportFailed, ex.Message));
+        }
+    }
+
+    /// <summary>Says how an export or import went, under the buttons.</summary>
+    private void Tell(string text)
+    {
+        ShareResult.Text = text;
+        ShareResult.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Readable JSON with the kinds as words, so a shared file can be read and edited by hand.</summary>
+    private static readonly JsonSerializerOptions ShareOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 }

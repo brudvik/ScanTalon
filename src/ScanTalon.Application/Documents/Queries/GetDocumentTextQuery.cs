@@ -14,7 +14,8 @@ namespace ScanTalon.Application.Documents.Queries;
 /// Pages already read for the file name or a searchable PDF come from the cache in <see cref="PageTextReader"/>,
 /// so copying the text after saving costs nothing.
 /// </remarks>
-public sealed record GetDocumentTextQuery(string Language, IReadOnlyList<Guid>? PageIds = null) : IRequest<string>;
+/// <param name="OnlyIfRead">Only the pages read already (for the name, the details or a searchable PDF): costs nothing, for the text handed on after saving.</param>
+public sealed record GetDocumentTextQuery(string Language, IReadOnlyList<Guid>? PageIds = null, bool OnlyIfRead = false) : IRequest<string>;
 
 /// <summary>Handles <see cref="GetDocumentTextQuery"/>, reporting progress page by page.</summary>
 internal sealed class GetDocumentTextHandler(IDocumentSession session, PageTextReader textReader, IPublisher publisher)
@@ -33,7 +34,8 @@ internal sealed class GetDocumentTextHandler(IDocumentSession session, PageTextR
         var texts = new List<string>(pages.Count);
         for (var i = 0; i < pages.Count; i++)
         {
-            await publisher.Publish(new ExportProgressNotification(i + 1, pages.Count), cancellationToken);
+            if (request.OnlyIfRead && !textReader.IsRead(pages[i], request.Language)) continue;
+            if (!request.OnlyIfRead) await publisher.Publish(new ExportProgressNotification(i + 1, pages.Count), cancellationToken);
             if (await textReader.ReadAsync(pages[i], request.Language, cancellationToken) is not { } text) continue;
             var lines = DocumentFacts.Lines(text).Select(l => l.Text).ToList();
             if (lines.Count > 0) texts.Add(string.Join(Environment.NewLine, lines));

@@ -19,6 +19,7 @@ public sealed class SaveActionQueueTests : IDisposable
     private readonly MemoryStore _store = new();
     private readonly Runner _runner = new();
     private readonly SaveActionQueue _queue;
+    private readonly SaveActionLog _log = new(new MemoryLog(), TimeProvider.System);
     private readonly SaveAction _action = new("Paperless", SaveActionKind.Http, "http://paperless.local/");
 
     public SaveActionQueueTests() => _queue = new SaveActionQueue(_store, _clock);
@@ -31,11 +32,11 @@ public sealed class SaveActionQueueTests : IDisposable
     }
 
     private Task<IReadOnlyList<SaveActionOutcome>> Save(SaveAction? action = null) =>
-        new RunSaveActionsHandler(_runner, _queue, NullLogger<RunSaveActionsHandler>.Instance)
+        new RunSaveActionsHandler(_runner, _queue, _log, NullLogger<RunSaveActionsHandler>.Instance)
             .Handle(new RunSaveActionsCommand([action ?? _action], Saved()), CancellationToken.None);
 
     private Task<QueueRoundResult> Retry(bool allNow = false, SaveAction? action = null) =>
-        new RetrySaveActionsHandler(_queue, _runner, NullLogger<RetrySaveActionsHandler>.Instance)
+        new RetrySaveActionsHandler(_queue, _runner, _log, NullLogger<RetrySaveActionsHandler>.Instance)
             .Handle(new RetrySaveActionsCommand(action is null ? [_action] : [action], allNow), CancellationToken.None);
 
     [Fact]
@@ -113,7 +114,7 @@ public sealed class SaveActionQueueTests : IDisposable
         var store = new SaveActionQueueStore(path, NullLogger<SaveActionQueueStore>.Instance);
         var queue = new SaveActionQueue(store, _clock);
         _runner.Next = ErrorCode.SaveActionUnavailable;
-        await new RunSaveActionsHandler(_runner, queue, NullLogger<RunSaveActionsHandler>.Instance).Handle(
+        await new RunSaveActionsHandler(_runner, queue, _log, NullLogger<RunSaveActionsHandler>.Instance).Handle(
             new RunSaveActionsCommand([_action with { Headers = "Authorization: Token secret" }], Saved()), CancellationToken.None);
 
         Assert.DoesNotContain("secret", File.ReadAllText(path));
@@ -135,10 +136,21 @@ public sealed class SaveActionQueueTests : IDisposable
 
         public int Calls { get; private set; }
 
-        public Task<string> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
+        public Task<SaveActionResult> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken)
         {
             Calls++;
-            return Next is { } code ? throw new DomainException(code, action.Name, "no answer") : Task.FromResult("ok");
+            return Next is { } code ? throw new DomainException(code, action.Name, "no answer") : Task.FromResult(new SaveActionResult("ok"));
+        }
+
+        public Task<string> AskAsync(SaveAction action, string json, SavedDocument document, CancellationToken cancellationToken) => Task.FromResult("{}");
+    }
+
+    private sealed class MemoryLog : ISaveActionLogStore
+    {
+        public IReadOnlyList<SaveActionLogEntry> Load() => [];
+
+        public void Save(IReadOnlyList<SaveActionLogEntry> entries)
+        {
         }
     }
 

@@ -547,7 +547,7 @@
   <data name="Actions_TestNoFile" xml:space="preserve"><value>Lagre et dokument først. Testen bruker filen som ble lagret sist.</value></data>
   <data name="Actions_TestOk" xml:space="preserve"><value>Det virket med {1}: {0}</value></data>
   <data name="Actions_TestFailed" xml:space="preserve"><value>Det virket ikke med {1}: {0}</value></data>
-  <data name="Actions_Placeholders" xml:space="preserve"><value>Plassholdere: {file} {files} {folder} {name} {kind} {sender} {date} {duedate} {amount} {account} {kid} {invoice} {org} {profile} {pages} {source} {json}. Datoer skrives 2026-12-15 og beløp 12500.00.</value></data>
+  <data name="Actions_Placeholders" xml:space="preserve"><value>Plassholdere: {file} {files} {folder} {name} {kind} {sender} {date} {duedate} {amount} {account} {kid} {invoice} {org} {profile} {pages} {source} {id} {json}. Datoer skrives 2026-12-15 og beløp 12500.00.</value></data>
   <data name="Actions_ProgramFilter" xml:space="preserve"><value>Programmer og skript|*.exe;*.ps1;*.bat;*.cmd|Alle filer|*.*</value></data>
   <data name="Actions_Template_Program" xml:space="preserve"><value>Kjør et program</value></data>
   <data name="Actions_Template_PowerShell" xml:space="preserve"><value>Kjør et PowerShell-skript</value></data>
@@ -582,4 +582,63 @@
   <data name="Queue_GaveUp_ActionGone" xml:space="preserve"><value>handlingen ble fjernet eller slått av.</value></data>
   <data name="Queue_GaveUp_FileGone" xml:space="preserve"><value>filen ble flyttet eller slettet.</value></data>
   <data name="Error_SaveActionUnavailable" xml:space="preserve"><value>«{0}» kunne ikke nås: {1}. Selve filen er lagret.</value></data>
+  <data name="Actions_BeforeFailed_Title" xml:space="preserve"><value>Lagret uten steget før lagring</value></data>
+  <data name="Actions_BeforeFailed" xml:space="preserve"><value>«{0}» svarte ikke: {1}. Filen ble lagret slik ScanTalon navnga den.</value></data>
+  <data name="Actions_BeforeSave" xml:space="preserve"><value>Kjør før lagring, og la svaret bestemme detaljene, navnet og mappen</value></data>
+  <data name="Actions_BeforeSave_Hint" xml:space="preserve"><value>Får detaljene, teksten på de første sidene og navneforslaget som JSON, og svarer med JSON som {"name": "...", "folder": "...", "sender": "..."}. Se integrasjonsguiden.</value></data>
+  <data name="Actions_Export" xml:space="preserve"><value>Eksporter …</value></data>
+  <data name="Actions_Export_Tooltip" xml:space="preserve"><value>Lagre handlingene i en fil, uten passord, hemmeligheter og verdier i overskrifter, for å bruke dem på en annen PC eller dele dem</value></data>
+  <data name="Actions_Exported" xml:space="preserve"><value>{0} lagret i {1}, uten hemmeligheter.</value></data>
+  <data name="Actions_Import" xml:space="preserve"><value>Importer …</value></data>
+  <data name="Actions_Import_Tooltip" xml:space="preserve"><value>Legg til handlingene fra en fil som er eksportert fra ScanTalon</value></data>
+  <data name="Actions_Imported" xml:space="preserve"><value>{0} lagt til. Fyll inn passord, hemmeligheter og verdier i overskrifter, og trykk Test.</value></data>
+  <data name="Actions_ImportFailed" xml:space="preserve"><value>Filen kunne ikke leses: {0}</value></data>
+  <data name="Actions_MailTo" xml:space="preserve"><value>Send til (e-postadresse)</value></data>
+  <data name="Actions_MailSubject" xml:space="preserve"><value>Emne</value></data>
+  <data name="Actions_MailServer" xml:space="preserve"><value>E-postserver (SMTP)</value></data>
+  <data name="Actions_MailFrom" xml:space="preserve"><value>Fra (din adresse, også innloggingen)</value></data>
+  <data name="Actions_MailPassword" xml:space="preserve"><value>Passord</value></data>
+  <data name="Actions_Mail_Hint" xml:space="preserve"><value>Bruk port 587. Med Gmail og Outlook.com lager du et app-passord i sikkerhetsinnstillingene for kontoen. Passordet lagres kryptert for Windows-brukeren din. Regnskapsprogram som Fiken, Tripletex og PowerOffice har en egen adresse for bilag og fakturaer.</value></data>
+  <data name="Actions_OpenLink" xml:space="preserve"><value>Åpne</value></data>
+  <data name="Actions_Secret" xml:space="preserve"><value>Signeringshemmelighet (valgfritt)</value></data>
+  <data name="Actions_Secret_Hint" xml:space="preserve"><value>Når den er satt, har hvert kall en X-ScanTalon-Signature, så mottakeren kan sjekke at det kom fra deg. Lagres kryptert.</value></data>
+  <data name="Actions_ShareFilter" xml:space="preserve"><value>ScanTalon-handlinger|*.json|Alle filer|*.*</value></data>
+  <data name="Actions_Template_Email" xml:space="preserve"><value>Send på e-post (f.eks. til regnskapet)</value></data>
+  <data name="Actions_Template_Hook" xml:space="preserve"><value>Navn og arkivering før lagring (skript)</value></data>
+  <data name="Actions_TestAnswer" xml:space="preserve"><value>Det svarte for {1}: {0}</value></data>
+  <data name="Busy_BeforeSave" xml:space="preserve"><value>Spør før lagring …</value></data>
+  <data name="Log_Title" xml:space="preserve"><value>Sendte dokumenter</value></data>
+  <data name="Log_Intro" xml:space="preserve"><value>Hva som ble sendt videre, hvor, og hva mottakeren svarte: de siste 200. Velg en for å kjøre den på nytt, med handlingen slik den er satt opp nå.</value></data>
+  <data name="Log_Time" xml:space="preserve"><value>Tid</value></data>
+  <data name="Log_Action" xml:space="preserve"><value>Handling</value></data>
+  <data name="Log_File" xml:space="preserve"><value>Fil</value></data>
+  <data name="Log_Result" xml:space="preserve"><value>Resultat</value></data>
+  <data name="Log_Detail" xml:space="preserve"><value>Svar</value></data>
+  <data name="Log_Empty" xml:space="preserve"><value>Ingenting er sendt videre ennå.</value></data>
+  <data name="Log_RunAgain" xml:space="preserve"><value>Kjør på nytt</value></data>
+  <data name="Log_OpenFile" xml:space="preserve"><value>Åpne filen</value></data>
+  <data name="Log_Clear" xml:space="preserve"><value>Tøm</value></data>
+  <data name="Log_Sent" xml:space="preserve"><value>Sendt</value></data>
+  <data name="Log_Failed" xml:space="preserve"><value>Feilet</value></data>
+  <data name="Log_Queued" xml:space="preserve"><value>Venter</value></data>
+  <data name="Log_GivenUp" xml:space="preserve"><value>Ga opp</value></data>
+  <data name="Log_TestOk" xml:space="preserve"><value>Test, OK</value></data>
+  <data name="Log_TestFailed" xml:space="preserve"><value>Test, feilet</value></data>
+  <data name="Log_Answered" xml:space="preserve"><value>Svarte</value></data>
+  <data name="Menu_SaveActionLog" xml:space="preserve"><value>Sendte dokumenter …</value></data>
+  <data name="Menu_Remote" xml:space="preserve"><value>Styring fra andre programmer …</value></data>
+  <data name="Remote_Title" xml:space="preserve"><value>Styring fra andre programmer</value></data>
+  <data name="Remote_Intro" xml:space="preserve"><value>Start en skanning fra et skript, en snarvei, en Stream Deck-knapp, Home Assistant eller Power Automate Desktop. Kommandolinjen virker alltid: ScanTalon.exe --scan, med --profile "Navn" for en skanneprofil. Det lokale API-et lar programmer på denne PC-en også lese status og hente den lagrede filen.</value></data>
+  <data name="Remote_Enable" xml:space="preserve"><value>Slå på det lokale API-et (bare for programmer på denne PC-en)</value></data>
+  <data name="Remote_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Remote_Key" xml:space="preserve"><value>Nøkkel</value></data>
+  <data name="Remote_Copy" xml:space="preserve"><value>Kopier</value></data>
+  <data name="Remote_NewKey" xml:space="preserve"><value>Ny nøkkel</value></data>
+  <data name="Remote_Key_Hint" xml:space="preserve"><value>Programmer sender nøkkelen som «Authorization: Bearer &lt;nøkkel&gt;». En ny nøkkel stenger ute alle programmer som har den gamle.</value></data>
+  <data name="Remote_Examples" xml:space="preserve"><value>Eksempler</value></data>
+  <data name="Remote_Routes" xml:space="preserve"><value>GET /status, POST /scan (svarer når filen er lagret, med detaljene), GET /last og GET /last/file. Se integrasjonsguiden.</value></data>
+  <data name="Remote_PortTaken_Title" xml:space="preserve"><value>Det lokale API-et kunne ikke starte</value></data>
+  <data name="Remote_PortTaken" xml:space="preserve"><value>Port {0} brukes av et annet program. Velg en annen under Fil → Styring fra andre programmer.</value></data>
+  <data name="Remote_UnknownProfile_Title" xml:space="preserve"><value>Ingen slik profil</value></data>
+  <data name="Remote_UnknownProfile" xml:space="preserve"><value>Det finnes ingen skanneprofil som heter «{0}».</value></data>
 </root>

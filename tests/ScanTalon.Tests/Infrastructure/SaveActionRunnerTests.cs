@@ -53,7 +53,7 @@ public sealed class SaveActionRunnerTests : IDisposable
 
         var result = await new ProgramAction().RunAsync(action, Saved(hostile), CancellationToken.None);
 
-        Assert.Equal("Exit code 0: received", result);
+        Assert.Equal("Exit code 0: received", result.Detail);
         var lines = File.ReadAllLines(report);
         Assert.Contains("count=2", lines);
         Assert.Contains($"a1={hostile}", lines);
@@ -81,7 +81,7 @@ public sealed class SaveActionRunnerTests : IDisposable
 
         var result = await new HttpAction(new Factory(handler)).RunAsync(action, Saved(), CancellationToken.None);
 
-        Assert.Equal("HTTP 201 Created", result);
+        Assert.Equal("HTTP 201 Created", result.Detail);
         Assert.Equal("Token abc", handler.Request!.Headers.GetValues("Authorization").Single());
         Assert.Contains("name=document; filename=\"2026-12-01 Faktura.pdf\"", handler.Body);
         Assert.Contains("%PDF-1.4 test", handler.Body);

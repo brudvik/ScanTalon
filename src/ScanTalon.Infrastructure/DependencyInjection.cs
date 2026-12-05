@@ -63,9 +63,11 @@ public static class DependencyInjection
         services.AddSingleton<SaveActions.ProgramAction>();
         services.AddSingleton<SaveActions.HttpAction>();
         services.AddSingleton<SaveActions.CopyAction>();
+        services.AddSingleton<SaveActions.MailAction>();
         services.AddSingleton<ISaveActionRunner, SaveActions.SaveActionRunner>();
         // The ones whose receiver could not be reached, kept on disk until they are tried again.
         services.AddSingleton<ISaveActionQueueStore, SaveActionQueueStore>();
+        services.AddSingleton<ISaveActionLogStore, SaveActionLogStore>();
         return services;
     }
 }

@@ -1,4 +1,5 @@
 using System.IO;
+using ScanTalon.Application.Abstractions;
 using ScanTalon.Application.Documents.Actions;
 using ScanTalon.Domain;
 using ScanTalon.Domain.Documents;
@@ -18,7 +19,7 @@ namespace ScanTalon.Infrastructure.SaveActions;
 internal sealed class CopyAction
 {
     /// <summary>Copies the files.</summary>
-    public Task<string> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken) => Task.Run(() =>
+    public Task<SaveActionResult> RunAsync(SaveAction action, SavedDocument saved, CancellationToken cancellationToken) => Task.Run(() =>
     {
         // Values become parts of a path here: characters a folder name cannot have are taken out.
         var values = saved.Values();
@@ -36,7 +37,7 @@ internal sealed class CopyAction
         {
             throw new DomainException(RootIsGone(folder) ? ErrorCode.SaveActionUnavailable : ErrorCode.SaveActionFailed, action.Name, ex.Message);
         }
-        return $"Copied to {folder}";
+        return new SaveActionResult($"Copied to {folder}");
     }, cancellationToken);
 
     /// <summary>Whether the drive or share the folder is on cannot be reached now.</summary>

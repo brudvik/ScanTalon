@@ -71,10 +71,10 @@ public partial class App : System.Windows.Application
     {
         DispatcherUnhandledException += OnUnhandledException;
 
-        _instance = new SingleInstance(() => Dispatcher.BeginInvoke(() => (MainWindow as MainWindow)?.ShowFromTray()));
+        _instance = new SingleInstance(args => Dispatcher.BeginInvoke(() => OnLaterStart(args)));
         if (!_instance.IsFirst)
         {
-            _instance.ShowFirst();
+            SingleInstance.SendToFirst(e.Args);
             Shutdown();
             return;
         }
@@ -86,10 +86,23 @@ public partial class App : System.Windows.Application
 
         var window = _host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;
-        if (e.Args.Contains(StartWithWindows.BackgroundArgument) && _host.Services.GetRequiredService<SettingsStore>().Settings.KeepRunning)
+        var command = CommandLine.Parse(e.Args);
+        if (command.Background && _host.Services.GetRequiredService<SettingsStore>().Settings.KeepRunning)
             window.StartHidden();
         else window.Show();
         base.OnStartup(e);
+        await _host.Services.GetRequiredService<MainViewModel>().RunCommandLineAsync(command);
+    }
+
+    /// <summary>
+    /// A later start handed its command line over (see <see cref="SingleInstance"/>): <c>--scan</c> scans,
+    /// anything else shows the window.
+    /// </summary>
+    private async void OnLaterStart(string[] args)
+    {
+        var command = CommandLine.Parse(args);
+        if (command.Scan) await _host.Services.GetRequiredService<MainViewModel>().RunCommandLineAsync(command);
+        else (MainWindow as MainWindow)?.ShowFromTray();
     }
 
     /// <summary>Stops the host (and with it the services) when the app closes.</summary>

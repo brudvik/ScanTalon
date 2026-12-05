@@ -157,11 +157,25 @@ internal sealed class DialogService : IDialogService
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<string>> test)
+    public async Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<(string Text, string? Link)>> test)
     {
         var content = new SaveActionsContent(actions, profileNames, test);
         return await ShowEditorAsync(Strings.Actions_Title, content, 820) ? content.Actions : null;
     }
+
+    /// <inheritdoc />
+    public async Task<RemoteSettings?> EditRemoteControlAsync(RemoteSettings settings, Func<string> newKey)
+    {
+        var content = new RemoteControlContent(settings, newKey);
+        return await ShowEditorAsync(Strings.Remote_Title, content, 640) ? content.Settings : null;
+    }
+
+    /// <inheritdoc />
+    public async Task ShowSaveActionLogAsync(ScanTalon.Application.Documents.Actions.SaveActionLog log, Func<ScanTalon.Application.Documents.Actions.SaveActionLogEntry, Task<string>> runAgain) =>
+        await new WpfUiMessageBox
+        {
+            Title = Strings.Log_Title, Content = new SaveActionLogContent(log, runAgain), CloseButtonText = Strings.Common_Close, MinWidth = 920
+        }.ShowDialogAsync();
 
     /// <summary>Shows an editor with Save and Cancel; true when the user saved.</summary>
     private static async Task<bool> ShowEditorAsync(string title, object content, double minWidth) =>

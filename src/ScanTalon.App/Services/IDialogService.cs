@@ -87,11 +87,19 @@ public interface IDialogService
     /// <returns>The edited rules, or null when the user cancelled.</returns>
     Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules);
 
+    /// <summary>Shows the settings for control from other programs; null when the user cancelled.</summary>
+    /// <param name="settings">The settings now, with the key readable.</param>
+    /// <param name="newKey">Makes a new key, for "New key".</param>
+    Task<RemoteSettings?> EditRemoteControlAsync(RemoteSettings settings, Func<string> newKey);
+
+    /// <summary>Shows the log of documents handed on, with "Run again".</summary>
+    Task ShowSaveActionLogAsync(ScanTalon.Application.Documents.Actions.SaveActionLog log, Func<ScanTalon.Application.Documents.Actions.SaveActionLogEntry, Task<string>> runAgain);
+
     /// <summary>Lets the user edit the actions after saving; returns them, or null when cancelled.</summary>
     /// <param name="actions">The actions now, with readable headers.</param>
     /// <param name="profileNames">The scan profiles, for the profile condition.</param>
     /// <param name="test">Runs an action with the last saved file and says what happened.</param>
-    Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<string>> test);
+    Task<IReadOnlyList<SaveAction>?> EditSaveActionsAsync(IReadOnlyList<SaveAction> actions, IReadOnlyList<string> profileNames, Func<SaveAction, Task<(string Text, string? Link)>> test);
 
     /// <summary>Shows the first-start guide, bound to <paramref name="viewModel"/>, until the user closes it.</summary>
     Task ShowSetupAsync(object viewModel);
@@ -99,3 +107,9 @@ public interface IDialogService
     /// <summary>Shows the About dialog: logo, version and what the app does.</summary>
     Task ShowAboutAsync();
 }
+
+/// <summary>The settings for control from other programs.</summary>
+/// <param name="Enabled">Whether the local API is on.</param>
+/// <param name="Port">Its port on 127.0.0.1.</param>
+/// <param name="Key">The key programs must send.</param>
+public sealed record RemoteSettings(bool Enabled, int Port, string Key);

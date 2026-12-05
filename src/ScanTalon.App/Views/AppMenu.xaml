@@ -46,6 +46,8 @@
             <MenuItem Header="{loc:Tr Menu_Print}" Icon="{ui:SymbolIcon Print24}" InputGestureText="Ctrl+P" Command="{Binding PrintCommand}" />
             <MenuItem Header="{loc:Tr Menu_PrintSeparator}" Command="{Binding PrintSeparatorSheetCommand}" />
             <MenuItem Header="{loc:Tr Menu_SaveActions}" Icon="{ui:SymbolIcon PlugConnected24}" Command="{Binding EditSaveActionsCommand}" />
+            <MenuItem Header="{loc:Tr Menu_SaveActionLog}" Icon="{ui:SymbolIcon History24}" Command="{Binding ShowSaveActionLogCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Remote}" Icon="{ui:SymbolIcon PhoneLaptop24}" Command="{Binding EditRemoteControlCommand}" />
             <Separator />
             <!-- The files saved last (the full path is the tooltip), then "Clear the list" -->
             <MenuItem Header="{loc:Tr Menu_Recent}" Icon="{ui:SymbolIcon History24}" ItemsSource="{Binding RecentMenu}"

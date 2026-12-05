@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddSingleton<PageTextReader>();
         // The actions after saving that wait to be tried again; one queue, kept on disk.
         services.AddSingleton<Documents.Actions.SaveActionQueue>();
+        services.AddSingleton<Documents.Actions.SaveActionLog>();
         services.AddSingleton<DocumentHistory>();
         services.AddSingleton<Documents.Queries.SizeMeasurements>();
         services.AddTransient<Documents.StackSplitter>();

@@ -11,7 +11,8 @@ namespace ScanTalon.Application.Documents.Actions;
 /// <param name="Succeeded">True when it did its work.</param>
 /// <param name="Detail">What happened ("HTTP 201 Created"), or what went wrong.</param>
 /// <param name="Queued">It failed because the receiver could not be reached, and waits in <see cref="SaveActionQueue"/> to be tried again.</param>
-public sealed record SaveActionOutcome(SaveAction Action, bool Succeeded, string Detail, bool Queued = false);
+/// <param name="Link">Where the receiver put the document, when it said so.</param>
+public sealed record SaveActionOutcome(SaveAction Action, bool Succeeded, string Detail, bool Queued = false, string? Link = null);
 
 /// <summary>
 /// Runs the actions after saving that apply to the document, one after the other, in their order. One
@@ -21,11 +22,13 @@ public sealed record SaveActionOutcome(SaveAction Action, bool Succeeded, string
 /// <param name="Saved">The saved document.</param>
 /// <param name="IgnoreConditions">Run them all, whatever their conditions and switch (the test button).</param>
 /// <param name="QueueUnavailable">Put an action whose receiver cannot be reached in the queue, to try it again later; not for a test.</param>
-public sealed record RunSaveActionsCommand(IReadOnlyList<SaveAction> Actions, SavedDocument Saved, bool IgnoreConditions = false, bool QueueUnavailable = true)
+/// <param name="LogAs">How the runs are written in <see cref="SaveActionLog"/>.</param>
+public sealed record RunSaveActionsCommand(
+    IReadOnlyList<SaveAction> Actions, SavedDocument Saved, bool IgnoreConditions = false, bool QueueUnavailable = true, SaveActionLogKind LogAs = SaveActionLogKind.Run)
     : IRequest<IReadOnlyList<SaveActionOutcome>>;
 
 /// <summary>Handles <see cref="RunSaveActionsCommand"/>.</summary>
-internal sealed class RunSaveActionsHandler(ISaveActionRunner runner, SaveActionQueue queue, ILogger<RunSaveActionsHandler> logger)
+internal sealed class RunSaveActionsHandler(ISaveActionRunner runner, SaveActionQueue queue, SaveActionLog log, ILogger<RunSaveActionsHandler> logger)
     : IRequestHandler<RunSaveActionsCommand, IReadOnlyList<SaveActionOutcome>>
 {
     /// <summary>Runs the applying actions and reports each.</summary>
@@ -38,13 +41,15 @@ internal sealed class RunSaveActionsHandler(ISaveActionRunner runner, SaveAction
         var outcomes = new List<SaveActionOutcome>();
         foreach (var action in request.Actions)
         {
-            if (!request.IgnoreConditions && !action.AppliesTo(insights.Kind, insights.Sender, request.Saved.Profile)) continue;
+            // Steps before saving ran already, when the file was planned.
+            if (!request.IgnoreConditions && (action.BeforeSave || !action.AppliesTo(insights.Kind, insights.Sender, request.Saved.Profile))) continue;
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                var detail = await runner.RunAsync(action, request.Saved, cancellationToken);
-                logger.LogInformation("After saving, {Action} ran: {Detail}", action.Name, detail);
-                outcomes.Add(new SaveActionOutcome(action, true, detail));
+                var result = await runner.RunAsync(action, request.Saved, cancellationToken);
+                logger.LogInformation("After saving, {Action} ran: {Detail}", action.Name, result.Detail);
+                log.Add(action.Name, request.Saved, request.LogAs, true, result.Detail, result.Link);
+                outcomes.Add(new SaveActionOutcome(action, true, result.Detail, Link: result.Link));
             }
             catch (DomainException ex) when (ex.Code is ErrorCode.SaveActionFailed or ErrorCode.SaveActionUnavailable)
             {
@@ -52,6 +57,7 @@ internal sealed class RunSaveActionsHandler(ISaveActionRunner runner, SaveAction
                 var queued = ex.Code == ErrorCode.SaveActionUnavailable && request.QueueUnavailable;
                 if (queued) await queue.AddAsync(action.Name, request.Saved, detail);
                 logger.LogWarning("After saving, {Action} failed{Queued}: {Detail}", action.Name, queued ? " and waits to be tried again" : "", detail);
+                log.Add(action.Name, request.Saved, queued ? SaveActionLogKind.Queued : request.LogAs, false, detail);
                 outcomes.Add(new SaveActionOutcome(action, false, detail, queued));
             }
         }

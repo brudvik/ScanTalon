@@ -12,7 +12,10 @@ public enum SaveActionKind
     Http,
 
     /// <summary>Copies the file to another folder.</summary>
-    Copy
+    Copy,
+
+    /// <summary>Sends the file by e-mail (SMTP), for instance to the receipt inbox of an accounting program.</summary>
+    Email
 }
 
 /// <summary>
@@ -28,11 +31,11 @@ public enum SaveActionKind
 /// </remarks>
 /// <param name="Name">The user's name for it, shown in messages ("Paperless", "Accounting").</param>
 /// <param name="Kind">What it does.</param>
-/// <param name="Target">The program or script, the web address, or the folder.</param>
+/// <param name="Target">The program or script, the web address, the folder, or the e-mail address(es) to send to (separated by commas).</param>
 /// <param name="Arguments">
 /// For a program: its arguments, split like a command line, with quotes around parts that hold spaces
 /// (<c>--file "{file}"</c>); <c>{files}</c> on its own gives one argument per file. For an HTTP upload:
-/// extra form fields, one <c>name=value</c> per line. Not used for a copy.
+/// extra form fields, one <c>name=value</c> per line. For an e-mail: the subject. Not used for a copy.
 /// </param>
 /// <param name="Headers">For HTTP: header lines such as <c>Authorization: Token …</c>, one per line.</param>
 /// <param name="FileField">
@@ -42,10 +45,33 @@ public enum SaveActionKind
 /// <param name="When">Only for documents whose kind or sender contains this text, ignoring case; empty for every document.</param>
 /// <param name="Profile">Only when saving with this scan profile (its name); empty for any.</param>
 /// <param name="Enabled">Off keeps the action without running it.</param>
+/// <param name="Server">For an e-mail: the SMTP server and port, such as <c>smtp.example.com:587</c>.</param>
+/// <param name="User">For an e-mail: the address it is sent from, which is also the sign-in.</param>
+/// <param name="Secret">
+/// For an e-mail: the password (an app password with most providers). For HTTP: a shared secret that signs
+/// each call (see the integration guide), so the receiver can tell the call came from this ScanTalon.
+/// Stored encrypted, like <see cref="Headers"/>.
+/// </param>
+/// <param name="BeforeSave">
+/// Runs before the file is written instead of after: a program or web address that gets the details and
+/// the text and may answer with others, and with the file's name and folder (see the integration guide).
+/// Only for <see cref="SaveActionKind.Command"/> and <see cref="SaveActionKind.Http"/>.
+/// </param>
 public sealed record SaveAction(
     string Name, SaveActionKind Kind, string Target, string Arguments = "", string Headers = "", string FileField = "",
-    string When = "", string Profile = "", bool Enabled = true)
+    string When = "", string Profile = "", bool Enabled = true, string Server = "", string User = "", string Secret = "", bool BeforeSave = false)
 {
+    /// <summary>Whether this kind of action can run before saving: only those that can answer.</summary>
+    public bool CanRunBeforeSave => Kind is SaveActionKind.Command or SaveActionKind.Http;
+
+    /// <summary>The action without its secrets (the password or signing secret, and the values of its headers), for sharing.</summary>
+    public SaveAction WithoutSecrets() => this with
+    {
+        Secret = "",
+        Headers = string.Join(Environment.NewLine, Headers.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(line => line.IndexOf(':') is var colon and > 0 ? line[..(colon + 1)] + " " : line))
+    };
+
     /// <summary>Whether the action runs for a document of this kind, sender and profile.</summary>
     public bool AppliesTo(string? kind, string? sender, string? profile)
     {

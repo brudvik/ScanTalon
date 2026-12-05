@@ -113,6 +113,7 @@ public sealed partial class MainViewModel
         var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only,
             ReadInsights: ArchiveReadsText || facts, Hints: _settings.FieldHints.ToList()), ct);
         if (plan.Parts.Count == 0) return false;
+        plan = await PrepareSaveAsync(plan, naming, ct);
 
         var targets = AskTargets(plan, format, folder);
         if (targets is null) return false; // the user cancelled the dialog
@@ -136,7 +137,7 @@ public sealed partial class MainViewModel
         if (folder is null && targets.Count == 1) LearnArchiveFolder(targets[0].Part, targets[0].Path);
         if (marksSaved) _savedChanges = snapshot;
         ShowSaved(results, searchable is not null);
-        await RunSaveActionsAsync(targets.Select((t, n) => SavedDocumentFor(t.Part, results[n].Files, only is null && targets.Count == 1)).ToList());
+        await RunSaveActionsAsync(await SavedDocumentsAsync(targets, results, wholeDocument: only is null && targets.Count == 1));
         return true;
     }
 

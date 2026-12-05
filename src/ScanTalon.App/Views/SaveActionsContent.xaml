@@ -10,7 +10,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:views="clr-namespace:ScanTalon.App.Views"
     xmlns:loc="clr-namespace:ScanTalon.App.Localization"
-    Width="760">
+    Width="780">
     <StackPanel>
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Text="{loc:Tr Actions_Intro}" />
         <Grid>
@@ -21,11 +21,18 @@
 
             <!-- The actions -->
             <DockPanel Margin="0,0,12,0">
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                    <ui:Button x:Name="AddButton" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Actions_Add}" Click="Add_Click" />
-                    <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete20}" Content="{loc:Tr Actions_Remove}" Click="Remove_Click" />
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:Button x:Name="AddButton" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Actions_Add}" Click="Add_Click" />
+                        <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete20}" Content="{loc:Tr Actions_Remove}" Click="Remove_Click" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <ui:Button Icon="{ui:SymbolIcon ArrowExportUp20}" Content="{loc:Tr Actions_Export}" Click="Export_Click" ToolTip="{loc:Tr Actions_Export_Tooltip}" />
+                        <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon ArrowImport20}" Content="{loc:Tr Actions_Import}" Click="Import_Click" ToolTip="{loc:Tr Actions_Import_Tooltip}" />
+                    </StackPanel>
+                    <TextBlock x:Name="ShareResult" Style="{StaticResource Hint}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
                 </StackPanel>
-                <ListBox x:Name="ActionList" Height="380">
+                <ListBox x:Name="ActionList" Height="300">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type views:SaveActionRow}">
                             <StackPanel Orientation="Horizontal">
@@ -59,9 +66,21 @@
                                    Visibility="{Binding CanBrowse, Converter={StaticResource BoolToVisibility}}" />
                     </Grid>
 
+                    <!-- E-mail: the server, the sender (also the sign-in) and the password -->
+                    <StackPanel Visibility="{Binding IsEmail, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_MailServer}" />
+                        <ui:TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="smtp.example.com:587"
+                                    AutomationProperties.Name="{loc:Tr Actions_MailServer}" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_MailFrom}" />
+                        <ui:TextBox Text="{Binding User, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_MailFrom}" />
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_MailPassword}" />
+                        <ui:PasswordBox Password="{Binding Secret, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_MailPassword}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Mail_Hint}" />
+                    </StackPanel>
+
                     <StackPanel Visibility="{Binding HasArguments, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ArgumentsLabel}" />
-                        <ui:TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="{Binding IsHttp}"
+                        <ui:TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="{Binding IsUpload}"
                                     TextWrapping="Wrap" MinHeight="34" AutomationProperties.Name="{Binding ArgumentsLabel}" />
                     </StackPanel>
 
@@ -70,9 +89,20 @@
                         <ui:TextBox Text="{Binding Headers, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
                                     MinHeight="52" PlaceholderText="Authorization: Bearer …" AutomationProperties.Name="{loc:Tr Actions_Headers}" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Headers_Hint}" />
-                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_FileField}" />
-                        <ui:TextBox Text="{Binding FileField, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_FileField}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_FileField_Hint}" />
+                        <StackPanel Visibility="{Binding IsUpload, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_FileField}" />
+                            <ui:TextBox Text="{Binding FileField, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_FileField}" />
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_FileField_Hint}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Actions_Secret}" />
+                        <ui:PasswordBox Password="{Binding Secret, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{loc:Tr Actions_Secret}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Secret_Hint}" />
+                    </StackPanel>
+
+                    <!-- A program or web address can run before saving instead, and answer with details, a name and a folder -->
+                    <StackPanel Visibility="{Binding CanBeforeSave, Converter={StaticResource BoolToVisibility}}">
+                        <CheckBox Margin="0,10,0,0" IsChecked="{Binding BeforeSave}" Content="{loc:Tr Actions_BeforeSave}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_BeforeSave_Hint}" />
                     </StackPanel>
 
                     <Grid Margin="0,4,0,0">
@@ -95,6 +125,8 @@
 
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <ui:Button Icon="{ui:SymbolIcon Play20}" Content="{loc:Tr Actions_Test}" Click="Test_Click" ToolTip="{loc:Tr Actions_Test_Tooltip}" />
+                        <ui:Button Margin="8,0,0,0" Icon="{ui:SymbolIcon Open20}" Content="{loc:Tr Actions_OpenLink}" Click="OpenLink_Click"
+                                   ToolTip="{Binding TestLink}" Visibility="{Binding HasTestLink, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
                     <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding TestResult}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{loc:Tr Actions_Placeholders}" />

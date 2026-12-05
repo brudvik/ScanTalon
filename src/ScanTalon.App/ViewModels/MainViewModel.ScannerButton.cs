@@ -159,18 +159,38 @@ public sealed partial class MainViewModel
     {
         await Task.Delay(TimeSpan.FromSeconds(1));
         var profile = Profiles.Select(p => p.Value).FirstOrDefault(p => p is not null && ProfileKey(p) == key);
+        await ScanToFolderWithProfileAsync(profile, Application.Documents.Actions.SaveSource.Panel);
+    }).Task.Unwrap();
+
+    /// <summary>
+    /// Scans to the folder as with Ctrl+Alt+S; with <paramref name="profile"/>, with that profile's
+    /// settings, and the choices in the app are put back after. Used by the scanner's panel, the command
+    /// line and the local API.
+    /// </summary>
+    private async Task ScanToFolderWithProfileAsync(ScanProfile? profile, Application.Documents.Actions.SaveSource source)
+    {
         if (profile is null || IsBusy)
         {
-            await ScanToFolderFromShortcutAsync(Application.Documents.Actions.SaveSource.Panel);
+            await ScanToFolderFromShortcutAsync(source);
             return;
         }
 
         var before = CurrentAsProfile("");
         var selectedBefore = SelectedProfile;
         Apply(profile);
+        // Selected too (without applying it again), so the file name's {profile} and the actions' profile condition see it.
+        _applyingProfile = true;
         try
         {
-            await ScanToFolderFromShortcutAsync(Application.Documents.Actions.SaveSource.Panel);
+            SelectedProfile = Profiles.FirstOrDefault(p => p.Value == profile) ?? SelectedProfile;
+        }
+        finally
+        {
+            _applyingProfile = false;
+        }
+        try
+        {
+            await ScanToFolderFromShortcutAsync(source);
         }
         finally
         {
@@ -178,5 +198,5 @@ public sealed partial class MainViewModel
             SelectMatchingProfile();
             if (selectedBefore?.Value is not null && SelectedProfile != selectedBefore && Profiles.Contains(selectedBefore)) SelectedProfile = selectedBefore;
         }
-    }).Task.Unwrap();
+    }
 }

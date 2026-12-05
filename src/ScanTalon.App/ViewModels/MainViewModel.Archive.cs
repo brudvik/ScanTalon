@@ -1,5 +1,6 @@
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
 using CommunityToolkit.Mvvm.Input;
 using ScanTalon.Application.Documents.Queries;
 using ScanTalon.Domain.Documents;
@@ -54,6 +55,18 @@ public sealed partial class MainViewModel
     /// <summary>The folder of the rule for <paramref name="part"/>, or null when no rule applies (or rules are off).</summary>
     private string? RuleFolder(SavePart part, string folder)
     {
+        // A step before saving that named a folder decides: a full path, or one under the save folder.
+        if (part.Folder is { } given)
+        {
+            try
+            {
+                return Path.GetFullPath(Path.IsPathRooted(given) ? given : Path.Combine(folder, given));
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                _logger.LogWarning(ex, "The folder {Folder} from a step before saving cannot be used", given);
+            }
+        }
         if (!UseArchiveRules || part.Insights is not { } insights) return null;
         if (ArchiveRules.Find(_settings.ArchiveRules, insights.Kind, insights.Sender) is not { } rule) return null;
         try
