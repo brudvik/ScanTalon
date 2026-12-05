@@ -29,6 +29,11 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Crop a page** to the part you mark, and **scan to folder**: scan, name and save in one click, also with
   `Ctrl+Alt+S` from any program
 - **Search the scanned pages** (`Ctrl+F`) with the hits marked on the page
+- **Start a scan from the scanner's own panel** ("Scan to computer") on network scanners that offer it
+- **Document details** read from the page: sender, sum, due date, account, KID and invoice number, ready to copy,
+  and **archive rules** that file documents in folders by kind and sender
+- **Zoom in** on a page (`Ctrl` + mouse wheel, `Ctrl` + plus / minus, `Ctrl+0` to fit)
+- **Windows notifications** for scans started from another program, and "Undo" or "Try again" right in the messages
 - **Erase** stamps, fingers and notes, and **remove punch holes** along the edges
 - **Cut out photos** laid side by side on the glass, each straightened as its own page
 - **Import pictures and PDFs** by menu, `Ctrl+O` or drag and drop, and add pages to the end of an existing PDF
@@ -40,7 +45,7 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Menu bar, ribbon and status bar**: every command is in the menu with its shortcut, the everyday ones
   are large buttons in the ribbon, and the status bar shows the scanner, progress, the scan settings and the page
 
-Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save · `Ctrl+N` new document · `Ctrl+F` / `F3` search · `Esc` cancel.
+Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save · `Ctrl+N` new document · `Ctrl+F` / `F3` search · `Ctrl` + wheel or `Ctrl` + plus / minus zoom, `Ctrl+0` fit · `Esc` cancel.
 While cropping: `Enter` crops · `Esc` leaves the page as it is.
 In the page list: `R` / `Shift+R` rotate · `Ctrl+↑` / `Ctrl+↓` move · `Delete` delete.
 

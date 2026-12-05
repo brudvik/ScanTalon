@@ -56,6 +56,7 @@ public sealed partial class MainViewModel
     {
         // Fire and forget: ConnectAsync reports its own failures.
         if (value is not null) _ = ConnectAsync(value);
+        _ = UpdatePanelOfferAsync();
     }
 
     /// <summary>Reads the capabilities of <paramref name="scanner"/>, remembers it and builds the options.</summary>

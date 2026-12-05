@@ -55,6 +55,9 @@ public static class DependencyInjection
         services.AddSingleton<IPhotoCropper, Imaging.PhotoCropper>();
         services.AddSingleton<IPageImageProcessor, Imaging.WindowsPageImageProcessor>();
         services.AddSingleton<ITextRecognizer, Ocr.WindowsTextRecognizer>();
+        // "Scan to computer" from the scanner's panel (WS-Scan); the device is on the local network, so it answers quickly.
+        services.AddHttpClient(Wsd.WsdScannerPanel.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IScannerPanel, Wsd.WsdScannerPanel>();
         return services;
     }
 }

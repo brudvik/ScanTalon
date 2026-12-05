@@ -44,6 +44,13 @@ namespace ScanTalon.App.ViewModels;
 ///   <item><c>MainViewModel.Import.cs</c> – importing pictures and PDFs, and adding to an existing PDF.</item>
 ///   <item><c>MainViewModel.Busy.cs</c> – the busy state and the message bar.</item>
 ///   <item><c>MainViewModel.Status.cs</c> – the settings summary in the status bar, and the Help menu.</item>
+///   <item><c>MainViewModel.Search.cs</c> – searching the pages' text.</item>
+///   <item><c>MainViewModel.Marking.cs</c> – cropping and erasing a marked part of a page.</item>
+///   <item><c>MainViewModel.ScanToFolder.cs</c> – "Scan to folder" and the global shortcut.</item>
+///   <item><c>MainViewModel.ScannerButton.cs</c> – starting a scan from the scanner's own panel.</item>
+///   <item><c>MainViewModel.Insights.cs</c> – reading the text ahead, and the document details.</item>
+///   <item><c>MainViewModel.Archive.cs</c> – filing saved documents by the archive rules.</item>
+///   <item><c>MainViewModel.MessageActions.cs</c> – "Undo" and "Try again" in the message bar.</item>
 /// </list>
 /// <para>
 /// All work goes through MediatR (<see cref="ISender"/>); the view model holds no scanning or
@@ -63,6 +70,7 @@ public sealed partial class MainViewModel : ObservableObject,
     private readonly IDialogService _dialogs;
     private readonly IMailService _mail;
     private readonly IPrintService _printer;
+    private readonly ScanTalon.Application.Abstractions.IScannerPanel _scannerPanel;
     private readonly ILogger<MainViewModel> _logger;
 
     /// <summary>The shared settings; changed directly as the user picks options and saved when the window closes.</summary>
@@ -78,6 +86,7 @@ public sealed partial class MainViewModel : ObservableObject,
         IDialogService dialogs,
         IMailService mail,
         IPrintService printer,
+        ScanTalon.Application.Abstractions.IScannerPanel scannerPanel,
         AppearanceViewModel appearance,
         ILogger<MainViewModel> logger)
     {
@@ -86,6 +95,7 @@ public sealed partial class MainViewModel : ObservableObject,
         _dialogs = dialogs;
         _mail = mail;
         _printer = printer;
+        _scannerPanel = scannerPanel;
         _logger = logger;
         _settings = settingsStore.Settings;
         Appearance = appearance;
@@ -100,6 +110,8 @@ public sealed partial class MainViewModel : ObservableObject,
         PdfAuthor = _settings.PdfAuthor;
         UseGlobalShortcut = _settings.GlobalShortcut;
         UseArchiveRules = _settings.UseArchiveRules;
+        // No scanner is chosen yet, so this offers nothing; choosing the scanner at start-up makes the offer.
+        UseScannerButton = _settings.ScannerButton;
         LoadOutputSettings();
         LoadNamingSettings();
         LoadSplitSettings();
@@ -135,7 +147,11 @@ public sealed partial class MainViewModel : ObservableObject,
             SelectedScanner = known; // connects
         }
 
-        await RefreshScannersAsync();
+        // The first time, the guide is shown while the network is searched, so found scanners appear in it.
+        var search = RefreshScannersAsync();
+        if (!_settings.SetupDone && _settings.ScannerAddress is null) await _dialogs.ShowSetupAsync(this);
+        _settings.SetupDone = true;
+        await search;
         _statusTimer.Start();
     }
 
@@ -153,6 +169,14 @@ public sealed partial class MainViewModel : ObservableObject,
     {
         get => _settings.Window;
         set => _settings.Window = value;
+    }
+
+    /// <summary>Shows the first-start guide again (Help menu).</summary>
+    [CommunityToolkit.Mvvm.Input.RelayCommand]
+    private async Task ShowSetupAsync()
+    {
+        await _dialogs.ShowSetupAsync(this);
+        if (Scanners.Count == 0) await RefreshScannersAsync();
     }
 
     /// <summary>Writes the remembered choices to disk.</summary>

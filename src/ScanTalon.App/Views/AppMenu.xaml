@@ -107,6 +107,8 @@
             <MenuItem Header="{loc:Tr Menu_ScanToFolder}" Icon="{ui:SymbolIcon FolderArrowRight24}" Command="{Binding ScanToFolderCommand}" />
             <MenuItem Header="{loc:Tr Menu_GlobalShortcut}" IsCheckable="True" IsChecked="{Binding UseGlobalShortcut}"
                       ToolTip="{loc:Tr Menu_GlobalShortcut_Tooltip}" />
+            <MenuItem Header="{loc:Tr Menu_ScannerButton}" IsCheckable="True" IsChecked="{Binding UseScannerButton}"
+                      ToolTip="{loc:Tr Menu_ScannerButton_Tooltip}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_ScanFronts}" Icon="{ui:SymbolIcon DocumentOnePage24}" Command="{Binding ScanFrontsCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />
@@ -137,6 +139,7 @@
         <MenuItem Header="{loc:Tr Menu_Help}">
             <MenuItem Header="{loc:Tr Menu_LogFolder}" Icon="{ui:SymbolIcon DocumentText24}" Command="{Binding OpenLogFolderCommand}" />
             <Separator />
+            <MenuItem Header="{loc:Tr Menu_Setup}" Icon="{ui:SymbolIcon Lightbulb24}" Command="{Binding ShowSetupCommand}" />
             <MenuItem Header="{loc:Tr Menu_About}" Icon="{ui:SymbolIcon Info24}" Command="{Binding AboutCommand}" />
         </MenuItem>
     </Menu>

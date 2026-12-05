@@ -470,4 +470,24 @@
   <data name="Output_ArchiveRules" xml:space="preserve"><value>Arkiver etter regler</value></data>
   <data name="Output_ArchiveRules_Tooltip" xml:space="preserve"><value>Legger hvert lagrede dokument i en mappe etter hva det er og hvem som sendte det, lest fra første side, for eksempel fakturaer fra Example AS i «Regninger\Example AS». Gjelder når du lagrer uten å spørre og for «Skann til mappe»; lagringsdialogen åpner i mappen.</value></data>
   <data name="Output_EditArchiveRules" xml:space="preserve"><value>Regler …</value></data>
+  <data name="Zoom_In_Tooltip" xml:space="preserve"><value>Zoom inn (Ctrl + pluss, eller Ctrl + musehjul)</value></data>
+  <data name="Zoom_Out_Tooltip" xml:space="preserve"><value>Zoom ut (Ctrl + minus)</value></data>
+  <data name="Zoom_Fit_Tooltip" xml:space="preserve"><value>Tilpass siden (Ctrl+0)</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Velkommen til ScanTalon</value></data>
+  <data name="Setup_Done" xml:space="preserve"><value>Kom i gang</value></data>
+  <data name="Setup_Intro" xml:space="preserve"><value>Tre valg, så er du klar til å skanne. Alt kan endres senere i panelet til venstre.</value></data>
+  <data name="Setup_Step_Scanner" xml:space="preserve"><value>1. Skanneren din</value></data>
+  <data name="Setup_SearchAgain" xml:space="preserve"><value>Søk igjen</value></data>
+  <data name="Setup_Searching" xml:space="preserve"><value>Leter etter skannere på nettverket …</value></data>
+  <data name="Setup_ScannerHint" xml:space="preserve"><value>Nettverksskannere dukker opp av seg selv, og det gjør også USB-skannere som er installert i Windows. Ser du den ikke? Slå på skanneren, eller legg den til med adressen i panelet til venstre.</value></data>
+  <data name="Setup_Step_Folder" xml:space="preserve"><value>2. Hvor dokumentene lagres</value></data>
+  <data name="Setup_Step_Profile" xml:space="preserve"><value>3. Hva du skanner mest</value></data>
+  <data name="Setup_ProfileHint" xml:space="preserve"><value>«Dokument» passer for brev og fakturaer fra materen, «Kvittering» for små lapper på glassplaten og «Foto» for bilder i farger.</value></data>
+  <data name="Setup_Tips" xml:space="preserve"><value>Greit å vite: F5 skanner, Ctrl+S lagrer, Ctrl+Z angrer, Ctrl+F søker i sidene, og Ctrl + musehjul zoomer inn på en side. «Skann til mappe» skanner, gir navn og lagrer i ett.</value></data>
+  <data name="Menu_Setup" xml:space="preserve"><value>Kom i gang …</value></data>
+  <data name="Menu_ScannerButton" xml:space="preserve"><value>Start skanning fra skannerens panel</value></data>
+  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Setter denne datamaskinen på skannerens panel under «Skann til datamaskin». Velger du den der, skannes det rett til lagringsmappen med innstillingene som er valgt her. Windows kan spørre én gang om ScanTalon får ta imot meldinger fra nettverket.</value></data>
+  <data name="Msg_ScannerButton_Title" xml:space="preserve"><value>Ikke på skannerens panel</value></data>
+  <data name="Msg_ScannerButton_NoListen" xml:space="preserve"><value>ScanTalon kunne ikke ta imot meldinger fra nettverket. Gi ScanTalon tilgang i Windows Defender-brannmuren, og slå valget på igjen.</value></data>
+  <data name="Error_ScannerPanelNotSupported" xml:space="preserve"><value>{0} har ikke «Skann til datamaskin» på panelet. Bruk Ctrl+Alt+S eller «Skann til mappe» i stedet.</value></data>
 </root>

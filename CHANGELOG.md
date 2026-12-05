@@ -42,6 +42,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Archive rules:** saved documents can be filed in sub-folders by kind and sender ("Faktura" → "Bills\{sender}\{year}"), when saving without asking and with "Scan to folder"; the save dialog opens in the rule's folder. When you save a document from a sender through the save dialog in another folder, ScanTalon remembers it and files the next one from that sender there too. Rules are edited under Save → "Rules …".
 - **Buttons in messages:** "Undo" after deleting pages, "New", cleaning up, straightening, cutting out photos, turning upright and importing; and the step that usually helps after a failure: "Try again" for a busy scanner, "Scan from the glass" for an empty feeder, "Find scanners" when the scanner is gone, "Install a language" for missing text recognition.
 - **Windows notifications:** when a scan started with Ctrl+Alt+S finishes while you work in another program, a notification says what was saved, with Open and Show in folder.
+- **Zoom:** `Ctrl` + mouse wheel zooms in on the page about the mouse, `Ctrl` + plus / minus about the middle, and `Ctrl+0` fits it again; also with the buttons in the corner of the page. Drag the enlarged page with the mouse (the middle button while cropping or erasing) or scroll; `Shift` + wheel scrolls sideways. Zoom works while cropping and erasing too, for a precise mark.
+- **First-start guide:** the first start, before any scanner is chosen, shows three choices — the scanner (found while the guide is open), the save folder and what you scan most — and the shortcuts worth knowing. Help → "Getting started" shows it again.
+- **Start scans from the scanner's panel:** with Scan → "Start scans from the scanner's panel" on, this computer appears on the network scanner's panel under "Scan to computer" (WS-Scan, as in Windows). Picking it there runs "Scan to folder" here, with the settings chosen in the app, and a notification says what was saved. Each computer and user has its own entry; ScanTalon leaves the panel when it closes. Windows may ask once whether ScanTalon may receive messages from the network.
 - Scanners that report their resolutions as a range instead of a list now offer the usual steps inside the range (75–1200 dpi), instead of only 75, 150 and 300 dpi.
 
 ### Changed
@@ -53,6 +56,7 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- The "Open" and "Show in folder" buttons after saving were never shown in the message bar.
 - "Quit without saving" did not close the window; it took a second try.
 - After "Scan to folder", the saved pages could still count as unsaved, so quitting or "New" asked about them.
 - The question before quitting or starting anew said "1 page that are not saved as PDF". It now says the document has changes that are not saved, whatever the format.

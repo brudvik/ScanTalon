@@ -94,6 +94,9 @@ public interface IDialogService
     /// <returns>The edited rules, or null when the user cancelled.</returns>
     Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules);
 
+    /// <summary>Shows the first-start guide, bound to <paramref name="viewModel"/>, until the user closes it.</summary>
+    Task ShowSetupAsync(object viewModel);
+
     /// <summary>Shows the About dialog: logo, version and what the app does.</summary>
     Task ShowAboutAsync();
 }
@@ -247,6 +250,17 @@ internal sealed class DialogService : IDialogService
             CloseButtonText = Strings.Common_Cancel, MinWidth = 680
         };
         return await box.ShowDialogAsync() == WpfUiMessageBoxResult.Primary ? content.Rules : null;
+    }
+
+    /// <inheritdoc />
+    public async Task ShowSetupAsync(object viewModel)
+    {
+        var box = new WpfUiMessageBox
+        {
+            Title = Strings.Setup_Title, Content = new SetupContent { DataContext = viewModel },
+            CloseButtonText = Strings.Setup_Done, MinWidth = 540
+        };
+        await box.ShowDialogAsync();
     }
 
     /// <inheritdoc />

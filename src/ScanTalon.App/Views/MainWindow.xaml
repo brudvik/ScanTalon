@@ -81,22 +81,24 @@
             <views:PagesPanel Grid.Column="2" />
         </Grid>
 
-        <!-- Messages; after saving, with buttons to open the PDF or show it in Explorer -->
-        <ui:InfoBar Grid.Row="4" Margin="16,0,16,8"
-                    IsOpen="{Binding IsInfoOpen, Mode=TwoWay}"
-                    Title="{Binding InfoTitle}"
-                    Message="{Binding InfoMessage}"
-                    Severity="{Binding InfoSeverity}">
-            <StackPanel Orientation="Horizontal">
+        <!--
+          Messages. The buttons (open the saved file, show it in Explorer, "Undo", "Try again") lie over the
+          message bar at its right end, left of its close button: WPF-UI's InfoBar does not show content of its own.
+        -->
+        <Grid Grid.Row="4" Margin="16,0,16,8">
+            <ui:InfoBar IsOpen="{Binding IsInfoOpen, Mode=TwoWay}"
+                        Title="{Binding InfoTitle}"
+                        Message="{Binding InfoMessage}"
+                        Severity="{Binding InfoSeverity}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,56,0">
                 <StackPanel Orientation="Horizontal" Visibility="{Binding HasLastSavedFile, Converter={StaticResource BoolToVisibility}}">
                     <ui:Button Content="{loc:Tr Info_OpenPdf}" Margin="0,0,8,0" Command="{Binding OpenLastFileCommand}" />
-                    <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastFileInFolderCommand}" />
+                    <ui:Button Content="{loc:Tr Info_ShowInFolder}" Margin="0,0,8,0" Command="{Binding ShowLastFileInFolderCommand}" />
                 </StackPanel>
-                <!-- "Undo" after a change, or the step that usually helps after a failure ("Try again") -->
                 <ui:Button Content="{Binding InfoActionText}" Appearance="Primary" Command="{Binding RunInfoActionCommand}"
                            Visibility="{Binding HasInfoAction, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
-        </ui:InfoBar>
+        </Grid>
 
         <views:AppStatusBar Grid.Row="5" />
     </Grid>

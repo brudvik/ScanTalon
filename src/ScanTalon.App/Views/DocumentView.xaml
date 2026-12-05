@@ -74,21 +74,42 @@
                 </DockPanel>
             </Grid>
 
-            <!-- Selected page, on a white sheet with a shadow; its number is in the status bar -->
-            <Border Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" Background="White"
-                    Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
-                </Border.Effect>
-                <!-- The search hits lie over the image in the same cell, so they share its size -->
+            <!-- Selected page, on a white sheet with a shadow; its number is in the status bar. Ctrl + wheel zooms. -->
+            <controls:ZoomBox x:Name="PageZoom" Margin="16" PanWithLeftButton="True"
+                              Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
                 <Grid>
-                    <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                        <Image.LayoutTransform>
-                            <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
-                        </Image.LayoutTransform>
-                    </Image>
-                    <controls:HighlightLayer Boxes="{Binding SelectedPage.Highlights}" Current="{Binding SelectedPage.CurrentHighlight}" />
+                    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="White">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
+                        </Border.Effect>
+                        <!-- The search hits lie over the image in the same cell, so they share its size -->
+                        <Grid>
+                            <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.LayoutTransform>
+                                    <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
+                                </Image.LayoutTransform>
+                            </Image>
+                            <controls:HighlightLayer Boxes="{Binding SelectedPage.Highlights}" Current="{Binding SelectedPage.CurrentHighlight}" />
+                        </Grid>
+                    </Border>
                 </Grid>
+            </controls:ZoomBox>
+
+            <!-- Zoom buttons, bottom right over the page: smaller, the zoom, larger, fit -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24" Padding="2" CornerRadius="8"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" Opacity="0.92"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    Visibility="{Binding ShowPage, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Appearance="Transparent" Padding="6" Icon="{ui:SymbolIcon ZoomOut20}" Click="ZoomOut_Click"
+                               ToolTip="{loc:Tr Zoom_Out_Tooltip}" AutomationProperties.Name="{loc:Tr Zoom_Out_Tooltip}" />
+                    <TextBlock MinWidth="44" TextAlignment="Center" VerticalAlignment="Center" FontSize="12"
+                               Text="{Binding Zoom, ElementName=PageZoom, StringFormat={}{0:P0}}" />
+                    <ui:Button Appearance="Transparent" Padding="6" Icon="{ui:SymbolIcon ZoomIn20}" Click="ZoomIn_Click"
+                               ToolTip="{loc:Tr Zoom_In_Tooltip}" AutomationProperties.Name="{loc:Tr Zoom_In_Tooltip}" />
+                    <ui:Button Appearance="Transparent" Padding="6" Icon="{ui:SymbolIcon ZoomFit20}" Click="ZoomFit_Click"
+                               ToolTip="{loc:Tr Zoom_Fit_Tooltip}" AutomationProperties.Name="{loc:Tr Zoom_Fit_Tooltip}" />
+                </StackPanel>
             </Border>
 
             <!-- Marking: the selected page as shown (turned by its rotation) with the marker, to crop or to erase -->
@@ -97,14 +118,17 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <controls:CropSelector Selection="{Binding Marking}">
-                    <controls:CropSelector.Source>
-                        <MultiBinding Converter="{StaticResource RotatedImage}">
-                            <Binding Path="SelectedPage.Large" />
-                            <Binding Path="SelectedPage.Rotation" />
-                        </MultiBinding>
-                    </controls:CropSelector.Source>
-                </controls:CropSelector>
+                <!-- Ctrl + wheel zooms in to mark small things exactly; the middle button moves the page -->
+                <controls:ZoomBox x:Name="MarkingZoom">
+                    <controls:CropSelector Selection="{Binding Marking}">
+                        <controls:CropSelector.Source>
+                            <MultiBinding Converter="{StaticResource RotatedImage}">
+                                <Binding Path="SelectedPage.Large" />
+                                <Binding Path="SelectedPage.Rotation" />
+                            </MultiBinding>
+                        </controls:CropSelector.Source>
+                    </controls:CropSelector>
+                </controls:ZoomBox>
                 <DockPanel Grid.Row="1" Margin="0,12,0,0">
                     <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Secondary"
                                Content="{Binding MarkingEndText}" ToolTip="{Binding MarkingEndTooltip}" Command="{Binding EndMarkingCommand}">

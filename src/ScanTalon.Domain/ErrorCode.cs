@@ -103,6 +103,12 @@ public enum ErrorCode
     /// </summary>
     ScannerDisconnected,
 
+    /// <summary>
+    /// The scanner does not offer "Scan to computer" from its panel (WS-Scan), so ScanTalon cannot appear
+    /// there. Argument {0}: host.
+    /// </summary>
+    ScannerPanelNotSupported,
+
     // ── Text recognition ───────────────────────────────────────────────────
 
     /// <summary>The Windows OCR language pack is not installed. Argument {0}: the language tag.</summary>

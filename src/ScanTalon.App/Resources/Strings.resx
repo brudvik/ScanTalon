@@ -470,4 +470,24 @@
   <data name="Output_ArchiveRules" xml:space="preserve"><value>File by archive rules</value></data>
   <data name="Output_ArchiveRules_Tooltip" xml:space="preserve"><value>Puts each saved document in a folder by what it is and who sent it, read from the first page: invoices from Example AS in "Bills\Example AS", for instance. Applies when saving without asking and to "Scan to folder"; the save dialog opens in the folder.</value></data>
   <data name="Output_EditArchiveRules" xml:space="preserve"><value>Rules …</value></data>
+  <data name="Zoom_In_Tooltip" xml:space="preserve"><value>Zoom in (Ctrl + plus, or Ctrl + mouse wheel)</value></data>
+  <data name="Zoom_Out_Tooltip" xml:space="preserve"><value>Zoom out (Ctrl + minus)</value></data>
+  <data name="Zoom_Fit_Tooltip" xml:space="preserve"><value>Fit the page (Ctrl+0)</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Welcome to ScanTalon</value></data>
+  <data name="Setup_Done" xml:space="preserve"><value>Get started</value></data>
+  <data name="Setup_Intro" xml:space="preserve"><value>Three choices and you are ready to scan. Everything can be changed later in the panel on the left.</value></data>
+  <data name="Setup_Step_Scanner" xml:space="preserve"><value>1. Your scanner</value></data>
+  <data name="Setup_SearchAgain" xml:space="preserve"><value>Search again</value></data>
+  <data name="Setup_Searching" xml:space="preserve"><value>Looking for scanners on the network …</value></data>
+  <data name="Setup_ScannerHint" xml:space="preserve"><value>Network scanners appear by themselves, and USB scanners installed in Windows too. Not there? Turn the scanner on, or add it by its address in the panel on the left.</value></data>
+  <data name="Setup_Step_Folder" xml:space="preserve"><value>2. Where documents are saved</value></data>
+  <data name="Setup_Step_Profile" xml:space="preserve"><value>3. What you scan most</value></data>
+  <data name="Setup_ProfileHint" xml:space="preserve"><value>"Document" suits letters and invoices from the feeder, "Receipt" small slips on the glass, "Photo" pictures in colour.</value></data>
+  <data name="Setup_Tips" xml:space="preserve"><value>Good to know: F5 scans, Ctrl+S saves, Ctrl+Z undoes, Ctrl+F searches the pages, and Ctrl + mouse wheel zooms in on a page. "Scan to folder" scans, names and saves in one go.</value></data>
+  <data name="Menu_Setup" xml:space="preserve"><value>Getting started …</value></data>
+  <data name="Menu_ScannerButton" xml:space="preserve"><value>Start scans from the scanner's panel</value></data>
+  <data name="Menu_ScannerButton_Tooltip" xml:space="preserve"><value>Puts this computer on the scanner's panel under "Scan to computer". Picking it there scans straight to the save folder with the settings chosen here. Windows may ask once whether ScanTalon may receive messages from the network.</value></data>
+  <data name="Msg_ScannerButton_Title" xml:space="preserve"><value>Not on the scanner's panel</value></data>
+  <data name="Msg_ScannerButton_NoListen" xml:space="preserve"><value>ScanTalon could not receive messages from the network. Allow ScanTalon in Windows Defender Firewall and turn the option on again.</value></data>
+  <data name="Error_ScannerPanelNotSupported" xml:space="preserve"><value>{0} does not offer "Scan to computer" from its panel. Use Ctrl+Alt+S or "Scan to folder" instead.</value></data>
 </root>

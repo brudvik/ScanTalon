@@ -47,7 +47,13 @@ public partial class MainWindow : FluentWindow
         _shortcut = new GlobalShortcut(OnShortcutPressed);
         ContentRendered += (_, _) => UpdateShortcut();
         viewModel.GlobalShortcutChanged += (_, _) => UpdateShortcut();
-        Closed += (_, _) => _shortcut.Dispose();
+        Closed += (_, _) =>
+        {
+            _shortcut.Dispose();
+            // Off the scanner's panel, so it does not list a computer that is gone. Off the UI thread, as
+            // the window is closing; a scanner that does not answer drops the entry when it expires.
+            Task.Run(_viewModel.WithdrawPanelOfferAsync).Wait(TimeSpan.FromSeconds(4));
+        };
     }
 
     /// <summary>Takes or gives back Ctrl+Alt+S as the option says; reports when another program has it.</summary>
