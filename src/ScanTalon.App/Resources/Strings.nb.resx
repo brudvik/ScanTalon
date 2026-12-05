@@ -429,4 +429,45 @@
   <data name="Msg_ShortcutNotNow_Title" xml:space="preserve"><value>Kan ikke skanne nå</value></data>
   <data name="Msg_ShortcutBusy" xml:space="preserve"><value>ScanTalon er opptatt med noe annet; prøv Ctrl+Alt+S igjen når det er ferdig.</value></data>
   <data name="Msg_ShortcutNoScanner" xml:space="preserve"><value>Ingen skanner er klar. Velg en i ScanTalon først.</value></data>
+  <data name="Info_Undo" xml:space="preserve"><value>Angre</value></data>
+  <data name="Action_ScanFromGlass" xml:space="preserve"><value>Skann fra glassplaten</value></data>
+  <data name="Action_TryAgain" xml:space="preserve"><value>Prøv igjen</value></data>
+  <data name="Action_FindScanners" xml:space="preserve"><value>Finn skannere</value></data>
+  <data name="Action_InstallLanguage" xml:space="preserve"><value>Installer språk</value></data>
+  <data name="Action_ChooseFolder" xml:space="preserve"><value>Velg mappe</value></data>
+  <data name="Msg_PagesDeleted_Title" xml:space="preserve"><value>Slettet</value></data>
+  <data name="Msg_PagesDeleted_One" xml:space="preserve"><value>1 side ble slettet.</value></data>
+  <data name="Msg_PagesDeleted_Many" xml:space="preserve"><value>{0} sider ble slettet.</value></data>
+  <data name="Msg_Cleared_Title" xml:space="preserve"><value>Nytt dokument</value></data>
+  <data name="Msg_Cleared" xml:space="preserve"><value>{0} ble tatt ut av listen.</value></data>
+  <data name="Msg_SavedIn" xml:space="preserve"><value>{0} i {1}</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Lagre</value></data>
+  <data name="Insight_Title" xml:space="preserve"><value>Detaljer</value></data>
+  <data name="Insight_KindFrom" xml:space="preserve"><value>{0} fra {1}</value></data>
+  <data name="Insight_Amount" xml:space="preserve"><value>Å betale</value></data>
+  <data name="Insight_DueDate" xml:space="preserve"><value>Forfall</value></data>
+  <data name="Insight_Account" xml:space="preserve"><value>Kontonummer</value></data>
+  <data name="Insight_Kid" xml:space="preserve"><value>KID</value></data>
+  <data name="Insight_InvoiceNumber" xml:space="preserve"><value>Fakturanummer</value></data>
+  <data name="Insight_Date" xml:space="preserve"><value>Dato</value></data>
+  <data name="Insight_OrganisationNumber" xml:space="preserve"><value>Organisasjonsnummer</value></data>
+  <data name="Insight_Copy_Tooltip" xml:space="preserve"><value>Kopier, klar til å lime inn i nettbanken</value></data>
+  <data name="Msg_Copied_Title" xml:space="preserve"><value>Kopiert</value></data>
+  <data name="Msg_Copied" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Archive_Title" xml:space="preserve"><value>Arkivregler</value></data>
+  <data name="Archive_Intro" xml:space="preserve"><value>Lagrede dokumenter legges i en mappe etter hva de er og hvem som sendte dem, lest fra første side. Den første regelen som passer, brukes. Når du lagrer et dokument via lagringsdialogen, husker ScanTalon mappen for den avsenderen.</value></data>
+  <data name="Archive_When" xml:space="preserve"><value>Når dokumentet er eller kommer fra</value></data>
+  <data name="Archive_Folder" xml:space="preserve"><value>Lagre i mappe</value></data>
+  <data name="Archive_When_Placeholder" xml:space="preserve"><value>Faktura, Example AS …</value></data>
+  <data name="Archive_Folder_Placeholder" xml:space="preserve"><value>Regnskap\{year}</value></data>
+  <data name="Archive_Remove" xml:space="preserve"><value>Fjern regelen</value></data>
+  <data name="Archive_Add" xml:space="preserve"><value>Legg til regel</value></data>
+  <data name="Archive_Help" xml:space="preserve"><value>En mappe uten stasjon ligger i lagringsmappen. Den kan inneholde {sender}, {kind}, {year} og {month}, for eksempel «Regninger\{sender}\{year}».</value></data>
+  <data name="Archive_Learned" xml:space="preserve"><value>Lært fra hvor du lagret et dokument fra denne avsenderen</value></data>
+  <data name="Archive_NoRules" xml:space="preserve"><value>Ingen regler ennå</value></data>
+  <data name="Archive_RulesOne" xml:space="preserve"><value>1 regel</value></data>
+  <data name="Archive_RulesMany" xml:space="preserve"><value>{0} regler</value></data>
+  <data name="Output_ArchiveRules" xml:space="preserve"><value>Arkiver etter regler</value></data>
+  <data name="Output_ArchiveRules_Tooltip" xml:space="preserve"><value>Legger hvert lagrede dokument i en mappe etter hva det er og hvem som sendte det, lest fra første side, for eksempel fakturaer fra Example AS i «Regninger\Example AS». Gjelder når du lagrer uten å spørre og for «Skann til mappe»; lagringsdialogen åpner i mappen.</value></data>
+  <data name="Output_EditArchiveRules" xml:space="preserve"><value>Regler …</value></data>
 </root>

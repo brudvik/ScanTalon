@@ -29,8 +29,9 @@ public sealed class NullToVisibilityConverter : IValueConverter
     public bool Invert { get; set; }
 
     /// <inheritdoc />
+    /// <remarks>An empty text counts as null, so a heading with nothing to say takes no room.</remarks>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        (value is not null) ^ Invert ? Visibility.Visible : Visibility.Collapsed;
+        (value is not null and not "") ^ Invert ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Not supported: a visibility cannot be turned back into the value.</summary>
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

@@ -99,6 +99,7 @@ public sealed partial class MainViewModel : ObservableObject,
         TurnUpright = _settings.TurnUpright;
         PdfAuthor = _settings.PdfAuthor;
         UseGlobalShortcut = _settings.GlobalShortcut;
+        UseArchiveRules = _settings.UseArchiveRules;
         LoadOutputSettings();
         LoadNamingSettings();
         LoadSplitSettings();

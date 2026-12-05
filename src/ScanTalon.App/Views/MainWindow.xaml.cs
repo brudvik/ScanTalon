@@ -17,6 +17,7 @@ public partial class MainWindow : FluentWindow
     private readonly MainViewModel _viewModel;
     private readonly IDialogService _dialogs;
     private readonly ThemeService _themes;
+    private readonly Toasts _toasts;
 
     /// <summary>Ctrl+Alt+S from any program, when the user turned it on.</summary>
     private readonly GlobalShortcut _shortcut;
@@ -25,11 +26,14 @@ public partial class MainWindow : FluentWindow
     private bool _closeConfirmed;
 
     /// <summary>Creates the window for <paramref name="viewModel"/>; the scanner is contacted once it is loaded.</summary>
-    public MainWindow(MainViewModel viewModel, IDialogService dialogs, ThemeService themes)
+    public MainWindow(MainViewModel viewModel, IDialogService dialogs, ThemeService themes, Toasts toasts)
     {
         _viewModel = viewModel;
         _dialogs = dialogs;
         _themes = themes;
+        _toasts = toasts;
+        toasts.Activated += OnToastActivated;
+        viewModel.HandsFreeScanFinished += (_, _) => ReportHandsFreeScan();
         DataContext = viewModel;
 
         InitializeComponent();
@@ -53,11 +57,32 @@ public partial class MainWindow : FluentWindow
         else if (!_shortcut.Register(this)) _viewModel.OnGlobalShortcutTaken();
     }
 
-    /// <summary>Scans to the folder, then flashes the taskbar button if the user is working in another program.</summary>
-    private async void OnShortcutPressed()
+    /// <summary>Scans to the folder; <see cref="ReportHandsFreeScan"/> tells the user when it is done.</summary>
+    private async void OnShortcutPressed() => await _viewModel.ScanToFolderFromShortcutAsync();
+
+    /// <summary>
+    /// A scan started from Ctrl+Alt+S or the scanner's panel is done. When the user is working in another
+    /// program, the message bar is out of sight: say it with a Windows notification and a flashing taskbar button.
+    /// </summary>
+    private void ReportHandsFreeScan()
     {
-        await _viewModel.ScanToFolderFromShortcutAsync();
+        if (IsActive) return;
         GlobalShortcut.DrawAttention(this);
+        _toasts.Show(_viewModel.InfoTitle, _viewModel.InfoMessage, _viewModel.HasLastSavedFile ? _viewModel.LastSavedFile : null,
+            Strings.Info_OpenPdf, Strings.Info_ShowInFolder);
+    }
+
+    /// <summary>A notification was clicked: open the file, show it in Explorer, or bring the window forward.</summary>
+    private void OnToastActivated(ToastAction action, string? file)
+    {
+        if (file is not null && System.IO.File.Exists(file) && action != ToastAction.Show)
+        {
+            if (action == ToastAction.Open) _dialogs.Open(file);
+            else _dialogs.ShowInFolder(file);
+            return;
+        }
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
     }
 
     /// <summary>Shows the copy cursor when files are dragged over the window, so it is clear they can be dropped.</summary>

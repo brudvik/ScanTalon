@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
     {
         var added = await _mediator.Send(new ImportFilesCommand(paths), ct);
         if (added > 0)
-            ShowSuccess(() => Strings.Msg_Imported_Title,
+            ShowUndoable(() => Strings.Msg_Imported_Title,
                 () => Text.Plural(added, null, Strings.Msg_Imported_One, Strings.Msg_Imported_Many));
     });
 

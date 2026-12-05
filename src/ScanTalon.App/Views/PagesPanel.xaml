@@ -12,6 +12,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vm="clr-namespace:ScanTalon.App.ViewModels"
     xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    xmlns:local="clr-namespace:ScanTalon.App.Views"
     mc:Ignorable="d"
     d:DataContext="{d:DesignInstance vm:MainViewModel}">
 
@@ -19,6 +20,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="4,0,0,8">
@@ -112,5 +114,7 @@
         <TextBlock Grid.Row="1" Style="{StaticResource Hint}" Margin="4,8" TextAlignment="Center" VerticalAlignment="Top"
                    Text="{loc:Tr Pages_EmptyHint}"
                    Visibility="{Binding HasPages, Converter={StaticResource InverseBoolToVisibility}}" />
+
+        <local:InsightsCard Grid.Row="2" />
     </Grid>
 </UserControl>

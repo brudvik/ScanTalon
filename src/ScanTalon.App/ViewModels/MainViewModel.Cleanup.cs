@@ -26,7 +26,7 @@ public sealed partial class MainViewModel
     {
         var holes = await _mediator.Send(new RemovePunchHolesCommand(SelectedPageIds), ct);
         if (holes == 0) ShowInfo(() => Strings.Msg_NoHoles_Title, () => Strings.Msg_NoHoles);
-        else ShowSuccess(() => Strings.Msg_HolesRemoved_Title, () => Text.Plural(holes, null, Strings.Msg_HolesRemoved_One, Strings.Msg_HolesRemoved_Many));
+        else ShowUndoable(() => Strings.Msg_HolesRemoved_Title, () => Text.Plural(holes, null, Strings.Msg_HolesRemoved_One, Strings.Msg_HolesRemoved_Many));
     });
 
     /// <summary>Selects every page, so the page commands work on the whole document (Ctrl+A in the list does the same).</summary>
@@ -40,6 +40,6 @@ public sealed partial class MainViewModel
     private Task CleanAsync(CleanupMode mode) => RunAsync(() => Strings.Busy_Cleaning, async ct =>
     {
         var count = await _mediator.Send(new CleanPagesCommand(mode, SelectedPageIds), ct);
-        ShowSuccess(() => Strings.Msg_Cleaned_Title, () => Text.Plural(count, null, Strings.Msg_Cleaned_One, Strings.Msg_Cleaned_Many));
+        ShowUndoable(() => Strings.Msg_Cleaned_Title, () => Text.Plural(count, null, Strings.Msg_Cleaned_One, Strings.Msg_Cleaned_Many));
     });
 }

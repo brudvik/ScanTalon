@@ -107,7 +107,7 @@ public sealed partial class MainViewModel
     {
         var result = await _mediator.Send(new StraightenPageCommand(SelectedPage!.Id), ct);
         if (result.Degrees == 0) ShowInfo(() => Strings.Msg_PageStraight_Title, () => Strings.Msg_PageStraight);
-        else ShowSuccess(() => Strings.Msg_PageStraightened_Title, () => Text.Format(Strings.Msg_PageStraightened, Math.Abs(result.Degrees)));
+        else ShowUndoable(() => Strings.Msg_PageStraightened_Title, () => Text.Format(Strings.Msg_PageStraightened, Math.Abs(result.Degrees)));
     }, blocking: false);
 
     private bool CanStraighten() => HasSelectedPage() && !IsBusy;
@@ -125,6 +125,8 @@ public sealed partial class MainViewModel
         // refresh now: otherwise the "neighbour" picked below would be the deleted page itself.
         await RefreshDocumentAsync();
         SelectedPage = Pages.Count == 0 ? null : Pages[Math.Min(index, Pages.Count - 1)];
+        ShowUndoable(() => Strings.Msg_PagesDeleted_Title,
+            () => Text.Plural(ids.Count, null, Strings.Msg_PagesDeleted_One, Strings.Msg_PagesDeleted_Many));
     }
 
     /// <summary>Moves the selected page one place up.</summary>
@@ -160,6 +162,7 @@ public sealed partial class MainViewModel
     {
         _changes++;
         ClearSearchHits();
+        ScheduleReadAhead();
         _ = RefreshDocumentAsync();
     }
 

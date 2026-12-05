@@ -1,0 +1,55 @@
+<!--
+  The body of the archive rules dialog: one row per rule ("Faktura" → "Regnskap\{year}"), the learned
+  ones marked, with buttons to add and remove rules. The dialog's buttons save or cancel.
+-->
+<UserControl
+    x:Class="ScanTalon.App.Views.ArchiveRulesContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:ScanTalon.App.Views"
+    xmlns:loc="clr-namespace:ScanTalon.App.Localization"
+    Width="620">
+    <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Text="{loc:Tr Archive_Intro}" />
+
+        <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="40" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Archive_When}" />
+            <TextBlock Grid.Column="1" Style="{StaticResource FieldLabel}" Margin="8,0,0,0" Text="{loc:Tr Archive_Folder}" />
+        </Grid>
+
+        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="RuleList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type views:ArchiveRuleRow}">
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Text="{Binding When, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="{loc:Tr Archive_When_Placeholder}"
+                                        AutomationProperties.Name="{loc:Tr Archive_When}" />
+                            <ui:TextBox Grid.Column="1" Margin="8,0,0,0" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="{loc:Tr Archive_Folder_Placeholder}"
+                                        AutomationProperties.Name="{loc:Tr Archive_Folder}"
+                                        ToolTip="{Binding LearnedHint}" />
+                            <ui:Button Grid.Column="2" Margin="4,0,0,0" Appearance="Transparent" Padding="6"
+                                       Icon="{ui:SymbolIcon Delete20}" Click="Remove_Click"
+                                       ToolTip="{loc:Tr Archive_Remove}" AutomationProperties.Name="{loc:Tr Archive_Remove}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <ui:Button Margin="0,6,0,0" Icon="{ui:SymbolIcon Add20}" Content="{loc:Tr Archive_Add}" Click="Add_Click" />
+        <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{loc:Tr Archive_Help}" />
+    </StackPanel>
+</UserControl>

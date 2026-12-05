@@ -70,6 +70,15 @@
                 <TextBlock VerticalAlignment="Center" FontSize="12" Text="{Binding SaveFolder}"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding SaveFolder}" />
             </DockPanel>
+
+            <!-- Filing by kind and sender into sub-folders of the save folder; needs text recognition -->
+            <ui:ToggleSwitch Margin="0,14,0,0" Content="{loc:Tr Output_ArchiveRules}" IsChecked="{Binding UseArchiveRules}"
+                             IsEnabled="{Binding HasOcr}" ToolTip="{loc:Tr Output_ArchiveRules_Tooltip}" />
+            <DockPanel Margin="0,4,0,0">
+                <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{loc:Tr Output_EditArchiveRules}"
+                           Command="{Binding EditArchiveRulesCommand}" />
+                <TextBlock VerticalAlignment="Center" FontSize="12" Text="{Binding ArchiveSummary}" />
+            </DockPanel>
         </StackPanel>
     </ui:Card>
 </UserControl>

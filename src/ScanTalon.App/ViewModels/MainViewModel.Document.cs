@@ -39,9 +39,11 @@ public sealed partial class MainViewModel
             !await _dialogs.ConfirmAsync(Strings.Confirm_NewDocument_Title, Text.Format(Strings.Confirm_NewDocument, PagesHeader), Strings.Confirm_Discard))
             return;
 
+        var count = Pages.Count;
         await _mediator.Send(new ClearDocumentCommand());
         ShowPreview = true;
-        CloseInfo();
+        if (count > 0) ShowUndoable(() => Strings.Msg_Cleared_Title, () => Text.Format(Strings.Msg_Cleared, Text.Pages(count)));
+        else CloseInfo();
     }
 
     /// <summary>
@@ -96,7 +98,8 @@ public sealed partial class MainViewModel
         var details = CurrentPdfDetails();
         // The text is read for the name whenever the pattern needs it and Windows can read text,
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
-        var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
+        // Filing by the archive rules needs the kind and sender too.
+        var naming = (FileNameTemplate.NeedsText(FileNamePattern) || ArchiveReadsText) && HasOcr ? SelectedOcrLanguage?.Tag : null;
 
         // Changes that arrive while the file is written are not in it, so remember where it started. The
         // change messages of what came just before (the pages of "Scan to folder") are queued on the
@@ -104,7 +107,8 @@ public sealed partial class MainViewModel
         // as unsaved.
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
         var snapshot = _changes;
-        var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only), ct);
+        var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only,
+            ReadInsights: ArchiveReadsText), ct);
         if (plan.Parts.Count == 0) return false;
 
         var targets = AskTargets(plan, format, folder);
@@ -125,6 +129,7 @@ public sealed partial class MainViewModel
         }
 
         _settings.SaveFolder = Path.GetDirectoryName(targets[0].Path);
+        if (folder is null && targets.Count == 1) LearnArchiveFolder(targets[0].Part, targets[0].Path);
         if (marksSaved) _savedChanges = snapshot;
         ShowSaved(results, searchable is not null);
         return true;
@@ -140,7 +145,7 @@ public sealed partial class MainViewModel
         var extension = format.Extension();
         if (folder is null && plan.Parts.Count == 1)
         {
-            var path = _dialogs.AskSavePath(_settings.SaveFolder, plan.Parts[0].Name + extension, format);
+            var path = _dialogs.AskSavePath(DialogFolder(plan.Parts[0]), plan.Parts[0].Name + extension, format);
             if (path is null) return null;
             // The dialog asks before replacing "Letter.jpg", but one file per page writes "Letter-1.jpg", … :
             // never replace such a set without asking; give the new one a free name instead.
@@ -149,10 +154,13 @@ public sealed partial class MainViewModel
             return [(plan.Parts[0], path)];
         }
 
-        folder ??= _dialogs.AskFolder(_settings.SaveFolder);
-        if (folder is null) return null;
+        // Saving without asking files each part by the archive rules; a folder the user picks is taken as it is.
+        var chosen = folder is null ? _dialogs.AskFolder(_settings.SaveFolder) : null;
+        if (folder is null && chosen is null) return null;
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        return plan.Parts.Select(part => (part, UniquePath(folder, part.Name, extension, taken))).ToList();
+        return plan.Parts
+            .Select(part => (part, UniquePath(chosen ?? ArchiveFolder(part, folder!), part.Name, extension, taken)))
+            .ToList();
     }
 
     /// <summary>Deletes a file this save wrote; one that cannot be deleted is left (it is the user's folder).</summary>
@@ -173,14 +181,18 @@ public sealed partial class MainViewModel
     /// <param name="searchable">Whether text recognition was asked for.</param>
     private void ShowSaved(IReadOnlyList<ExportResult> results, bool searchable)
     {
-        ShowSuccess(() => Strings.Msg_PdfSaved_Title, () => SavedText(results, searchable));
+        var baseFolder = SaveFolder;
+        ShowSuccess(() => Strings.Msg_PdfSaved_Title, () => SavedText(results, searchable, baseFolder));
         LastSavedFile = results[0].Path;
         IsSavedMessage = true;
         AddRecentFile(results[0].Path);
     }
 
     /// <summary>"Letter.pdf (3 pages, searchable)", or "4 files (9 pages) in Documents".</summary>
-    private static string SavedText(IReadOnlyList<ExportResult> results, bool searchable)
+    /// <param name="results">The files written.</param>
+    /// <param name="searchable">Whether text recognition was asked for.</param>
+    /// <param name="baseFolder">The save folder: a file filed in a sub-folder of it says which ("in Accounts\2026").</param>
+    private static string SavedText(IReadOnlyList<ExportResult> results, bool searchable, string baseFolder)
     {
         var files = results.SelectMany(r => r.Files).ToList();
         var pages = Text.Pages(results.Sum(r => r.PageCount));
@@ -189,7 +201,11 @@ public sealed partial class MainViewModel
 
         if (searchable)
             pages = Text.Format(results.Sum(r => r.WordsRecognized) > 0 ? Strings.Pdf_Searchable : Strings.Pdf_NoTextFound, pages);
-        return Text.Format(Strings.Msg_PdfSaved, Path.GetFileName(files[0]), pages);
+        var text = Text.Format(Strings.Msg_PdfSaved, Path.GetFileName(files[0]), pages);
+        var relative = Path.GetRelativePath(baseFolder, Path.GetDirectoryName(files[0]) ?? baseFolder);
+        return relative is "." || relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative)
+            ? text
+            : Text.Format(Strings.Msg_SavedIn, text, relative);
     }
 
     /// <summary>Opens the saved file in its default program.</summary>

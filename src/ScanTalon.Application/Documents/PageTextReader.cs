@@ -17,10 +17,22 @@ namespace ScanTalon.Application.Documents;
 /// returned; old entries are simply not asked for again. The text of a page is a few kilobytes, so
 /// keeping it for the whole session costs little.
 /// </para>
+/// <para>
+/// Pages are read one at a time. The text is read in the background while scanning (see
+/// <see cref="Commands.ReadTextAheadCommand"/>), and a search or a save may ask for the same page at the
+/// same moment: the second caller waits and then takes the result from the cache instead of reading the
+/// page twice, and the computer is not swamped by several recognitions at once.
+/// </para>
 /// </remarks>
 internal sealed class PageTextReader(ITextRecognizer recognizer, ILogger<PageTextReader> logger)
 {
     private readonly ConcurrentDictionary<(string Image, int Rotation, string Language), RecognizedText> _cache = new();
+
+    /// <summary>Lets one recognition run at a time.</summary>
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    /// <summary>True when the text of <paramref name="page"/> in <paramref name="language"/> is read already.</summary>
+    public bool IsRead(ScannedPage page, string language) => _cache.ContainsKey((page.ImagePath, page.Rotation, language));
 
     /// <summary>The text on <paramref name="page"/>, from the cache or recognized now.</summary>
     /// <param name="page">The page to read.</param>
@@ -35,8 +47,11 @@ internal sealed class PageTextReader(ITextRecognizer recognizer, ILogger<PageTex
     {
         var key = (page.ImagePath, page.Rotation, language);
         if (_cache.TryGetValue(key, out var cached)) return cached;
+        await _gate.WaitAsync(cancellationToken);
         try
         {
+            // Read meanwhile by the caller that held the gate.
+            if (_cache.TryGetValue(key, out cached)) return cached;
             var text = await recognizer.RecognizeAsync(page.ImagePath, page.Rotation, language, cancellationToken);
             _cache[key] = text;
             return text;
@@ -46,6 +61,10 @@ internal sealed class PageTextReader(ITextRecognizer recognizer, ILogger<PageTex
             // One unreadable page should not stop the whole save; it just is not searchable.
             logger.LogWarning(ex, "Text recognition failed for {Image}", page.ImagePath);
             return null;
+        }
+        finally
+        {
+            _gate.Release();
         }
     }
 }

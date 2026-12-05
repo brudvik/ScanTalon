@@ -58,7 +58,7 @@ public sealed partial class MainViewModel
     private void ShowPhotosResult(int count, bool reportNone)
     {
         if (count > 0)
-            ShowSuccess(() => Strings.Msg_PhotosCut_Title, () => Text.Plural(count, null, Strings.Msg_PhotosCut_One, Strings.Msg_PhotosCut_Many));
+            ShowUndoable(() => Strings.Msg_PhotosCut_Title, () => Text.Plural(count, null, Strings.Msg_PhotosCut_One, Strings.Msg_PhotosCut_Many));
         else if (reportNone)
             ShowInfo(() => Strings.Msg_NoPhotos_Title, () => Strings.Msg_NoPhotos);
     }

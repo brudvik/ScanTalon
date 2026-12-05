@@ -88,6 +88,21 @@ public sealed class AppSettings
     /// <summary>Ctrl+Alt+S starts "Scan to folder" from any program. Off by default: it takes a combination other programs may want.</summary>
     public bool GlobalShortcut { get; set; }
 
+    /// <summary>
+    /// Where documents are filed by kind or sender, the user's own first; learned ones are added when a
+    /// document from a sender is saved in a folder of the user's choice.
+    /// </summary>
+    public List<ArchiveRule> ArchiveRules { get; set; } = [];
+
+    /// <summary>File saved documents by the archive rules; on by default, as nothing happens without rules.</summary>
+    public bool UseArchiveRules { get; set; } = true;
+
+    /// <summary>The first-start guide was shown (or skipped); settings of earlier versions with a scanner count as done.</summary>
+    public bool SetupDone { get; set; }
+
+    /// <summary>ScanTalon is offered as a destination on the scanner's own panel ("Scan to computer").</summary>
+    public bool ScannerButton { get; set; }
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

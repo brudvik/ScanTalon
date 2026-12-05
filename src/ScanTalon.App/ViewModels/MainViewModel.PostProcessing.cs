@@ -60,6 +60,7 @@ public sealed partial class MainViewModel
     partial void OnSelectedOcrLanguageChanged(OcrLanguage? value)
     {
         if (value is not null) _settings.OcrLanguage = value.Tag;
+        ScheduleReadAhead();
     }
 
     /// <summary>Asks which OCR languages exist and selects the remembered one (or Norwegian, or the Windows language).</summary>

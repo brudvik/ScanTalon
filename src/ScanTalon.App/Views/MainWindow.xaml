@@ -87,9 +87,14 @@
                     Title="{Binding InfoTitle}"
                     Message="{Binding InfoMessage}"
                     Severity="{Binding InfoSeverity}">
-            <StackPanel Orientation="Horizontal" Visibility="{Binding HasLastSavedFile, Converter={StaticResource BoolToVisibility}}">
-                <ui:Button Content="{loc:Tr Info_OpenPdf}" Margin="0,0,8,0" Command="{Binding OpenLastFileCommand}" />
-                <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastFileInFolderCommand}" />
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Visibility="{Binding HasLastSavedFile, Converter={StaticResource BoolToVisibility}}">
+                    <ui:Button Content="{loc:Tr Info_OpenPdf}" Margin="0,0,8,0" Command="{Binding OpenLastFileCommand}" />
+                    <ui:Button Content="{loc:Tr Info_ShowInFolder}" Command="{Binding ShowLastFileInFolderCommand}" />
+                </StackPanel>
+                <!-- "Undo" after a change, or the step that usually helps after a failure ("Try again") -->
+                <ui:Button Content="{Binding InfoActionText}" Appearance="Primary" Command="{Binding RunInfoActionCommand}"
+                           Visibility="{Binding HasInfoAction, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </ui:InfoBar>
 

@@ -25,7 +25,7 @@ public sealed partial class MainViewModel
     {
         var turned = await _mediator.Send(new TurnUprightCommand(SelectedOcrLanguage!.Tag), ct);
         if (turned == 0) ShowInfo(() => Strings.Msg_AllUpright_Title, () => Strings.Msg_AllUpright);
-        else ShowSuccess(() => Strings.Msg_TurnedUpright_Title,
+        else ShowUndoable(() => Strings.Msg_TurnedUpright_Title,
             () => Text.Plural(turned, null, Strings.Msg_TurnedUpright_One, Strings.Msg_TurnedUpright_Many));
     });
 

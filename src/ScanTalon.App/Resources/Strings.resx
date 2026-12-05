@@ -429,4 +429,45 @@
   <data name="Msg_ShortcutNotNow_Title" xml:space="preserve"><value>Cannot scan now</value></data>
   <data name="Msg_ShortcutBusy" xml:space="preserve"><value>ScanTalon is busy with something else; try Ctrl+Alt+S again when it is done.</value></data>
   <data name="Msg_ShortcutNoScanner" xml:space="preserve"><value>No scanner is ready. Choose one in ScanTalon first.</value></data>
+  <data name="Info_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Action_ScanFromGlass" xml:space="preserve"><value>Scan from the glass</value></data>
+  <data name="Action_TryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="Action_FindScanners" xml:space="preserve"><value>Find scanners</value></data>
+  <data name="Action_InstallLanguage" xml:space="preserve"><value>Install a language</value></data>
+  <data name="Action_ChooseFolder" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="Msg_PagesDeleted_Title" xml:space="preserve"><value>Deleted</value></data>
+  <data name="Msg_PagesDeleted_One" xml:space="preserve"><value>1 page was deleted.</value></data>
+  <data name="Msg_PagesDeleted_Many" xml:space="preserve"><value>{0} pages were deleted.</value></data>
+  <data name="Msg_Cleared_Title" xml:space="preserve"><value>New document</value></data>
+  <data name="Msg_Cleared" xml:space="preserve"><value>{0} were taken out of the list.</value></data>
+  <data name="Msg_SavedIn" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Insight_Title" xml:space="preserve"><value>Details</value></data>
+  <data name="Insight_KindFrom" xml:space="preserve"><value>{0} from {1}</value></data>
+  <data name="Insight_Amount" xml:space="preserve"><value>Amount to pay</value></data>
+  <data name="Insight_DueDate" xml:space="preserve"><value>Due date</value></data>
+  <data name="Insight_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Insight_Kid" xml:space="preserve"><value>KID</value></data>
+  <data name="Insight_InvoiceNumber" xml:space="preserve"><value>Invoice number</value></data>
+  <data name="Insight_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Insight_OrganisationNumber" xml:space="preserve"><value>Organisation number</value></data>
+  <data name="Insight_Copy_Tooltip" xml:space="preserve"><value>Copy, ready to paste into the bank</value></data>
+  <data name="Msg_Copied_Title" xml:space="preserve"><value>Copied</value></data>
+  <data name="Msg_Copied" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Archive_Title" xml:space="preserve"><value>Archive rules</value></data>
+  <data name="Archive_Intro" xml:space="preserve"><value>Saved documents are filed in a folder by what they are and who sent them, read from the first page. The first rule that fits is used. When you save a document through the save dialog, ScanTalon remembers the folder for that sender.</value></data>
+  <data name="Archive_When" xml:space="preserve"><value>When the document is or comes from</value></data>
+  <data name="Archive_Folder" xml:space="preserve"><value>Save in folder</value></data>
+  <data name="Archive_When_Placeholder" xml:space="preserve"><value>Faktura, Example AS …</value></data>
+  <data name="Archive_Folder_Placeholder" xml:space="preserve"><value>Accounts\{year}</value></data>
+  <data name="Archive_Remove" xml:space="preserve"><value>Remove the rule</value></data>
+  <data name="Archive_Add" xml:space="preserve"><value>Add rule</value></data>
+  <data name="Archive_Help" xml:space="preserve"><value>A folder without a drive is inside the save folder. It may hold {sender}, {kind}, {year} and {month}, e.g. "Bills\{sender}\{year}".</value></data>
+  <data name="Archive_Learned" xml:space="preserve"><value>Learned from where you saved a document from this sender</value></data>
+  <data name="Archive_NoRules" xml:space="preserve"><value>No rules yet</value></data>
+  <data name="Archive_RulesOne" xml:space="preserve"><value>1 rule</value></data>
+  <data name="Archive_RulesMany" xml:space="preserve"><value>{0} rules</value></data>
+  <data name="Output_ArchiveRules" xml:space="preserve"><value>File by archive rules</value></data>
+  <data name="Output_ArchiveRules_Tooltip" xml:space="preserve"><value>Puts each saved document in a folder by what it is and who sent it, read from the first page: invoices from Example AS in "Bills\Example AS", for instance. Applies when saving without asking and to "Scan to folder"; the save dialog opens in the folder.</value></data>
+  <data name="Output_EditArchiveRules" xml:space="preserve"><value>Rules …</value></data>
 </root>

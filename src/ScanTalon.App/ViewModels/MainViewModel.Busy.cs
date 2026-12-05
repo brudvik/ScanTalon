@@ -44,7 +44,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Whether the message bar is showing.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLastSavedFile))]
+    [NotifyPropertyChangedFor(nameof(HasLastSavedFile), nameof(HasInfoAction))]
     public partial bool IsInfoOpen { get; set; }
 
     /// <summary>Title of the message.</summary>
@@ -91,8 +91,10 @@ public sealed partial class MainViewModel
         }
         catch (DomainException ex)
         {
-            // Expected problems (empty feeder, busy scanner, …): a warning in the user's language.
-            ShowWarning(() => Strings.Msg_Failed_Title, () => Text.Error(ex));
+            // Expected problems (empty feeder, busy scanner, …): a warning in the user's language, with a
+            // button that does what usually helps ("Try again", "Scan from the glass").
+            ShowMessage(() => Strings.Msg_Failed_Title, () => Text.Error(ex), InfoBarSeverity.Warning,
+                ActionFor(ex.Code, () => RunAsync(busyText, action, blocking)));
         }
         catch (Exception ex)
         {
@@ -123,13 +125,20 @@ public sealed partial class MainViewModel
     private void ShowSuccess(Func<string> title, Func<string> message) => ShowMessage(title, message, InfoBarSeverity.Success);
 
     /// <summary>Opens the message bar. Title and text are kept as functions, so they follow a language change.</summary>
-    private void ShowMessage(Func<string> title, Func<string> message, InfoBarSeverity severity)
+    /// <param name="title">The title.</param>
+    /// <param name="message">The text.</param>
+    /// <param name="severity">Colour and icon.</param>
+    /// <param name="action">A button in the message ("Undo", "Try again"), or null for none.</param>
+    private void ShowMessage(Func<string> title, Func<string> message, InfoBarSeverity severity, MessageAction? action = null)
     {
         IsSavedMessage = false;
         _infoTitle = title;
         _infoMessage = message;
+        _infoAction = action;
         OnPropertyChanged(nameof(InfoTitle));
         OnPropertyChanged(nameof(InfoMessage));
+        OnPropertyChanged(nameof(InfoActionText));
+        OnPropertyChanged(nameof(HasInfoAction));
         InfoSeverity = severity;
         IsInfoOpen = true;
     }

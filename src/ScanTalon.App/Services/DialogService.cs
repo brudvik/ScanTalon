@@ -89,6 +89,11 @@ public interface IDialogService
     /// <summary>Opens a folder in Explorer.</summary>
     void OpenFolder(string path);
 
+    /// <summary>Lets the user edit the archive rules.</summary>
+    /// <param name="rules">The rules now.</param>
+    /// <returns>The edited rules, or null when the user cancelled.</returns>
+    Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules);
+
     /// <summary>Shows the About dialog: logo, version and what the app does.</summary>
     Task ShowAboutAsync();
 }
@@ -230,6 +235,18 @@ internal sealed class DialogService : IDialogService
     {
         Directory.CreateDirectory(path); // nothing may have been written there yet
         Process.Start("explorer.exe", $"\"{path}\"");
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ArchiveRule>?> EditArchiveRulesAsync(IReadOnlyList<ArchiveRule> rules)
+    {
+        var content = new ArchiveRulesContent(rules);
+        var box = new WpfUiMessageBox
+        {
+            Title = Strings.Archive_Title, Content = content, PrimaryButtonText = Strings.Common_Save,
+            CloseButtonText = Strings.Common_Cancel, MinWidth = 680
+        };
+        return await box.ShowDialogAsync() == WpfUiMessageBoxResult.Primary ? content.Rules : null;
     }
 
     /// <inheritdoc />

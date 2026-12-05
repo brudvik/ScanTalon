@@ -61,11 +61,8 @@ internal static partial class DocumentFacts
         var lines = Lines(text);
         if (lines.Count == 0) return null;
 
-        var kind = lines.Select(l => DocumentType(l.Text)).FirstOrDefault(k => k is not null);
-        var sender = lines
-            .Where(l => l.Top < text.ImageHeight * SenderArea && Letters(l.Text) >= 3 && l.Text.Length <= 40)
-            .Where(l => DocumentType(l.Text) is null && FindDates(l.Text).Count == 0)
-            .MaxBy(l => l.Height)?.Text;
+        var kind = Kind(lines);
+        var sender = Sender(lines, text.ImageHeight);
 
         var title = string.Join(" ", new[] { kind, sender }.Where(t => !string.IsNullOrWhiteSpace(t)));
         if (title.Length == 0) return null;
@@ -76,6 +73,18 @@ internal static partial class DocumentFacts
         }
         return title;
     }
+
+    /// <summary>The kind of document ("Faktura", "Invoice"): the first document type named, or null.</summary>
+    public static string? Kind(IReadOnlyList<TextLine> lines) =>
+        lines.Select(l => DocumentType(l.Text)).FirstOrDefault(k => k is not null);
+
+    /// <summary>The sender: the line in the top part of the page with the largest letters, or null.</summary>
+    /// <param name="lines">The page's lines.</param>
+    /// <param name="imageHeight">The height of the page in the same pixels as the lines.</param>
+    public static string? Sender(IReadOnlyList<TextLine> lines, int imageHeight) => lines
+        .Where(l => l.Top < imageHeight * SenderArea && Letters(l.Text) >= 3 && l.Text.Length <= 40)
+        .Where(l => DocumentType(l.Text) is null && FindDates(l.Text).Count == 0)
+        .MaxBy(l => l.Height)?.Text;
 
     /// <summary>The document's date, or null when none is found within a plausible range of <paramref name="today"/>.</summary>
     public static DateOnly? FindDate(RecognizedText text, DateOnly today)
@@ -134,7 +143,7 @@ internal static partial class DocumentFacts
     }
 
     /// <summary>True when <paramref name="phrase"/> appears in <paramref name="text"/> as whole words.</summary>
-    private static bool ContainsWord(string text, string phrase) => WordAt(text, phrase) >= 0;
+    internal static bool ContainsWord(string text, string phrase) => WordAt(text, phrase) >= 0;
 
     /// <summary>Where <paramref name="phrase"/> first appears in <paramref name="text"/> as whole words, or -1.</summary>
     private static int WordAt(string text, string phrase)

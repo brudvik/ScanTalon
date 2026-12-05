@@ -41,7 +41,14 @@ public sealed partial class MainViewModel
     {
         if (ScanToFolderCommand.CanExecute(null)) await ScanToFolderCommand.ExecuteAsync(null);
         else ShowWarning(() => Strings.Msg_ShortcutNotNow_Title, () => IsBusy ? Strings.Msg_ShortcutBusy : Strings.Msg_ShortcutNoScanner);
+        HandsFreeScanFinished?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// A scan started away from the window (Ctrl+Alt+S, the scanner's panel) is done, well or not; the
+    /// message bar says how. The window then tells a user who is working in another program.
+    /// </summary>
+    public event EventHandler? HandsFreeScanFinished;
 
     /// <summary>
     /// Scans with the settings on the left and saves the new pages straight into the save folder, named
