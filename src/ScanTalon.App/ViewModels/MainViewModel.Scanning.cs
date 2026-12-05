@@ -101,14 +101,16 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Cancels what is running (Esc). The scanner job is ended in the background, so this returns at
-    /// once. When nothing runs, Esc leaves the crop marker instead.
+    /// once. When nothing runs, Esc leaves the crop marker or closes the search bar instead.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel()
     {
         if (!IsBusy)
         {
-            IsCropping = false;
+            // Esc closes what is open on top of the page, the crop marker first.
+            if (IsMarking) IsMarking = false;
+            else CloseSearch();
             return;
         }
         if (_cts is null || _cts.IsCancellationRequested) return;
@@ -116,7 +118,7 @@ public sealed partial class MainViewModel
         _cts.Cancel();
     }
 
-    private bool CanCancel() => IsBusy || IsCropping;
+    private bool CanCancel() => IsBusy || IsMarking || IsSearchOpen;
 
     /// <summary>Shows "Scanning … – 3 pages so far …" while pages come in.</summary>
     public void Receive(ScanProgressMessage message)

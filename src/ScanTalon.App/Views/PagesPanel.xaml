@@ -44,6 +44,8 @@
                     <MenuItem Header="{loc:Tr Menu_RotateRight}" Icon="{ui:SymbolIcon ArrowRotateClockwise24}"
                               InputGestureText="R" Command="{Binding RotateRightCommand}" />
                     <MenuItem Header="{loc:Tr Menu_Crop}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding StartCropCommand}" />
+                    <MenuItem Header="{loc:Tr Menu_Erase}" Icon="{ui:SymbolIcon Eraser24}" Command="{Binding StartEraseCommand}" />
+                    <MenuItem Header="{loc:Tr Menu_RemoveHoles}" Icon="{ui:SymbolIcon RecordStop24}" Command="{Binding RemovePunchHolesCommand}" />
                     <Separator />
                     <MenuItem Header="{loc:Tr Menu_WhitenPaper}" Icon="{ui:SymbolIcon PaintBrush24}" Command="{Binding WhitenPaperCommand}" />
                     <MenuItem Header="{loc:Tr Menu_BlackAndWhite}" Icon="{ui:SymbolIcon CircleHalfFill24}" Command="{Binding BlackAndWhiteCommand}" />

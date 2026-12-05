@@ -76,6 +76,8 @@ public sealed partial class MainViewModel
         BlackAndWhiteCommand.NotifyCanExecuteChanged();
         SaveSelectedCommand.NotifyCanExecuteChanged();
         StartCropCommand.NotifyCanExecuteChanged();
+        StartEraseCommand.NotifyCanExecuteChanged();
+        RemovePunchHolesCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>
@@ -149,7 +151,7 @@ public sealed partial class MainViewModel
     partial void OnSelectedPageChanged(PageViewModel? value)
     {
         if (value is not null) ShowPreview = false;
-        EndCropForOtherPage();
+        EndMarkingForOtherPage();
         OnPageSelectionChanged();
     }
 
@@ -157,6 +159,7 @@ public sealed partial class MainViewModel
     public void Receive(DocumentChangedMessage message)
     {
         _changes++;
+        ClearSearchHits();
         _ = RefreshDocumentAsync();
     }
 
@@ -219,5 +222,7 @@ public sealed partial class MainViewModel
         EmailCommand.NotifyCanExecuteChanged();
         PrintCommand.NotifyCanExecuteChanged();
         ClearCommand.NotifyCanExecuteChanged();
+        OpenSearchCommand.NotifyCanExecuteChanged();
+        if (!HasPages && IsSearchOpen) CloseSearch();
     }
 }

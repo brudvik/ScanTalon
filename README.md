@@ -26,7 +26,10 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Turn pages upright** by reading which way the text runs
 - **Undo and redo** of every change to the pages, and **restoring unsaved pages** after a crash
 - **Scan profiles** for documents, receipts and photos, and your own
-- **Crop a page** to the part you mark, and **scan to folder**: scan, name and save in one click
+- **Crop a page** to the part you mark, and **scan to folder**: scan, name and save in one click, also with
+  `Ctrl+Alt+S` from any program
+- **Search the scanned pages** (`Ctrl+F`) with the hits marked on the page
+- **Erase** stamps, fingers and notes, and **remove punch holes** along the edges
 - **Cut out photos** laid side by side on the glass, each straightened as its own page
 - **Import pictures and PDFs** by menu, `Ctrl+O` or drag and drop, and add pages to the end of an existing PDF
 - **Split a stack into several files** at printed separator sheets or blank pages, scanning it all in one go
@@ -37,7 +40,7 @@ Built and tested against a current multifunction printer, and it should work wit
 - **Menu bar, ribbon and status bar**: every command is in the menu with its shortcut, the everyday ones
   are large buttons in the ribbon, and the status bar shows the scanner, progress, the scan settings and the page
 
-Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save · `Ctrl+N` new document · `Esc` cancel.
+Shortcuts: `F5` scan · `F6` preview · `Ctrl+S` save · `Ctrl+N` new document · `Ctrl+F` / `F3` search · `Esc` cancel.
 While cropping: `Enter` crops · `Esc` leaves the page as it is.
 In the page list: `R` / `Shift+R` rotate · `Ctrl+↑` / `Ctrl+↓` move · `Delete` delete.
 

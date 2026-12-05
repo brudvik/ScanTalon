@@ -199,7 +199,6 @@
   <data name="Ribbon_MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="Ribbon_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Ribbon_SavePdf" xml:space="preserve"><value>Save</value></data>
-  <data name="Ribbon_BackToPreview" xml:space="preserve"><value>Back to preview</value></data>
   <data name="Ribbon_New" xml:space="preserve"><value>New</value></data>
   <data name="Tip_Preview" xml:space="preserve"><value>Scan the glass quickly at low resolution, so you can mark an area (F6)</value></data>
   <data name="Tip_Scan" xml:space="preserve"><value>Scan with the settings on the left (F5)</value></data>
@@ -211,7 +210,6 @@
   <data name="Tip_New" xml:space="preserve"><value>Start a new, empty document (Ctrl+N)</value></data>
   <data name="Tip_OpenPdf" xml:space="preserve"><value>Open the file you saved last</value></data>
   <data name="Tip_ShowInFolder" xml:space="preserve"><value>Show the file you saved last in File Explorer</value></data>
-  <data name="Tip_BackToPreview" xml:space="preserve"><value>Show the preview of the glass again</value></data>
   <data name="Status_PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
   <data name="Status_TwoSided" xml:space="preserve"><value>two-sided</value></data>
   <data name="About_Title" xml:space="preserve"><value>About ScanTalon</value></data>
@@ -387,10 +385,48 @@
   <data name="Crop_Apply_Tooltip" xml:space="preserve"><value>Keep only the marked part of the page (Enter)</value></data>
   <data name="Crop_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Crop_Cancel_Tooltip" xml:space="preserve"><value>Leave the page as it is (Esc)</value></data>
-  <data name="Error_CropAreaInvalid" xml:space="preserve"><value>Mark the part of the page to keep first; it must be at least a little larger than a dot.</value></data>
+  <data name="Error_PageAreaInvalid" xml:space="preserve"><value>Mark a part of the page first, a little larger than a dot.</value></data>
   <data name="Ribbon_ScanToFolder" xml:space="preserve"><value>Scan to folder</value></data>
   <data name="Menu_ScanToFolder" xml:space="preserve"><value>Scan to f_older</value></data>
   <data name="Tip_ScanToFolder" xml:space="preserve"><value>Scan, name and save in one go, without questions: the new pages go straight into the folder under Save, named by the file name pattern, in the chosen format. When everything in the list is saved already, the list is cleared first.</value></data>
   <data name="Output_FolderLabel" xml:space="preserve"><value>Save folder</value></data>
   <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Choose the folder that “Save without asking” and “Scan to folder” put files in</value></data>
+  <data name="Busy_Searching" xml:space="preserve"><value>Searching …</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Search the text</value></data>
+  <data name="Search_Tooltip" xml:space="preserve"><value>Find words in the scanned pages. The first search reads every page, which takes a moment; Enter goes to the next hit, Shift+Enter to the previous.</value></data>
+  <data name="Search_HitOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Search_NoHits" xml:space="preserve"><value>Not found</value></data>
+  <data name="Search_Previous_Tooltip" xml:space="preserve"><value>Previous hit (Shift+Enter, Shift+F3)</value></data>
+  <data name="Search_Next_Tooltip" xml:space="preserve"><value>Next hit (Enter, F3)</value></data>
+  <data name="Search_Close_Tooltip" xml:space="preserve"><value>Close the search (Esc)</value></data>
+  <data name="Ribbon_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Tip_Search" xml:space="preserve"><value>Find words in the scanned pages and see where they are (Ctrl+F). Uses the text recognition, so it works on any scanned letter.</value></data>
+  <data name="Menu_Find" xml:space="preserve"><value>_Find …</value></data>
+  <data name="Menu_FindNext" xml:space="preserve"><value>Find ne_xt</value></data>
+  <data name="Busy_Erase" xml:space="preserve"><value>Erasing …</value></data>
+  <data name="Ribbon_Erase" xml:space="preserve"><value>Erase</value></data>
+  <data name="Menu_Erase" xml:space="preserve"><value>_Erase part of page …</value></data>
+  <data name="Tip_Erase" xml:space="preserve"><value>Wipe away what should not be there: a finger, a stamp, a note in the margin. Mark it on the page and press Erase or Enter; repeat for the next, then Done. Filled with the colour of the paper around it; Undo brings it back.</value></data>
+  <data name="Erase_Hint" xml:space="preserve"><value>Drag over what to wipe away and press Erase (Enter). Mark the next one, or press Done (Esc) when finished.</value></data>
+  <data name="Erase_Apply" xml:space="preserve"><value>Erase</value></data>
+  <data name="Erase_Apply_Tooltip" xml:space="preserve"><value>Wipe the marked part clean in the colour of the paper around it (Enter)</value></data>
+  <data name="Erase_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Erase_Done_Tooltip" xml:space="preserve"><value>Back to the page; what is erased stays erased (Esc)</value></data>
+  <data name="Ribbon_RemoveHoles" xml:space="preserve"><value>Punch holes</value></data>
+  <data name="Menu_RemoveHoles" xml:space="preserve"><value>Remove punc_h holes</value></data>
+  <data name="Tip_RemoveHoles" xml:space="preserve"><value>Fill the holes of a hole punch along the edges, so filed papers look like fresh ones. Works on the selected pages; finds round holes 4–10 mm across near the edge. Undo brings them back.</value></data>
+  <data name="Busy_RemovingHoles" xml:space="preserve"><value>Looking for punch holes …</value></data>
+  <data name="Busy_RemovingHolesPage" xml:space="preserve"><value>Looking for punch holes – page {0} of {1} …</value></data>
+  <data name="Msg_HolesRemoved_Title" xml:space="preserve"><value>Punch holes removed</value></data>
+  <data name="Msg_HolesRemoved_One" xml:space="preserve"><value>1 hole was filled.</value></data>
+  <data name="Msg_HolesRemoved_Many" xml:space="preserve"><value>{0} holes were filled.</value></data>
+  <data name="Msg_NoHoles_Title" xml:space="preserve"><value>No punch holes found</value></data>
+  <data name="Msg_NoHoles" xml:space="preserve"><value>No round holes were found near the edges. Holes scanned against a white lid can be too faint; use Erase for those.</value></data>
+  <data name="Menu_GlobalShortcut" xml:space="preserve"><value>Ctrl+Alt+S scans to folder from any program</value></data>
+  <data name="Menu_GlobalShortcut_Tooltip" xml:space="preserve"><value>Press Ctrl+Alt+S anywhere in Windows, also with ScanTalon minimized, to scan straight to the save folder. The taskbar button shows the progress and flashes when it is done.</value></data>
+  <data name="Msg_ShortcutTaken_Title" xml:space="preserve"><value>Ctrl+Alt+S is taken</value></data>
+  <data name="Msg_ShortcutTaken" xml:space="preserve"><value>Another program already uses Ctrl+Alt+S, so ScanTalon cannot use it. Close that program or change its shortcut, then turn the option on again.</value></data>
+  <data name="Msg_ShortcutNotNow_Title" xml:space="preserve"><value>Cannot scan now</value></data>
+  <data name="Msg_ShortcutBusy" xml:space="preserve"><value>ScanTalon is busy with something else; try Ctrl+Alt+S again when it is done.</value></data>
+  <data name="Msg_ShortcutNoScanner" xml:space="preserve"><value>No scanner is ready. Choose one in ScanTalon first.</value></data>
 </root>

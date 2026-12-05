@@ -23,7 +23,7 @@ public class CropTests
     [InlineData(270)]
     public void The_marked_area_is_the_same_part_of_the_stored_image_at_every_rotation(int rotation)
     {
-        var marked = new CropArea(0.1, 0.2, 0.3, 0.5);
+        var marked = new PageArea(0.1, 0.2, 0.3, 0.5);
         var image = marked.InImage(rotation);
 
         // The stored area's corners, turned as the page is shown, must span exactly the marked area.
@@ -45,7 +45,7 @@ public class CropTests
     [InlineData(0.8, 0.1, 0.5, 0.5, false)]  // over the right edge
     [InlineData(-0.1, 0.1, 0.5, 0.5, false)]
     public void Only_an_area_on_the_page_and_larger_than_a_dot_is_valid(double left, double top, double width, double height, bool valid) =>
-        Assert.Equal(valid, new CropArea(left, top, width, height).IsValid);
+        Assert.Equal(valid, new PageArea(left, top, width, height).IsValid);
 
     [Fact]
     public void The_cut_copies_the_marked_pixels_unchanged()
@@ -54,7 +54,7 @@ public class CropTests
         var bgra = new byte[4 * 2 * 4];
         for (var i = 0; i < 8; i++) bgra[i * 4] = bgra[i * 4 + 1] = bgra[i * 4 + 2] = (byte)(i * 10);
 
-        var (pixels, width, height) = ImageCropper.Crop(bgra, 4, 2, new CropArea(0.5, 0, 0.5, 1));
+        var (pixels, width, height) = ImageCropper.Crop(bgra, 4, 2, new PageArea(0.5, 0, 0.5, 1));
 
         Assert.Equal((2, 2), (width, height));
         Assert.Equal(new byte[] { 20, 30, 60, 70 }, Enumerable.Range(0, 4).Select(i => pixels[i * 4]).ToArray());
@@ -78,7 +78,7 @@ public class CropTests
         try
         {
             await WindowsImageCodec.SaveJpegAsync(new WindowsImageCodec.Bgra(bgra, 200, 100), 300, source, CancellationToken.None);
-            var marked = new CropArea(0, 0, 1, 0.5);
+            var marked = new PageArea(0, 0, 1, 0.5);
 
             await new WindowsPageImageProcessor().CropAsync(source, target, marked.InImage(90), 300, CancellationToken.None);
 
@@ -97,7 +97,7 @@ public class CropTests
     public void The_cut_is_never_empty_and_never_leaves_the_image()
     {
         var bgra = new byte[10 * 10 * 4];
-        var (_, width, height) = ImageCropper.Crop(bgra, 10, 10, new CropArea(0.99, 0.99, 0.02, 0.02));
+        var (_, width, height) = ImageCropper.Crop(bgra, 10, 10, new PageArea(0.99, 0.99, 0.02, 0.02));
         Assert.Equal((1, 1), (width, height));
     }
 }

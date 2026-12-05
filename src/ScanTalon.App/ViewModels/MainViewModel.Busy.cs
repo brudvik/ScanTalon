@@ -29,7 +29,8 @@ public sealed partial class MainViewModel
         nameof(ConnectManualCommand), nameof(StraightenPageCommand), nameof(CancelDuplexCommand), nameof(ImportCommand), nameof(CropPhotosCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(TurnPagesUprightCommand),
         nameof(AppendToPdfCommand), nameof(WhitenPaperCommand), nameof(BlackAndWhiteCommand), nameof(SaveSelectedCommand),
         nameof(CopyTextCommand), nameof(SaveTextCommand), nameof(EmailCommand), nameof(PrintCommand),
-        nameof(StartCropCommand), nameof(ApplyCropCommand), nameof(ScanToFolderCommand))]
+        nameof(StartCropCommand), nameof(StartEraseCommand), nameof(ApplyMarkingCommand), nameof(ScanToFolderCommand),
+        nameof(RemovePunchHolesCommand))]
     public partial bool IsBusy { get; set; }
 
     /// <summary>What is going on, e.g. "Scanning – 3 pages so far …".</summary>

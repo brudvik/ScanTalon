@@ -59,10 +59,27 @@ internal sealed class WindowsPageImageProcessor : IPageImageProcessor
 
     /// <inheritdoc />
     /// <remarks>The edges are rounded to whole pixels, so the cut is a plain copy without resampling.</remarks>
-    public async Task CropAsync(string sourcePath, string targetPath, CropArea area, int resolution, CancellationToken cancellationToken)
+    public async Task CropAsync(string sourcePath, string targetPath, PageArea area, int resolution, CancellationToken cancellationToken)
     {
         var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
         var cut = await Task.Run(() => ImageCropper.Crop(image.Pixels, image.Width, image.Height, area), cancellationToken);
         await WindowsImageCodec.SaveJpegAsync(new WindowsImageCodec.Bgra(cut.Pixels, cut.Width, cut.Height), resolution, targetPath, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task EraseAsync(string sourcePath, string targetPath, PageArea area, int resolution, CancellationToken cancellationToken)
+    {
+        var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
+        await Task.Run(() => ImageEraser.Erase(image.Pixels, image.Width, image.Height, area), cancellationToken);
+        await WindowsImageCodec.SaveJpegAsync(image, resolution, targetPath, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> RemovePunchHolesAsync(string sourcePath, string targetPath, int resolution, CancellationToken cancellationToken)
+    {
+        var image = await WindowsImageCodec.LoadBgraAsync(sourcePath, maxWidth: null, cancellationToken);
+        var holes = await Task.Run(() => PunchHoles.Remove(image.Pixels, image.Width, image.Height, resolution), cancellationToken);
+        if (holes > 0) await WindowsImageCodec.SaveJpegAsync(image, resolution, targetPath, cancellationToken);
+        return holes;
     }
 }

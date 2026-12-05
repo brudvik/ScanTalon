@@ -41,7 +41,7 @@ public sealed partial class MainViewModel
     public partial bool ShowPreview { get; set; } = true;
 
     /// <summary>True when the middle shows a scanned page (and not the crop marker on it).</summary>
-    public bool ShowPage => !ShowPreview && SelectedPage is not null && !IsCropping;
+    public bool ShowPage => !ShowPreview && SelectedPage is not null && !IsMarking;
 
     private static double ToMillimeters(double units) => units / ScanRegion.UnitsPerInch * 25.4;
 
@@ -73,7 +73,7 @@ public sealed partial class MainViewModel
     /// <summary>Going back to the preview leaves the crop marker: it belongs to the page.</summary>
     partial void OnShowPreviewChanged(bool value)
     {
-        if (value) IsCropping = false;
+        if (value) IsMarking = false;
     }
 
     /// <summary>

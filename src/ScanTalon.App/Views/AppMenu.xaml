@@ -72,6 +72,8 @@
             <Separator />
             <MenuItem Header="{loc:Tr Menu_CopyText}" Icon="{ui:SymbolIcon Copy24}" InputGestureText="Ctrl+Shift+C"
                       Command="{Binding CopyTextCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Find}" Icon="{ui:SymbolIcon Search24}" InputGestureText="Ctrl+F" Command="{Binding OpenSearchCommand}" />
+            <MenuItem Header="{loc:Tr Menu_FindNext}" InputGestureText="F3" Command="{Binding FindNextCommand}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_RotateLeft}" Icon="{ui:SymbolIcon ArrowRotateCounterclockwise24}"
                       InputGestureText="Shift+R" Command="{Binding RotateLeftCommand}" />
@@ -80,6 +82,8 @@
             <MenuItem Header="{loc:Tr Menu_RotateAll}" Icon="{ui:SymbolIcon ArrowRepeatAll24}" Command="{Binding RotateAllCommand}" />
             <MenuItem Header="{loc:Tr Menu_Straighten}" Icon="{ui:SymbolIcon Wand24}" Command="{Binding StraightenPageCommand}" />
             <MenuItem Header="{loc:Tr Menu_Crop}" Icon="{ui:SymbolIcon Crop24}" Command="{Binding StartCropCommand}" />
+            <MenuItem Header="{loc:Tr Menu_Erase}" Icon="{ui:SymbolIcon Eraser24}" Command="{Binding StartEraseCommand}" />
+            <MenuItem Header="{loc:Tr Menu_RemoveHoles}" Icon="{ui:SymbolIcon RecordStop24}" Command="{Binding RemovePunchHolesCommand}" />
             <MenuItem Header="{loc:Tr Menu_CropPhotos}" Icon="{ui:SymbolIcon ImageMultiple24}" Command="{Binding CropPhotosCommand}" />
             <MenuItem Header="{loc:Tr Menu_TurnUpright}" Icon="{ui:SymbolIcon TextDirectionRotate90Right24}" Command="{Binding TurnPagesUprightCommand}" />
             <MenuItem Header="{loc:Tr Menu_WhitenPaper}" Icon="{ui:SymbolIcon PaintBrush24}" Command="{Binding WhitenPaperCommand}" />
@@ -101,6 +105,8 @@
             <MenuItem Header="{loc:Tr Menu_ScanNow}" Icon="{ui:SymbolIcon Scan24}" InputGestureText="F5"
                       Command="{Binding ScanCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanToFolder}" Icon="{ui:SymbolIcon FolderArrowRight24}" Command="{Binding ScanToFolderCommand}" />
+            <MenuItem Header="{loc:Tr Menu_GlobalShortcut}" IsCheckable="True" IsChecked="{Binding UseGlobalShortcut}"
+                      ToolTip="{loc:Tr Menu_GlobalShortcut_Tooltip}" />
             <Separator />
             <MenuItem Header="{loc:Tr Menu_ScanFronts}" Icon="{ui:SymbolIcon DocumentOnePage24}" Command="{Binding ScanFrontsCommand}" />
             <MenuItem Header="{loc:Tr Menu_ScanBacks}" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding ScanBacksCommand}" />

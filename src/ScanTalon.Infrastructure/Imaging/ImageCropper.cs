@@ -15,7 +15,7 @@ internal static class ImageCropper
     /// <param name="height">Height in pixels.</param>
     /// <param name="area">The part to keep, in fractions of the image; clamped to the image, and at least one pixel.</param>
     /// <returns>The pixels of the part and its size.</returns>
-    public static (byte[] Pixels, int Width, int Height) Crop(byte[] bgra, int width, int height, CropArea area)
+    public static (byte[] Pixels, int Width, int Height) Crop(byte[] bgra, int width, int height, PageArea area)
     {
         var x0 = Math.Clamp((int)Math.Round(area.Left * width), 0, width - 1);
         var y0 = Math.Clamp((int)Math.Round(area.Top * height), 0, height - 1);

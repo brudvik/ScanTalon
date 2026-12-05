@@ -1,7 +1,8 @@
 namespace ScanTalon.Domain.Documents;
 
 /// <summary>
-/// The part of a page to keep when it is cropped, in fractions (0–1) of the page's width and height.
+/// A part of a page that the user marked, in fractions (0–1) of the page's width and height: the part
+/// to keep when cropping, or the part to wipe clean when erasing.
 /// </summary>
 /// <param name="Left">Distance of the left edge from the left side of the page.</param>
 /// <param name="Top">Distance of the top edge from the top of the page.</param>
@@ -12,12 +13,12 @@ namespace ScanTalon.Domain.Documents;
 /// the resolution it was scanned at. The user marks the area on the page as shown, that is turned by
 /// the page's rotation; <see cref="InImage"/> turns it back into the stored image's own orientation.
 /// </remarks>
-public sealed record CropArea(double Left, double Top, double Width, double Height)
+public sealed record PageArea(double Left, double Top, double Width, double Height)
 {
-    /// <summary>Smallest side worth keeping: 2 % of the page, so a click without a drag crops nothing away by mistake.</summary>
+    /// <summary>Smallest side of a marking: 2 % of the page, so a click without a drag changes nothing by mistake.</summary>
     public const double MinimumSide = 0.02;
 
-    /// <summary>True when the area lies on the page and is large enough to keep (see <see cref="MinimumSide"/>).</summary>
+    /// <summary>True when the area lies on the page and is large enough (see <see cref="MinimumSide"/>).</summary>
     public bool IsValid =>
         Width >= MinimumSide && Height >= MinimumSide &&
         Left >= 0 && Top >= 0 && Left + Width <= 1 + 1e-9 && Top + Height <= 1 + 1e-9;
@@ -34,11 +35,11 @@ public sealed record CropArea(double Left, double Top, double Width, double Heig
     /// Turning an image clockwise by 90° moves its point (x, y) to (1 − y, x) on screen; this undoes that
     /// for each quarter turn. Width and height swap for 90 and 270.
     /// </remarks>
-    public CropArea InImage(int rotation) => (((rotation % 360) + 360) % 360) switch
+    public PageArea InImage(int rotation) => (((rotation % 360) + 360) % 360) switch
     {
-        90 => new CropArea(Top, 1 - Left - Width, Height, Width),
-        180 => new CropArea(1 - Left - Width, 1 - Top - Height, Width, Height),
-        270 => new CropArea(1 - Top - Height, Left, Height, Width),
+        90 => new PageArea(Top, 1 - Left - Width, Height, Width),
+        180 => new PageArea(1 - Left - Width, 1 - Top - Height, Width, Height),
+        270 => new PageArea(1 - Top - Height, Left, Height, Width),
         _ => this
     };
 }

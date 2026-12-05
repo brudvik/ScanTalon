@@ -18,6 +18,9 @@ public partial class MainWindow : FluentWindow
     private readonly IDialogService _dialogs;
     private readonly ThemeService _themes;
 
+    /// <summary>Ctrl+Alt+S from any program, when the user turned it on.</summary>
+    private readonly GlobalShortcut _shortcut;
+
     /// <summary>Set once the user agreed to close with unsaved pages, so the second close goes through.</summary>
     private bool _closeConfirmed;
 
@@ -36,6 +39,25 @@ public partial class MainWindow : FluentWindow
         // After the first frame is on screen, not on Loaded: the window is still hidden then, and the
         // "restore unsaved pages" question would appear on its own, with no app behind it.
         ContentRendered += async (_, _) => await _viewModel.InitializeAsync();
+
+        _shortcut = new GlobalShortcut(OnShortcutPressed);
+        ContentRendered += (_, _) => UpdateShortcut();
+        viewModel.GlobalShortcutChanged += (_, _) => UpdateShortcut();
+        Closed += (_, _) => _shortcut.Dispose();
+    }
+
+    /// <summary>Takes or gives back Ctrl+Alt+S as the option says; reports when another program has it.</summary>
+    private void UpdateShortcut()
+    {
+        if (!_viewModel.UseGlobalShortcut) _shortcut.Unregister();
+        else if (!_shortcut.Register(this)) _viewModel.OnGlobalShortcutTaken();
+    }
+
+    /// <summary>Scans to the folder, then flashes the taskbar button if the user is working in another program.</summary>
+    private async void OnShortcutPressed()
+    {
+        await _viewModel.ScanToFolderFromShortcutAsync();
+        GlobalShortcut.DrawAttention(this);
     }
 
     /// <summary>Shows the copy cursor when files are dragged over the window, so it is clear they can be dropped.</summary>

@@ -1,6 +1,6 @@
 <!--
   The ribbon under the menu bar: the everyday commands as large, labelled buttons in four groups
-  (Scan, Page, Document, View). The rarer ones are small buttons stacked three high. The look is in
+  (Scan, Page, Document, View: search). The rarer ones are small buttons stacked three high. The look is in
   Themes/Ribbon.xaml. Data context: MainViewModel (inherited from the window).
 -->
 <UserControl
@@ -79,6 +79,12 @@
                         <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="Crop24" Label="{loc:Tr Ribbon_Crop}"
                                                    ToolTip="{loc:Tr Tip_Crop}" Command="{Binding StartCropCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="Eraser24" Label="{loc:Tr Ribbon_Erase}"
+                                                   ToolTip="{loc:Tr Tip_Erase}" Command="{Binding StartEraseCommand}" />
+                            <controls:RibbonButton Size="Small" Symbol="RecordStop24" Label="{loc:Tr Ribbon_RemoveHoles}"
+                                                   ToolTip="{loc:Tr Tip_RemoveHoles}" Command="{Binding RemovePunchHolesCommand}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource RibbonStack}">
                             <controls:RibbonButton Size="Small" Symbol="PaintBrush24" Label="{loc:Tr Ribbon_WhitenPaper}"
                                                    ToolTip="{loc:Tr Tip_WhitenPaper}" Command="{Binding WhitenPaperCommand}" />
                             <controls:RibbonButton Size="Small" Symbol="CircleHalfFill24" Label="{loc:Tr Ribbon_BlackAndWhite}"
@@ -115,8 +121,9 @@
 
                 <!-- View -->
                 <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{loc:Tr Ribbon_GroupView}" BorderThickness="0">
-                    <controls:RibbonButton Symbol="ImageSearch24" Label="{loc:Tr Ribbon_BackToPreview}"
-                                           ToolTip="{loc:Tr Tip_BackToPreview}" Command="{Binding BackToPreviewCommand}" />
+                    <!-- "Back to preview" is in the View menu: rarely needed, and the ribbon should fit the default window width -->
+                    <controls:RibbonButton Symbol="Search24" Label="{loc:Tr Ribbon_Search}"
+                                           ToolTip="{loc:Tr Tip_Search}" Command="{Binding OpenSearchCommand}" />
                 </HeaderedContentControl>
             </StackPanel>
         </ScrollViewer>

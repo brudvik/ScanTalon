@@ -1,4 +1,5 @@
 using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ScanTalon.App.Resources;
 using ScanTalon.Application.Documents.Commands;
@@ -8,9 +9,40 @@ using ScanTalon.Application.Scanning.Commands;
 namespace ScanTalon.App.ViewModels;
 
 // "Scan to folder": scan, name and save in one go, without any question, for stacks of mail and
-// receipts that all go to the same folder.
+// receipts that all go to the same folder; also from any program with Ctrl+Alt+S.
 public sealed partial class MainViewModel
 {
+    /// <summary>
+    /// Ctrl+Alt+S starts "Scan to folder" from any program, also with the window minimized. The window
+    /// takes and gives back the combination when this changes (see <see cref="GlobalShortcutChanged"/>).
+    /// </summary>
+    [ObservableProperty]
+    public partial bool UseGlobalShortcut { get; set; }
+
+    /// <summary>Raised when <see cref="UseGlobalShortcut"/> changes, so the window can register or release the combination.</summary>
+    public event EventHandler? GlobalShortcutChanged;
+
+    partial void OnUseGlobalShortcutChanged(bool value)
+    {
+        _settings.GlobalShortcut = value;
+        GlobalShortcutChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Another program owns the combination: turn the option off again and say so.</summary>
+    public void OnGlobalShortcutTaken()
+    {
+        UseGlobalShortcut = false;
+        ShowWarning(() => Strings.Msg_ShortcutTaken_Title, () => Strings.Msg_ShortcutTaken);
+    }
+
+    /// <summary>The global shortcut was pressed: scan to the folder if a scan can start now, otherwise say why not.</summary>
+    /// <returns>A task that ends when the scan and save are done.</returns>
+    public async Task ScanToFolderFromShortcutAsync()
+    {
+        if (ScanToFolderCommand.CanExecute(null)) await ScanToFolderCommand.ExecuteAsync(null);
+        else ShowWarning(() => Strings.Msg_ShortcutNotNow_Title, () => IsBusy ? Strings.Msg_ShortcutBusy : Strings.Msg_ShortcutNoScanner);
+    }
+
     /// <summary>
     /// Scans with the settings on the left and saves the new pages straight into the save folder, named
     /// by the file name pattern, in the chosen format and split as chosen.

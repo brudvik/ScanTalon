@@ -25,6 +25,11 @@
     WindowCornerPreference="Round"
     AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop">
 
+    <!-- Progress on the taskbar button, so a scan started with Ctrl+Alt+S from another program can be followed -->
+    <ui:FluentWindow.TaskbarItemInfo>
+        <TaskbarItemInfo ProgressState="{Binding IsBusy, Converter={StaticResource BusyToTaskbarProgress}}" />
+    </ui:FluentWindow.TaskbarItemInfo>
+
     <ui:FluentWindow.InputBindings>
         <KeyBinding Key="F5" Command="{Binding ScanCommand}" />
         <KeyBinding Key="F6" Command="{Binding PreviewCommand}" />
@@ -38,7 +43,10 @@
         <KeyBinding Key="C" Modifiers="Control+Shift" Command="{Binding CopyTextCommand}" />
         <KeyBinding Key="P" Modifiers="Control" Command="{Binding PrintCommand}" />
         <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
-        <KeyBinding Key="Enter" Command="{Binding ApplyCropCommand}" />
+        <KeyBinding Key="Enter" Command="{Binding ApplyMarkingCommand}" />
+        <KeyBinding Key="F" Modifiers="Control" Command="{Binding OpenSearchCommand}" />
+        <KeyBinding Key="F3" Command="{Binding FindNextCommand}" />
+        <KeyBinding Key="F3" Modifiers="Shift" Command="{Binding FindPreviousCommand}" />
     </ui:FluentWindow.InputBindings>
 
     <Grid>

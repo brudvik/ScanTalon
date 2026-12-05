@@ -83,6 +83,7 @@ public sealed partial class MainViewModel
         TurnPagesUprightCommand.NotifyCanExecuteChanged();
         CopyTextCommand.NotifyCanExecuteChanged();
         SaveTextCommand.NotifyCanExecuteChanged();
+        OpenSearchCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>The post-processing to apply to the next scan.</summary>

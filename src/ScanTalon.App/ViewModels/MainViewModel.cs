@@ -98,6 +98,7 @@ public sealed partial class MainViewModel : ObservableObject,
         SearchablePdf = _settings.SearchablePdf;
         TurnUpright = _settings.TurnUpright;
         PdfAuthor = _settings.PdfAuthor;
+        UseGlobalShortcut = _settings.GlobalShortcut;
         LoadOutputSettings();
         LoadNamingSettings();
         LoadSplitSettings();

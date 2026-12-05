@@ -85,6 +85,9 @@ public sealed class AppSettings
     /// <summary>The folder for saving without asking; null is the Documents folder.</summary>
     public string? AutoSaveFolder { get; set; }
 
+    /// <summary>Ctrl+Alt+S starts "Scan to folder" from any program. Off by default: it takes a combination other programs may want.</summary>
+    public bool GlobalShortcut { get; set; }
+
     /// <summary>The folder the last document was saved in.</summary>
     public string? SaveFolder { get; set; }
 

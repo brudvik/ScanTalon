@@ -1,6 +1,6 @@
 <!--
   Center of the main window. Shows one of: the empty state, the preview of the glass (where an area
-  is marked), the selected page, or the selected page with the crop marker. Operations that replace the view (preview, saving) dim it with
+  is marked), the selected page, or the selected page with the marker for cropping or erasing. Operations that replace the view (preview, saving) dim it with
   an overlay; while scanning, the pages stay visible as they arrive and progress is in the status bar.
   Data context: MainViewModel (inherited from the window).
 -->
@@ -80,20 +80,24 @@
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" />
                 </Border.Effect>
-                <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
-                    <Image.LayoutTransform>
-                        <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
-                    </Image.LayoutTransform>
-                </Image>
+                <!-- The search hits lie over the image in the same cell, so they share its size -->
+                <Grid>
+                    <Image Source="{Binding SelectedPage.Large}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.LayoutTransform>
+                            <RotateTransform Angle="{Binding SelectedPage.Rotation}" />
+                        </Image.LayoutTransform>
+                    </Image>
+                    <controls:HighlightLayer Boxes="{Binding SelectedPage.Highlights}" Current="{Binding SelectedPage.CurrentHighlight}" />
+                </Grid>
             </Border>
 
-            <!-- Crop: the selected page as shown (turned by its rotation) with the marker for the part to keep -->
-            <Grid Margin="16" Visibility="{Binding IsCropping, Converter={StaticResource BoolToVisibility}}">
+            <!-- Marking: the selected page as shown (turned by its rotation) with the marker, to crop or to erase -->
+            <Grid Margin="16" Visibility="{Binding IsMarking, Converter={StaticResource BoolToVisibility}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <controls:CropSelector Selection="{Binding CropMarking}">
+                <controls:CropSelector Selection="{Binding Marking}">
                     <controls:CropSelector.Source>
                         <MultiBinding Converter="{StaticResource RotatedImage}">
                             <Binding Path="SelectedPage.Large" />
@@ -102,14 +106,66 @@
                     </controls:CropSelector.Source>
                 </controls:CropSelector>
                 <DockPanel Grid.Row="1" Margin="0,12,0,0">
-                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Secondary" Icon="{ui:SymbolIcon Dismiss24}"
-                               Content="{loc:Tr Crop_Cancel}" ToolTip="{loc:Tr Crop_Cancel_Tooltip}" Command="{Binding CancelCropCommand}" />
-                    <ui:Button DockPanel.Dock="Right" Appearance="Primary" Icon="{ui:SymbolIcon Crop24}"
-                               Content="{loc:Tr Crop_Apply}" ToolTip="{loc:Tr Crop_Apply_Tooltip}" Command="{Binding ApplyCropCommand}" />
+                    <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Secondary"
+                               Content="{Binding MarkingEndText}" ToolTip="{Binding MarkingEndTooltip}" Command="{Binding EndMarkingCommand}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Icon" Value="{ui:SymbolIcon Dismiss24}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsErasing}" Value="True">
+                                        <Setter Property="Icon" Value="{ui:SymbolIcon Checkmark24}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+                    <ui:Button DockPanel.Dock="Right" Appearance="Primary"
+                               Content="{Binding MarkingApplyText}" ToolTip="{Binding MarkingApplyTooltip}" Command="{Binding ApplyMarkingCommand}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Icon" Value="{ui:SymbolIcon Crop24}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsErasing}" Value="True">
+                                        <Setter Property="Icon" Value="{ui:SymbolIcon Eraser24}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
                     <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                               Text="{loc:Tr Crop_Hint}" />
+                               Text="{Binding MarkingHint}" />
                 </DockPanel>
             </Grid>
+
+            <!-- Search bar (Ctrl+F), top right over the page: Enter finds the next hit, Shift+Enter the previous, Esc closes -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Padding="8,6" CornerRadius="8"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                    Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVisibility}}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3" />
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <ui:TextBox x:Name="SearchBox" Width="240" PlaceholderText="{loc:Tr Search_Placeholder}"
+                                AutomationProperties.Name="{loc:Tr Search_Placeholder}"
+                                Icon="{ui:SymbolIcon Search24}" ToolTip="{loc:Tr Search_Tooltip}"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                        <ui:TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding FindNextCommand}" />
+                            <KeyBinding Key="Enter" Modifiers="Shift" Command="{Binding FindPreviousCommand}" />
+                            <KeyBinding Key="Escape" Command="{Binding CloseSearchCommand}" />
+                        </ui:TextBox.InputBindings>
+                    </ui:TextBox>
+                    <TextBlock Margin="10,0" MinWidth="70" VerticalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SearchStatus}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon ChevronUp24}" ToolTip="{loc:Tr Search_Previous_Tooltip}" AutomationProperties.Name="{loc:Tr Search_Previous_Tooltip}"
+                               Command="{Binding FindPreviousCommand}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon ChevronDown24}" ToolTip="{loc:Tr Search_Next_Tooltip}" AutomationProperties.Name="{loc:Tr Search_Next_Tooltip}"
+                               Command="{Binding FindNextCommand}" />
+                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss24}" ToolTip="{loc:Tr Search_Close_Tooltip}" AutomationProperties.Name="{loc:Tr Search_Close_Tooltip}"
+                               Command="{Binding CloseSearchCommand}" />
+                </StackPanel>
+            </Border>
 
             <!-- Busy overlay for things that replace the view (preview, saving) -->
             <Border CornerRadius="8" Background="#99000000"

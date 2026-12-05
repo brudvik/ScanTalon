@@ -129,7 +129,26 @@ public interface IPageImageProcessor
     /// <param name="area">The part to keep, in fractions of the image as stored (not as shown).</param>
     /// <param name="resolution">Dots per inch, recorded in the new file so the cropped page keeps its physical size.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
-    Task CropAsync(string sourcePath, string targetPath, ScanTalon.Domain.Documents.CropArea area, int resolution, CancellationToken cancellationToken);
+    Task CropAsync(string sourcePath, string targetPath, ScanTalon.Domain.Documents.PageArea area, int resolution, CancellationToken cancellationToken);
+
+    /// <summary>Writes a copy of the image with an area wiped clean in the colour of the paper around it.</summary>
+    /// <param name="sourcePath">The image; left untouched.</param>
+    /// <param name="targetPath">Where to write the new JPEG.</param>
+    /// <param name="area">The part to wipe, in fractions of the image as stored (not as shown).</param>
+    /// <param name="resolution">Dots per inch, recorded in the new file.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    Task EraseAsync(string sourcePath, string targetPath, ScanTalon.Domain.Documents.PageArea area, int resolution, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Finds punched filing holes along the edges of the image and fills them in the colour of the paper;
+    /// writes the result to <paramref name="targetPath"/> only when holes were found.
+    /// </summary>
+    /// <param name="sourcePath">The image; left untouched.</param>
+    /// <param name="targetPath">Where to write the new JPEG when holes were found.</param>
+    /// <param name="resolution">Dots per inch: tells how large a hole is in pixels.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>The number of holes filled; 0 leaves no file behind.</returns>
+    Task<int> RemovePunchHolesAsync(string sourcePath, string targetPath, int resolution, CancellationToken cancellationToken);
 }
 
 /// <summary>A recognized word. Coordinates are pixels in the page as shown (after the page's rotation).</summary>

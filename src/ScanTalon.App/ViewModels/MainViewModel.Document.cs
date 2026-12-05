@@ -98,7 +98,11 @@ public sealed partial class MainViewModel
         // also when the PDF is not to be searchable; it is cached, so a searchable PDF reuses it.
         var naming = FileNameTemplate.NeedsText(FileNamePattern) && HasOcr ? SelectedOcrLanguage?.Tag : null;
 
-        // Changes that arrive while the file is written are not in it, so remember where it started.
+        // Changes that arrive while the file is written are not in it, so remember where it started. The
+        // change messages of what came just before (the pages of "Scan to folder") are queued on the
+        // dispatcher and may not have been counted yet: let them in first, or the saved pages would count
+        // as unsaved.
+        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
         var snapshot = _changes;
         var plan = await _mediator.Send(new PlanSaveQuery(FileNamePattern, Strings.Save_FallbackTitle, naming, SelectedProfileName, split, only), ct);
         if (plan.Parts.Count == 0) return false;
@@ -211,6 +215,7 @@ public sealed partial class MainViewModel
             ExportStage.FindingSeparators => Strings.Busy_FindingSeparators,
             ExportStage.TurningUpright => Strings.Busy_TurningUprightPage,
             ExportStage.Cleaning => Strings.Busy_CleaningPage,
+            ExportStage.RemovingHoles => Strings.Busy_RemovingHolesPage,
             _ => Strings.Busy_ReadingTextPage
         };
         SetBusyText(() => Text.Format(text, message.Page, message.PageCount));

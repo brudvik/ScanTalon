@@ -87,6 +87,17 @@ public sealed partial class PageViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 
+    /// <summary>
+    /// Words found by the search on this page, in fractions (0–1) of the page as shown; empty when there
+    /// are none. Drawn over the large image (see HighlightLayer).
+    /// </summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<System.Windows.Rect> Highlights { get; set; } = [];
+
+    /// <summary>The words of the hit the search is at, when it is on this page; drawn stronger than the others.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<System.Windows.Rect> CurrentHighlight { get; set; } = [];
+
     partial void OnThumbnailChanged(BitmapImage? value) => OnPropertyChanged(nameof(Large));
 
     /// <summary>Loads the thumbnail; a load for an image that was replaced meanwhile is dropped.</summary>

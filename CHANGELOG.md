@@ -33,6 +33,10 @@ and the project uses [semantic versioning](https://semver.org/).
 - **Save without asking:** Save (`Ctrl+S`) can put the file straight into a chosen folder with the suggested name, numbered "(2)" when the name is taken. "Save as …" still asks.
 - **Crop a page:** Page → Crop (also in the Edit menu and the page list's right-click menu) shows the page with a marker; drag over the part to keep and press Crop or Enter (Esc leaves it). Works on rotated pages too, keeps every pixel of the kept part, and can be undone.
 - **Scan to folder:** one button that scans, names and saves without questions. The new pages go straight into the save folder (now always shown in the Save card) with the file name pattern, format and splitting chosen. When everything in the list is saved already, the list is cleared first, so it shows just the new batch; unsaved pages are kept and left out of the file.
+- **Search the document:** Ctrl+F (Edit → Find, or "Search" in the ribbon) opens a search bar over the page. Every hit is marked on its page, the current one more strongly; Enter or F3 goes to the next hit and Shift+Enter or Shift+F3 to the previous. Words are found with Windows' text recognition, so it works on scanned pages before they are saved; the first search reads every page, and the text is kept for the next one.
+- **Eraser:** Page → Erase marks part of a page, such as a stamp, a finger or a note in the margin, and wipes it in the colour of the paper around it. Mark and erase as many parts as needed, then press Done. Each erase can be undone.
+- **Remove punch holes:** Page → Punch holes fills the round holes of a hole punch along the edges of the selected pages in the colour of the paper. Text, logos and dots in the margin are left alone.
+- **Global shortcut:** with Scan → "Ctrl+Alt+S scans to folder from any program" on, Ctrl+Alt+S runs "Scan to folder" from any program, also when ScanTalon is minimised. The taskbar button flashes when it is done, and shows progress while anything runs.
 - Scanners that report their resolutions as a range instead of a list now offer the usual steps inside the range (75–1200 dpi), instead of only 75, 150 and 300 dpi.
 
 ### Changed
@@ -40,10 +44,12 @@ and the project uses [semantic versioning](https://semver.org/).
 - "Save PDF" is now "Save", and saves in the chosen format. "Open PDF" opens the file saved last, whatever its format.
 - Pages edited while a scan runs are now undone together with the scan, in one step. Before, undo restored the list as it was at the edit, which also dropped the pages scanned after it.
 - "Cut out photos" has its own icon, so it is not confused with the new "Crop".
+- "Back to preview" is no longer in the ribbon, which now fits the window; it is still in the View menu.
 
 ### Fixed
 
 - "Quit without saving" did not close the window; it took a second try.
+- After "Scan to folder", the saved pages could still count as unsaved, so quitting or "New" asked about them.
 - The question before quitting or starting anew said "1 page that are not saved as PDF". It now says the document has changes that are not saved, whatever the format.
 
 ## [0.2.0] - 2026-12-05

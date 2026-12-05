@@ -61,6 +61,8 @@ public sealed class CropSelector : Grid
     /// <summary>Builds the visual tree and hooks up the mouse.</summary>
     public CropSelector()
     {
+        // The page is drawn much smaller than its pixels; smooth scaling keeps small text readable.
+        RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
         _canvas.Children.Add(_shade);
         _canvas.Children.Add(_frame);
         _surface.Children.Add(_image);

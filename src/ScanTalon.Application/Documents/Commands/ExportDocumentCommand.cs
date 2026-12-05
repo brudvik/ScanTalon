@@ -53,7 +53,10 @@ public enum ExportStage
     TurningUpright,
 
     /// <summary>Cleaning up a page (see <see cref="CleanPagesCommand"/>).</summary>
-    Cleaning
+    Cleaning,
+
+    /// <summary>Looking for punched holes on a page (see <see cref="RemovePunchHolesCommand"/>).</summary>
+    RemovingHoles
 }
 
 /// <summary>Published per page while a save does slow work (text recognition, looking for separator sheets).</summary>

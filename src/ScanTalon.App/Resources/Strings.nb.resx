@@ -199,7 +199,6 @@
   <data name="Ribbon_MoveDown" xml:space="preserve"><value>Flytt ned</value></data>
   <data name="Ribbon_Delete" xml:space="preserve"><value>Slett</value></data>
   <data name="Ribbon_SavePdf" xml:space="preserve"><value>Lagre</value></data>
-  <data name="Ribbon_BackToPreview" xml:space="preserve"><value>Til forhåndsvisning</value></data>
   <data name="Ribbon_New" xml:space="preserve"><value>Nytt</value></data>
   <data name="Tip_Preview" xml:space="preserve"><value>Skann glassplaten raskt i lav oppløsning, så du kan markere et område (F6)</value></data>
   <data name="Tip_Scan" xml:space="preserve"><value>Skann med innstillingene til venstre (F5)</value></data>
@@ -211,7 +210,6 @@
   <data name="Tip_New" xml:space="preserve"><value>Start et nytt, tomt dokument (Ctrl+N)</value></data>
   <data name="Tip_OpenPdf" xml:space="preserve"><value>Åpne filen du lagret sist</value></data>
   <data name="Tip_ShowInFolder" xml:space="preserve"><value>Vis filen du lagret sist i Filutforsker</value></data>
-  <data name="Tip_BackToPreview" xml:space="preserve"><value>Vis forhåndsvisningen av glassplaten igjen</value></data>
   <data name="Status_PageOf" xml:space="preserve"><value>Side {0} av {1}</value></data>
   <data name="Status_TwoSided" xml:space="preserve"><value>tosidig</value></data>
   <data name="About_Title" xml:space="preserve"><value>Om ScanTalon</value></data>
@@ -387,10 +385,48 @@
   <data name="Crop_Apply_Tooltip" xml:space="preserve"><value>Behold bare den markerte delen av siden (Enter)</value></data>
   <data name="Crop_Cancel" xml:space="preserve"><value>Avbryt</value></data>
   <data name="Crop_Cancel_Tooltip" xml:space="preserve"><value>La siden være som den er (Esc)</value></data>
-  <data name="Error_CropAreaInvalid" xml:space="preserve"><value>Marker først delen av siden du vil beholde; den må være litt større enn en prikk.</value></data>
+  <data name="Error_PageAreaInvalid" xml:space="preserve"><value>Marker først en del av siden, litt større enn en prikk.</value></data>
   <data name="Ribbon_ScanToFolder" xml:space="preserve"><value>Skann til mappe</value></data>
   <data name="Menu_ScanToFolder" xml:space="preserve"><value>Skann til _mappe</value></data>
   <data name="Tip_ScanToFolder" xml:space="preserve"><value>Skann, navngi og lagre i ett, uten spørsmål: de nye sidene havner rett i mappen under Lagre, med navn etter filnavnmønsteret og i valgt format. Er alt i listen lagret fra før, tømmes listen først.</value></data>
   <data name="Output_FolderLabel" xml:space="preserve"><value>Lagringsmappe</value></data>
   <data name="Output_ChooseFolder_Tooltip" xml:space="preserve"><value>Velg mappen «Lagre uten å spørre» og «Skann til mappe» legger filene i</value></data>
+  <data name="Busy_Searching" xml:space="preserve"><value>Søker …</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Søk i teksten</value></data>
+  <data name="Search_Tooltip" xml:space="preserve"><value>Finn ord i de skannede sidene. Første søk leser alle sidene, og det tar litt tid; Enter går til neste treff, Shift+Enter til forrige.</value></data>
+  <data name="Search_HitOf" xml:space="preserve"><value>{0} av {1}</value></data>
+  <data name="Search_NoHits" xml:space="preserve"><value>Ikke funnet</value></data>
+  <data name="Search_Previous_Tooltip" xml:space="preserve"><value>Forrige treff (Shift+Enter, Shift+F3)</value></data>
+  <data name="Search_Next_Tooltip" xml:space="preserve"><value>Neste treff (Enter, F3)</value></data>
+  <data name="Search_Close_Tooltip" xml:space="preserve"><value>Lukk søket (Esc)</value></data>
+  <data name="Ribbon_Search" xml:space="preserve"><value>Søk</value></data>
+  <data name="Tip_Search" xml:space="preserve"><value>Finn ord i de skannede sidene og se hvor de står (Ctrl+F). Bruker tekstgjenkjenningen, så det virker på alle skannede brev.</value></data>
+  <data name="Menu_Find" xml:space="preserve"><value>_Søk …</value></data>
+  <data name="Menu_FindNext" xml:space="preserve"><value>Søk _videre</value></data>
+  <data name="Busy_Erase" xml:space="preserve"><value>Visker ut …</value></data>
+  <data name="Ribbon_Erase" xml:space="preserve"><value>Visk ut</value></data>
+  <data name="Menu_Erase" xml:space="preserve"><value>Visk _ut del av siden …</value></data>
+  <data name="Tip_Erase" xml:space="preserve"><value>Visk bort det som ikke skal være der: en finger, et stempel, en lapp i margen. Marker det på siden og trykk Visk ut eller Enter; gjenta for det neste, og trykk Ferdig. Fylles med fargen på papiret rundt; Angre henter det tilbake.</value></data>
+  <data name="Erase_Hint" xml:space="preserve"><value>Dra over det som skal viskes bort, og trykk Visk ut (Enter). Marker det neste, eller trykk Ferdig (Esc) når du er ferdig.</value></data>
+  <data name="Erase_Apply" xml:space="preserve"><value>Visk ut</value></data>
+  <data name="Erase_Apply_Tooltip" xml:space="preserve"><value>Visk ut den markerte delen med fargen på papiret rundt (Enter)</value></data>
+  <data name="Erase_Done" xml:space="preserve"><value>Ferdig</value></data>
+  <data name="Erase_Done_Tooltip" xml:space="preserve"><value>Tilbake til siden; det som er visket ut, forblir visket ut (Esc)</value></data>
+  <data name="Ribbon_RemoveHoles" xml:space="preserve"><value>Fjern hull</value></data>
+  <data name="Menu_RemoveHoles" xml:space="preserve"><value>Fjern hull etter _hullemaskin</value></data>
+  <data name="Tip_RemoveHoles" xml:space="preserve"><value>Fyll hullene etter hullemaskin langs kantene, så arkiverte papirer ser ut som nye. Virker på de valgte sidene; finner runde hull på 4–10 mm nær kanten. Angre henter dem tilbake.</value></data>
+  <data name="Busy_RemovingHoles" xml:space="preserve"><value>Leter etter hull …</value></data>
+  <data name="Busy_RemovingHolesPage" xml:space="preserve"><value>Leter etter hull – side {0} av {1} …</value></data>
+  <data name="Msg_HolesRemoved_Title" xml:space="preserve"><value>Hull fjernet</value></data>
+  <data name="Msg_HolesRemoved_One" xml:space="preserve"><value>1 hull ble fylt.</value></data>
+  <data name="Msg_HolesRemoved_Many" xml:space="preserve"><value>{0} hull ble fylt.</value></data>
+  <data name="Msg_NoHoles_Title" xml:space="preserve"><value>Fant ingen hull</value></data>
+  <data name="Msg_NoHoles" xml:space="preserve"><value>Fant ingen runde hull nær kantene. Hull skannet mot hvitt lokk kan være for svake; bruk Visk ut på dem.</value></data>
+  <data name="Menu_GlobalShortcut" xml:space="preserve"><value>Ctrl+Alt+S skanner til mappe fra alle programmer</value></data>
+  <data name="Menu_GlobalShortcut_Tooltip" xml:space="preserve"><value>Trykk Ctrl+Alt+S hvor som helst i Windows, også med ScanTalon minimert, for å skanne rett til lagringsmappen. Knappen på oppgavelinjen viser framdriften og blinker når den er ferdig.</value></data>
+  <data name="Msg_ShortcutTaken_Title" xml:space="preserve"><value>Ctrl+Alt+S er opptatt</value></data>
+  <data name="Msg_ShortcutTaken" xml:space="preserve"><value>Et annet program bruker allerede Ctrl+Alt+S, så ScanTalon kan ikke bruke den. Lukk det programmet eller endre hurtigtasten der, og slå valget på igjen.</value></data>
+  <data name="Msg_ShortcutNotNow_Title" xml:space="preserve"><value>Kan ikke skanne nå</value></data>
+  <data name="Msg_ShortcutBusy" xml:space="preserve"><value>ScanTalon er opptatt med noe annet; prøv Ctrl+Alt+S igjen når det er ferdig.</value></data>
+  <data name="Msg_ShortcutNoScanner" xml:space="preserve"><value>Ingen skanner er klar. Velg en i ScanTalon først.</value></data>
 </root>

@@ -26,6 +26,7 @@
             <conv:InverseBoolConverter x:Key="InverseBool" />
             <conv:ScannerConnectionConverter x:Key="ScannerConnection" />
             <conv:RotatedImageConverter x:Key="RotatedImage" />
+            <conv:BusyToTaskbarProgressConverter x:Key="BusyToTaskbarProgress" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
