@@ -7,6 +7,10 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- README: smaller wording fixes, and the background section now says notification area, as the documentation does.
+
 ## [0.6.0] - 2026-12-05
 
 ### Added

@@ -27,7 +27,7 @@ offline.
 
 ### [Scanning](docs/features/scanning.md)
 
-Finds network scanners by itself, or adds one by address. Glass with preview and cropping, document feeder
+Finds network scanners on its own, or adds one by address. Glass with preview and cropping, document feeder
 with two-sided scanning (also on feeders that only scan one side), profiles for documents, receipts and
 photos, and **Scan to folder**: scan, name and save in one click.
 
@@ -74,8 +74,8 @@ your own script or service decide the details, the name and the folder.
 ### [Working in the background](docs/features/background.md)
 
 Start scans from the **scanner's own panel** or its **Scan to network folder**, with **`Ctrl+Alt+S`** from any
-program, or from scripts with `ScanTalon.exe --scan --profile "Receipt"` and a local API. ScanTalon can stay by the clock and start with
-Windows.
+program, or from scripts with `ScanTalon.exe --scan --profile "Receipt"` and a local API. ScanTalon can stay in the
+notification area and start with Windows.
 
 ### [The window, languages and themes](docs/features/interface.md)
 
